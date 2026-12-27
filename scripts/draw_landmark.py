@@ -1,0 +1,32 @@
+"""ランドマークの立体図と平面図を描く。先に build_landmark.py を実行しておく。使い方: python3 scripts/draw_landmark.py"""
+import json, os, sys
+from concurrent.futures import ProcessPoolExecutor
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f'{R}/scripts')
+from PIL import Image
+from iso import render, C as COL
+COL.update(dict(glass=(200,225,235), sea_lantern=(235,245,230), smooth_quartz=(236,230,223), smooth_quartz_stairs=(225,215,205), andesite=(120,120,122), yellow_concrete=(240,175,21), red_concrete=(200,50,30), rail=(110,90,65), soul_sand=(80,60,50), magma_block=(140,60,20), bubble_column=(60,95,200),
+ oak_wall_sign=(160,130,80), stone_brick_wall=(110,110,110), packed_mud=(145,110,80), mangrove_fence=(190,45,35), deepslate_tiles=(55,55,60), gold_block=(250,210,60), black_concrete=(10,10,12), andesite_wall=(100,100,102), oak_leaves=(70,120,45), birch_leaves=(110,150,75), spruce_leaves=(50,90,55),
+ azalea_leaves=(120,160,60), cherry_leaves=(240,170,200), oak_log=(105,80,50), birch_log=(215,215,210), spruce_log=(60,40,25), cherry_log=(55,30,40), poppy=(220,40,30), dandelion=(250,220,60), azure_bluet=(230,235,220), oxeye_daisy=(235,235,225), allium=(180,120,220), blue_orchid=(45,170,240), cornflower=(70,110,230), fern=(90,140,60)))
+GR = {0: 'smooth_stone', 1: 'gray_concrete', 2: 'water', 3: 'grass_block', 4: 'gray_concrete'}
+def job(a):
+    kind, box, out, S = a; x0, z0, x1, z1, y0, y1 = box; w, h = x1-x0, z1-z0
+    names = ['air']+sorted(COL); ids = {n: i for i, n in enumerate(names)}; g = open(f'{R}/data/ground_city.bin', 'rb').read()
+    vol = {y: bytearray(w*h) for y in range(y1-y0+1)}
+    if y0 <= 0: vol[-y0][:] = bytes(ids[GR[g[z*4880+x]]] for z in range(z0, z1) for x in range(x0, x1))
+    for x, y, z, b in json.load(open(f'{R}/data/landmark_expect.json'))['blocks']:
+        if x0 <= x < x1 and z0 <= z < z1 and (y0 <= y <= y1): vol[y-y0][(z-z0)*w+x-x0] = ids[b.split('[')[0]]
+    if kind == 'nw':                         # 反対側(北西の上空)から見る
+        for y in vol: vol[y] = vol[y][::-1]
+        kind = 'iso'
+    if kind == 'iso': im = render(vol, w, h, y1-y0, {i: n for n, i in ids.items()}, S, 0)
+    else:
+        im = Image.new('RGB', (w, h)); px = im.load()
+        for i in range(w*h): px[i%w, i//w] = next((COL[names[vol[y][i]]] for y in range(y1-y0, -1, -1) if vol[y][i]), (0, 0, 0))
+        im = im.resize((w*S, h*S), 0)
+    im.save(out)
+if __name__ == '__main__':
+    S = sys.argv[1] if len(sys.argv) > 1 else None; J = []
+    d = f'{R}/docs/landmark_'
+    J = [('iso', (4430, 740, 4640, 890, 0, 62), d+'hakata.png', 3), ('nw', (4420, 720, 4600, 880, 0, 62), d+'hakata_front.png', 4), ('iso', (4490, 590, 4632, 800, 0, 18), d+'platforms.png', 4), ('iso', (150, 780, 700, 1530, 0, 12), d+'ohori.png', 2), ('iso', (350, 940, 420, 1010, 0, 12), d+'ukimido.png', 8)]
+    if S: J += [('top', (150, 780, 700, 1530, -3, 0), S+'/p_ohori.png', 2), ('top', (4450, 530, 4640, 1010, 0, 6), S+'/p_f2.png', 3), ('top', (4450, 530, 4640, 1010, 0, 14), S+'/p_f3.png', 3), ('top', (4450, 740, 4640, 850, 0, 3), S+'/p_f1.png', 6), ('top', (4450, 610, 4590, 880, 0, 62), S+'/p_roof.png', 4)]
+    with ProcessPoolExecutor(5) as ex: list(ex.map(job, J))

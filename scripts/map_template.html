@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>福岡マイクラ 設計地図</title>
+<style>
+:root{--bg:#fbfaf8;--panel:#fff;--ink:#1d1c1a;--sub:#605d57;--line:#dcd8d0}
+@media(prefers-color-scheme:dark){:root{--bg:#191919;--panel:#222;--ink:#f1efeb;--sub:#b3afa7;--line:#3b3a37}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:20px 16px 48px}h1{font-size:22px;margin:0}h2{font-size:17px;margin:32px 0 8px}p{margin:4px 0 12px;color:var(--sub);max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 0}label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 11px;cursor:pointer}button:focus-visible,canvas:focus-visible{outline:2px solid #2370cd;outline-offset:2px}
+#wrap{position:relative;height:min(62vh,620px);min-height:340px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#tip{position:absolute;pointer-events:none;display:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+#pos{position:absolute;left:8px;bottom:8px;background:var(--panel);border-radius:5px;padding:1px 8px;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+.k{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub)}.k i{width:16px;height:12px;border-radius:2px;display:inline-block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style></head><body><main>
+<h1>福岡マイクラ 設計地図</h1>
+<p>1ブロック=1m。左上がX=0, Z=0で、右が東(+X)、下が南(+Z)。ドラッグで移動、ホイールか＋−で拡大します。建物に触れると高さが出ます。</p>
+<div class="row" id="layers"></div>
+<div class="row"><button data-v="all">全体</button><button data-v="pilot">試作範囲</button><button data-v="0">博多駅</button><button data-v="1">大濠公園</button><button data-z="1.5" aria-label="拡大">＋</button><button data-z="0.667" aria-label="縮小">−</button></div>
+<div id="wrap"><canvas id="c" tabindex="0" aria-label="建物、線路、駅、作り込みエリアの地図"></canvas><div id="tip"></div><div id="pos"></div></div>
+<div class="row" id="legend"></div>
+<h2>作り込みエリアと位置の確かさ</h2><div class="scroll"><table id="ta"><thead><tr><th>場所</th><th>予定</th><th>範囲(X / Z)</th><th>確かさ</th><th>根拠</th></tr></thead><tbody></tbody></table></div>
+<h2>建物の高さの分布</h2><div class="scroll"><table id="th"><thead><tr><th>高さ(m)</th><th>棟数</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:24px">高さはLOD1モデルの上面と下面の差(点群の中央値)。出典:国土交通省 Project PLATEAU「3D都市モデル 福岡市(2024年度)」と同関連データセットを加工して作成。線路と駅は関連データセットの位置。NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Minecraft公式の製品ではなく、MojangおよびMicrosoftの承認や関係はありません。</p>
+</main><script>
+const BLD=/*BLD*/null,RAIL=/*RAIL*/null,A=/*AREAS*/null,HIST=/*HIST*/null,W=4880,H=1760;
+const bins=[5,10,20,31,45,60,1e9],names=['5m未満','5〜10m','10〜20m','20〜31m','31〜45m','45〜60m','60m以上'];
+const mq=matchMedia('(prefers-color-scheme:dark)');
+const T={light:{ramp:['#f0a36c','#e2843f','#cc6a22','#ab5414','#873f0c','#632c07','#401b03'],g:['#f4f1ec','#d9d6d0','#a9cdee','#cfe3c4'],ink:'#1d1c1a',halo:'#fff',sub:'#c0237a',other:'#8b8780',jr:'#55524d',area:'#1757ac',pilot:'#c4161c'},
+dark:{ramp:['#7a3d12','#99501b','#b96527','#d67d3a','#ea9a5c','#f6b985','#fdd9b8'],g:['#242321','#3c3a37','#1d4569','#2c4227'],ink:'#fff',halo:'#111',sub:'#ff7dbd',other:'#8f8b84',jr:'#c9c5bd',area:'#84b9f3',pilot:'#ff7b78'}};
+const L={base:['道路・水面・公園',1],bld:['建物',1],sub:['地下鉄空港線',1],other:['ほかの鉄道',1],st:['駅',1],area:['作り込みエリア',1],pilot:['試作範囲',1]};
+const c=document.getElementById('c'),x=c.getContext('2d'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip');
+let s=.3,ox=0,oy=0,base,th,cw,ch;
+const paths=BLD.map(b=>{const p=new Path2D();let a=1e9,d=1e9,e=-1e9,f=-1e9;for(const r of b[4]){for(let i=0;i<r.length;i+=2){i?p.lineTo(r[i],r[i+1]):p.moveTo(r[i],r[i+1]);a=Math.min(a,r[i]);e=Math.max(e,r[i]);d=Math.min(d,r[i+1]);f=Math.max(f,r[i+1])}p.closePath()}return{p,a,d,e,f,k:bins.findIndex(v=>b[0]<v)}});
+const img=new Image();img.onload=()=>{theme();size();fit('all')};img.src='data:image/png;base64,@@PNG@@';
+function theme(){th=T[mq.matches?'dark':'light'];base=document.createElement('canvas');base.width=W;base.height=H;const g=base.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,W,H),q=d.data,cs=th.g.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));for(let i=0;i<q.length;i+=4){const k=cs[Math.round(q[i]/80)];q[i]=k[0];q[i+1]=k[1];q[i+2]=k[2]}g.putImageData(d,0,0);
+document.getElementById('legend').innerHTML='<b style="font-size:13px">建物の高さ</b>'+names.map((n,i)=>`<span class="k"><i style="background:${th.ramp[i]}"></i>${n}</span>`).join('')+[['道路',1],['水面',2],['公園・緑地',3]].map(a=>`<span class="k"><i style="background:${th.g[a[1]]}"></i>${a[0]}</span>`).join('')}
+function size(){const r=devicePixelRatio||1;cw=wrap.clientWidth;ch=wrap.clientHeight;c.width=cw*r;c.height=ch*r}
+function fit(v){let b=v==='all'?[0,0,W,H]:v==='pilot'?A.pilot:A.areas[+v].box;const m=v==='all'?1:1.35,w=(b[2]-b[0])*m,h=(b[3]-b[1])*m;s=Math.min(cw/w,ch/h);ox=cw/2-(b[0]+b[2])/2*s;oy=ch/2-(b[1]+b[3])/2*s;draw()}
+let q=0;function draw(){if(!q)q=requestAnimationFrame(()=>{q=0;paint()})}
+function text(t,X,Y,col,al='left'){x.textAlign=al;x.lineWidth=4;x.lineJoin='round';x.strokeStyle=th.halo;x.fillStyle=col;x.strokeText(t,X,Y);x.fillText(t,X,Y)}
+function paint(){const r=devicePixelRatio||1;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,cw,ch);x.setTransform(r*s,0,0,r*s,r*ox,r*oy);
+if(L.base[1]){x.imageSmoothingEnabled=s<1;x.drawImage(base,0,0)}
+const x0=-ox/s,y0=-oy/s,x1=x0+cw/s,y1=y0+ch/s;
+if(L.bld[1])for(const p of paths){if(p.e<x0||p.a>x1||p.f<y0||p.d>y1)continue;x.fillStyle=th.ramp[p.k];x.fill(p.p,'evenodd');if(s>1.2){x.lineWidth=.8/s;x.strokeStyle=th.halo;x.stroke(p.p)}}
+x.lineJoin='round';for(const[k,n,p]of RAIL){if(k?!L.other[1]:!L.sub[1])continue;for(const o of[1,0]){x.beginPath();for(let i=0;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.setLineDash(k==1&&!o?[8/s,5/s]:[]);x.lineWidth=((k?2:4)+(o?3:0))/s;x.strokeStyle=o?th.halo:k?k==1?th.other:th.jr:th.sub;x.stroke()}}x.setLineDash([]);
+x.setTransform(r,0,0,r,0,0);x.font='600 13px "Hiragino Sans","Noto Sans JP",sans-serif';
+const box=(b,col,d,w)=>{x.setLineDash(d);x.lineWidth=w+3;x.strokeStyle=th.halo;const a=[b[0]*s+ox,b[1]*s+oy,(b[2]-b[0])*s,(b[3]-b[1])*s];x.strokeRect(...a);x.lineWidth=w;x.strokeStyle=col;x.strokeRect(...a);x.setLineDash([])};
+box([0,0,W,H],th.jr,[],1);
+const used=[];const put=(t,X,Y,col,al)=>{const w=x.measureText(t).width,a=al==='center'?X-w/2:X;for(const dy of[0,-17,17,-34,34,51,-51]){const R=[a,Y+dy-13,a+w,Y+dy+3];if(R[1]<0||R[3]>ch||used.some(u=>R[0]<u[2]&&R[2]>u[0]&&R[1]<u[3]&&R[3]>u[1]))continue;used.push(R);text(t,X,Y+dy,col,al);return}};
+if(L.st[1])for(const[n,a,b,stop]of A.stations){const X=a*s+ox,Y=b*s+oy;x.beginPath();x.arc(X,Y,stop?7:4,0,7);x.fillStyle=stop?th.sub:th.halo;x.strokeStyle=stop?th.halo:th.sub;x.lineWidth=2;x.fill();x.stroke();if(stop||s>.5)put(n+(stop?'駅':'駅(通過)'),X+11,Y-9,th.ink)}
+if(L.area[1])for(const a of A.areas){box(a.box,th.area,a.p==1?[]:[6,4],2);if(a.p==1||s>.45)put(a.n+(a.p==1?'(第1弾)':'(第2弾)'),(a.box[0]+a.box[2])/2*s+ox,a.box[3]*s+oy+16,th.area,'center')}
+if(L.pilot[1]){box(A.pilot,th.pilot,[],3);put('試作範囲 208m四方',(A.pilot[0]+A.pilot[2])/2*s+ox,A.pilot[1]*s+oy-8,th.pilot,'center')}}
+function zoom(f,X=cw/2,Y=ch/2){const n=Math.max(.08,Math.min(12,s*f));ox=X-(X-ox)*n/s;oy=Y-(Y-oy)*n/s;s=n;draw()}
+const pt=new Map();let pd=0;
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);pd=0;tip.style.display='none'};
+c.onpointerup=c.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};
+c.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY,o=pt.get(e.pointerId);if(o){if(pt.size===1){ox+=X-o[0];oy+=Y-o[1];draw()}pt.set(e.pointerId,[X,Y]);if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d}return}
+const mx=(X-ox)/s,my=(Y-oy)/s;document.getElementById('pos').textContent=`X ${Math.floor(mx)} / Z ${Math.floor(my)}`;let i=-1;if(L.bld[1])for(let k=paths.length;k--;){const p=paths[k];if(mx>=p.a&&mx<=p.e&&my>=p.d&&my<=p.f){x.setTransform(1,0,0,1,0,0);if(x.isPointInPath(p.p,mx,my,'evenodd')){i=k;break}}}
+if(i<0){tip.style.display='none';return}const b=BLD[i];tip.innerHTML=`<b>高さ ${b[0].toFixed(1)}m</b><br>計測高さ ${b[1]}m(参考)<br>地上 ${b[2]?b[2]+'階':'階数不明'}・${b[3]}`;tip.style.display='block';tip.style.left=Math.min(X+14,cw-tip.offsetWidth-6)+'px';tip.style.top=Math.max(6,Math.min(Y+14,ch-tip.offsetHeight-6))+'px'};
+c.onpointerleave=()=>tip.style.display='none';
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+c.onkeydown=e=>{const d={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(d){ox+=d[0];oy+=d[1];draw();e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.4);else if(e.key==='-')zoom(.7)};
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.z?zoom(+b.dataset.z):fit(b.dataset.v));
+for(const k in L){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=true;i.onchange=()=>{L[k][1]=i.checked;draw()};l.append(i,L[k][0]);document.getElementById('layers').append(l)}
+document.querySelector('#ta tbody').innerHTML=A.areas.map(a=>`<tr><td>${a.n}</td><td>第${a.p}弾</td><td class="num">${a.box[0]}〜${a.box[2]} / ${a.box[1]}〜${a.box[3]}</td><td>${a.c}</td><td>${a.why}</td></tr>`).join('');
+document.querySelector('#th tbody').innerHTML=Object.entries(HIST).map(([k,v])=>`<tr><td>${k.replace('-','〜').replace('100+','100以上')}</td><td class="num">${v.toLocaleString()}</td></tr>`).join('');
+mq.onchange=()=>{theme();draw()};let cwOld=0;new ResizeObserver(()=>{if(base&&wrap.clientWidth!==cwOld){cwOld=wrap.clientWidth;size();fit('all')}}).observe(wrap);
+</script></body></html>

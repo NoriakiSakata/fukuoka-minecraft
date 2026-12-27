@@ -1,0 +1,104 @@
+# 福岡の街を1ブロック=1mで(Minecraft Java版データパック)
+
+博多駅から中洲、天神、大濠公園まで、東西約4.9km・南北約1.8kmの街を、国の3D都市モデル(PLATEAU)から自動で作ります。
+
+> **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
+> Minecraft公式の製品ではありません。MojangおよびMicrosoftの承認を受けておらず、関係もありません。
+
+![博多駅の正面](docs/landmark_hakata_front.png)
+
+| 大濠公園 | 中洲 |
+|---|---|
+| ![大濠公園](docs/landmark_ohori.png) | ![中洲](docs/city_nakasu.png) |
+
+画像は、置くブロックの計画からPythonで描いた立体図です。ゲーム画面ではありません。
+
+## できること
+
+- **街:** 約1.3万棟のビル、道路、川、橋。建物の形と高さはPLATEAUのデータに合わせてあります。
+- **地下鉄空港線:** トロッコで博多、中洲川端、天神、大濠公園の4駅を行き来できます。各駅で自動で止まります。
+- **作り込んだ場所:** 博多駅(在来線と新幹線のホーム、屋上庭園)と大濠公園(島をつなぐ橋、浮見堂、園路)。
+
+## 遊び方
+
+**今あるワールドには使わないでください。** 専用の新しいワールドを作ります。
+
+対象は Java版 **26.4.1** です。試験は26.4の画面なしサーバーで行いました。26.4.1での動作と、ゲーム画面での見た目や重さはまだ確かめていません。
+
+1. 新しいワールドを作る画面で、ゲームモードを「クリエイティブ」、ワールドタイプを「スーパーフラット」、構造物の生成を「オフ」にします。
+2. スーパーフラットのカスタマイズで、プリセットに次を貼ります。
+
+   ```text
+   minecraft:bedrock,60*minecraft:stone,3*minecraft:dirt,minecraft:grass_block;minecraft:plains
+   ```
+
+3. データパックの画面で、[`datapacks/`](datapacks) の3つのZIPを入れます。
+   - `fukuoka_city.zip`(街。必須)
+   - `fukuoka_subway.zip`(地下鉄)
+   - `fukuoka_landmark.zip`(博多駅と大濠公園)
+4. ワールドに入り、次の順に実行します。前のものが完成してから、次に進んでください。地層が違うワールドでは始まらず、何も変更しません。
+
+   ```mcfunction
+   /function fukuoka:city/start
+   /function fukuoka:subway/start
+   /function fukuoka:landmark/start
+   ```
+
+街は約2〜3分、地下鉄と作り込みはそれぞれ10秒ほどで完成しました(Apple製チップのMacで実測)。完成後のワールドは約300MBです。
+
+止まってしまったときは、`start` を `resume` に変えて実行すると続きから作ります。更地に戻す機能はありません。
+
+### 見て回る
+
+| コマンド | 行き先 |
+|---|---|
+| `/function fukuoka:city/view/all` | 街の全体。`tenjin` `nakasu` `hakata` `ohori` もある |
+| `/function fukuoka:subway/view/ohori` | 地下鉄のホーム。`tenjin` `nakasu` `hakata` もある |
+| `/function fukuoka:landmark/view/front` | 博多駅の正面。`hall` `platform` `shinkansen` `roof` もある |
+| `/function fukuoka:landmark/view/ukimido` | 大濠公園の浮見堂。`ohori` `path` `jogging` もある |
+
+### 地下鉄の乗り方
+
+1. ホームの壁にある緑のブロックの上のボタンを押し、出てきたトロッコに乗ります。
+2. 金のブロックの上のボタンで出発します。
+3. 次の駅で自動で止まります。しゃがむと降りられます。
+
+## 実際の街と違うところ
+
+- 地面は平らです。坂や、都市高速などの高架はありません。
+- 建物は外側だけです。壁や窓の色は、実在のビルの色ではありません。企業のロゴや看板は作っていません。
+- 地下鉄の線路は縦横の直線をつないだ形で、実際より長くなっています。出口の位置と駅の造りは創作です。
+- 木や花、博多駅の窓割り、時計の位置などは創作です。どこまでが本物かは[設計図](docs/design.md)の10章にまとめました。
+- データは2024年度(駅と線路は2022年度)のものです。天神などの再開発で、今の街とは違う所があります。
+
+## 自分で作り直す
+
+Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14、Pillow 12.3 です。
+
+1. [G空間情報センターの福岡市のページ](https://www.geospatial.jp/ckan/dataset/plateau-40130-fukuoka-shi-2024)から次の2つを入手し、`data/` に置きます。
+   - `40130_fukuoka-shi_city_2024_citygml_2_op.zip`(993MB)
+   - `40130_fukuoka-shi_2022_related.zip`(1MB)
+2. 次の順に実行します。全部で約3分かかります。
+
+   ```bash
+   pip install -r requirements.txt
+   python3 scripts/extract.py
+   python3 scripts/parse_citygml.py
+   python3 scripts/parse_lod2.py
+   python3 scripts/analyze.py
+   python3 scripts/build_map.py
+   python3 scripts/build_pack.py
+   python3 scripts/build_city.py
+   python3 scripts/subway_plan.py
+   python3 scripts/build_subway.py
+   python3 scripts/build_landmark.py
+   ```
+
+作り方の詳しい説明は[設計図](docs/design.md)、制作の過程と失敗は[制作記録](docs/devlog.md)にあります。`docs/map.html` をブラウザで開くと、建物を高さで色分けした地図を見られます。
+
+## 出典とライセンス
+
+- 出典:[国土交通省 PLATEAU](https://www.mlit.go.jp/plateau/)「3D都市モデル(Project PLATEAU)福岡市(2024年度)」と、同2022年度の関連データセット。**これらを加工して作成**しました。国土交通省や福岡市が作成したものではありません。
+- PLATEAUのデータには[公共データ利用規約(第1.0版)](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)が適用され、CC BY 4.0に従った利用も認められています。詳しくは[PLATEAUのサイトポリシー](https://www.mlit.go.jp/plateau/site-policy/)をご覧ください。
+- データを加工したもの(`datapacks/` のデータパック、`docs/` の地図と図)を使うときは、上の出典と、加工したものであることを書いてください。
+- `scripts/` のプログラムは [MIT License](LICENSE) です。
