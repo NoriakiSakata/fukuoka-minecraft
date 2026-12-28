@@ -4,11 +4,11 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from fukuoka.paths import D
 from fukuoka.city import build as C
-from fukuoka.landmarks import ohori
 from fukuoka.landmarks.common import NBT, V
-from fukuoka.landmarks.hakata import station
+from fukuoka.landmarks.hakata_station import build as hakata_station
+from fukuoka.landmarks.ohori_park import build as ohori_park
 from fukuoka.world.datapack import write
-PARTS = {'park': ohori.park, 'station': station.station}      # 新しい場所を足すときは、ここに加える
+PARTS = {'park': ohori_park.park, 'station': hakata_station.station}      # 新しい場所を足すときは、ここに加える
 
 def part(name):
     g, _ = C.ground_raster(); B = C.load_buildings(g); w = PARTS[name](B, g); return V, NBT, w

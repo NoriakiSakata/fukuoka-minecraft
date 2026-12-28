@@ -100,13 +100,13 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | `src/fukuoka/source/` | 元データを読み、座標を変えて集計する |
 | `src/fukuoka/city/` | 街全体の道路、川、一般のビル。`pilot.py` は最初に作った天神の試作 |
 | `src/fukuoka/subway/` | 地下鉄の経路、駅、線路 |
-| `src/fukuoka/landmarks/` | 作り込んだ場所。`hakata/` は博多駅、`ohori.py` は大濠公園、`new_buildings.py` は新しい2つの建物 |
+| `src/fukuoka/landmarks/` | 作り込んだ場所。1棟(公園は1か所)ごとに1フォルダで、入口は `build.py` |
 | `src/fukuoka/world/` | データパックの書き出し、ワールド作り、案内板、馬、配布ZIP |
 | `src/fukuoka/render/` | 図と地図 |
 | `assets/` | 案内板の絵、駅の絵、地図の色、範囲の設定 |
 | `tests/` | 検査。`server/` は配布ZIPをサーバーで開いて調べるもの |
 
-新しい場所を足すときは、`landmarks/` にファイルを作り、`landmarks/build.py` の `PARTS` に加えます。
+新しい建物を足すときは、`landmarks/` に建物の名前のフォルダ(英小文字と `_`)と `build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。大きくなったら、同じフォルダの中で外装や内装に分けます。隣と敷地をゆずり合う建物は、隣の `build.py` から呼び出します。
 
 ## 博多駅周辺は、どこまで作ったか
 
