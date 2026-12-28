@@ -5,7 +5,7 @@
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 > Minecraft公式の製品ではありません。MojangおよびMicrosoftの承認を受けておらず、関係もありません。
 
-![博多駅の正面](images/landmark_hakata_front.png)
+![博多駅の正面](assets/landmark_hakata_front.png)
 
 画像は、置くブロックの計画から描いた立体図です。ゲーム画面ではありません。
 
@@ -28,4 +28,4 @@
 - 出典:[国土交通省 PLATEAU](https://www.mlit.go.jp/plateau/)「3D都市モデル(Project PLATEAU)福岡市(2024年度)」と、同2022年度の関連データセット。**これらを加工して作成**しました。国土交通省や福岡市が作成したものではありません。
 - PLATEAUのデータには[公共データ利用規約(第1.0版)](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)が適用され、CC BY 4.0に従った利用も認められています。詳しくは[PLATEAUのサイトポリシー](https://www.mlit.go.jp/plateau/site-policy/)をご覧ください。
 - 配布マップ、データパック、地図と図を使って作ったものを公開するときは、上の出典と、加工したものであることを書いてください。
-- `scripts/` のプログラムは [MIT License](LICENSE) です。
+- プログラムは [MIT License](LICENSE) です。

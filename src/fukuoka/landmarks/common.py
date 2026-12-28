@@ -1,0 +1,48 @@
+"""ランドマークで使う共通の部品。置くブロックは V に、看板の文字などは NBT に集める"""
+import collections, json, math
+V, NBT = {}, {}
+NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+def put(x0, y0, z0, x1, y1, z1, b):
+    for x in range(min(x0, x1), max(x0, x1)+1):
+        for z in range(min(z0, z1), max(z0, z1)+1):
+            for y in range(y0, y1+1): V[x, y, z] = b
+def col(c, y0, y1, b):
+    for y in range(y0, y1+1): V[c[0], y, c[1]] = b
+def edge(cells): return {c for c in cells if any((c[0]+a, c[1]+b) not in cells for a, b in NB4)}
+def sign(x, y, z, block, lines):
+    V[x, y, z] = block; NBT[x, y, z] = '{front_text:{messages:'+json.dumps((lines+['']*4)[:4], ensure_ascii=False)+',color:"black",has_glowing_text:1b}}'
+
+def dist(cells, src):
+    """srcからの道のり(斜めは1.4)。cellsの中だけを通る"""
+    import heapq
+    d = {c: 0 for c in src}; q = [(0, c) for c in src]; heapq.heapify(q)
+    while q:
+        v, c = heapq.heappop(q)
+        if v > d[c]: continue
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                n = (c[0]+a, c[1]+b); w = v+(1.414 if a and b else 1)
+                if (a or b) and n in cells and w < d.get(n, 1e9): d[n] = w; heapq.heappush(q, (w, n))
+    return d
+def tree(x, z, kind, rnd, y0=0):
+    lf = {'broad': 'oak_leaves', 'small': 'birch_leaves', 'pine': 'spruce_leaves', 'willow': 'azalea_leaves', 'cherry': 'cherry_leaves'}[kind]+'[persistent=true]'
+    lg = {'broad': 'oak_log', 'small': 'birch_log', 'pine': 'spruce_log', 'willow': 'oak_log', 'cherry': 'cherry_log'}[kind]
+    h = {'broad': 6, 'small': 4, 'pine': 7, 'willow': 6, 'cherry': 5}[kind]+rnd.randrange(3 if kind != 'small' else 2); L = {}
+    if kind == 'pine':
+        for y, r in ((h-4, 2.3), (h-2, 2.9), (h-1, 1.5), (h, 2.0), (h+1, 1.0)): L |= {(a, y, b): 1 for a in range(-3, 4) for b in range(-3, 4) if math.hypot(a, b) <= r}
+    else:
+        R = {'small': 2.1, 'cherry': 2.9}.get(kind, 3.1)
+        L = {(a, y, b): 1 for a in range(-4, 5) for b in range(-4, 5) for y in range(h-2, h+4) if math.sqrt(a*a+b*b+((y-h)*1.3)**2) <= R}
+        if kind == 'willow': L |= {(a, y, b): 1 for a in range(-3, 4) for b in range(-3, 4) if 2.7 <= math.hypot(a, b) <= 3.2 and (a+b) % 2 == 0 for y in range(2+rnd.randrange(2), h)}
+    for a, y, b in L: V.setdefault((x+a, y0+y, z+b), lf)
+    V[x, y0, z] = 'dirt'
+    for y in range(1, h+1): V[x, y0+y, z] = lg
+def plant(cells, gap, kind, rnd, y0, bad):
+    """cellsの中から、互いにgapマス以上離して木を植える。badの上には枝もかけない"""
+    cs = sorted(cells); rnd.shuffle(cs); grid = collections.defaultdict(list); n = 0
+    for x, z in cs:
+        k = (x//gap, z//gap)
+        if any(math.hypot(x-a, z-b) < gap for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in grid[k[0]+i, k[1]+j]): continue
+        if any((x+a, z+b) in bad for a in range(-3, 4) for b in range(-3, 4)) or (x, y0+1, z) in V: continue
+        grid[k].append((x, z)); tree(x, z, kind((x, z)), rnd, y0); n += 1
+    return n
