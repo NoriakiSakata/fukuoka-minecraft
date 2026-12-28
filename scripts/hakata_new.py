@@ -78,17 +78,18 @@ def walkway(put, P):
         return sum(math.dist(p[:2], r[:2]) for p, r in zip(pts, pts[1:]))
     east = [(4280.8+.9*math.sin((z-885)/7), z, 2.7+.5*math.sin((z-885)/5), 6) for z in range(885, 921, 3)]
     south = [(4266.5+14.3*math.cos(t/20*math.pi), 920+15.6*math.sin(t/20*math.pi), 2.8+.7*math.sin(t/20*math.pi), 6) for t in range(21)]
-    west = [(4252.2, 918, 2.7, 6), (4251.7, 900, 2.7, 9), (4251.7, 886, 2.7, 9)]
+    west = [(4252.2, 918, 2.7, 6), (4251.7, 906, 2.7, 9), (4251.7, 886, 2.7, 9)]
     L = path(low, east+south+west)
-    # 大階段: 上の段、踊り場、下の段。下へ行くほど幅がせまい
+    # 大階段: 上の段、踊り場、下の段。上は幅17、芝生の側へまっすぐ細くなって下は幅4の、三角の形
+    span = lambda x: range(889+round(2*(x-4255)/17), 906-round(11*(x-4255)/17))
     for i in range(8):
-        for z in range(889, 902-i//2): low[4255+i, z] = 8.5-i/2
+        for z in span(4255+i): low[4255+i, z] = 8.5-i/2
     for x in (4263, 4264, 4265):
-        for z in range(889, 899): low[x, z] = 5
+        for z in range(889, span(x).stop): low[x, z] = 5
         for z, h in ((888, 5), (887, 5.5), (886, 6), (885, 6)): low[x, z] = h      # 踊り場から店舗棟の2階へ
     for i in range(7):
-        for z in range(889, 898-i): low[4266+i, z] = 4.5-i/2
-    L += path(low, [(4264.5, 898, 1.8, 5), (4261.5, 903, 1.8, 5), (4259, 909, 1.8, 5.5), (4258.3, 915, 1.8, 5.5), (4256.5, 921, 1.8, 6), (4254.5, 925, 1.8, 6)])       # 芝生の西を回る低い園路
+        for z in span(4266+i): low[4266+i, z] = 4.5-i/2
+    L += path(low, [(4264.5, 899, 1.8, 5), (4263, 905, 1.8, 5), (4260.5, 911, 1.8, 5.5), (4258.5, 916, 1.8, 5.5), (4256.5, 921, 1.8, 6), (4254.5, 925, 1.8, 6)])       # 芝生の西を回る低い園路
     for x in (4260, 4261, 4262):                                       # 南西の出入口。階段で地面へ
         for z in range(937, 943): low.setdefault((x, z), 6)
     for i in range(9):
@@ -99,7 +100,7 @@ def walkway(put, P):
     for z in (885, 886, 887):
         for x in range(4246, 4256): low.pop((x, z), None)
     L += 32+18
-    free = {(4273, z) for z in range(889, 893)} | {(4250, z) for z in (940, 941, 942)} | {(x, 884) for x in range(4263, 4266)} | {(x, 884) for x in range(4277, 4286)}
+    free = {(4273, z) for z in range(889, 900)} | {(4250, z) for z in (940, 941, 942)} | {(x, 884) for x in range(4263, 4266)} | {(x, 884) for x in range(4277, 4286)}
     for M, other, free in ((low, high, free), (high, low, {(4267, 884), (4268, 884)})):
         for (x, z), h in M.items():
             n = math.floor(h); half = h % 1 == .5; rail = False
@@ -111,9 +112,8 @@ def walkway(put, P):
                 if M is high or not (x, z) in high or y < 8: put(x, y, z, 'air')
             if half: put(x, n, z, 'white_concrete' if rail else 'polished_diorite_slab[type=bottom]')
             if rail: put(x, n+half, z, RAIL)
-    for z, x0, x1 in ((893, 4255, 4262), (897, 4255, 4262), (892, 4266, 4270)):       # 大階段の途中の手すり
-        for x in range(x0, x1+1):
-            if low[x, z] % 1 == 0: put(x, int(low[x, z]), z, RAIL)
+            if rail and M is low and 4255 <= x <= 4272 and z in span(x):  # 大階段の柵は両側だけ。段の上に直接立てる
+                for y in range(n, n+1+half): put(x, y, z, RAIL)
     for x in (4267, 4268): put(x, 9, 884, 'air'); put(x, 8, 884, 'polished_diorite')
     # 斜めの白い柱を2本ずつ
     def legs(x, z, h, a, b):
@@ -125,7 +125,7 @@ def walkway(put, P):
     for t in range(2, 20, 4):
         a = t/20*math.pi; legs(int(4266.5+14.3*math.cos(a)), int(920+15.6*math.sin(a)), 6, 1 if 6 < t < 14 else 0, 0 if 6 < t < 14 else 1)
     for z in range(888, 919, 6): legs(4251, z, low.get((4251, z), 6), 0, 1)
-    for x, z in ((4258, 892), (4258, 898), (4264, 891), (4264, 896), (4259, 908), (4258, 916)): legs(x, z, low[x, z], 0, 1)
+    for x, z in ((4258, 892), (4258, 898), (4264, 891), (4264, 896), (4258, 903), (4262, 908), (4259, 915)): legs(x, z, low.get((x, z), 5), 0, 1)
     for x, z in ((4258, 886), (4268, 886)): [put(x, y, z, 'white_concrete') for y in range(1, 8)]
     for x in range(4256, 4277):                                        # 階段の下と、わきの植え込み
         for z in range(886, 902):

@@ -166,7 +166,7 @@ def station(B, g):
     print('新しいビル', [len(s) for s in HN.bank(V, g, kp)]); print('公園の園路の長さ', round(HN.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
     HA.walls(V, by)                            # 広場を囲むビル
     for (x, y, z), b in list(V.items()):       # 台の下に隠れる芝生は、光が届かず土に変わるので、はじめから土にする
-        if b == 'grass_block' and V.get((x, y+1, z), 'air').split('[')[0] in ('white_concrete', 'smooth_stone_slab', 'smooth_stone'): V[x, y, z] = 'dirt'
+        if b == 'grass_block' and V.get((x, y+1, z), 'air').split('[')[0] in ('white_concrete', 'smooth_stone_slab', 'smooth_stone', 'polished_diorite', 'polished_diorite_slab'): V[x, y, z] = 'dirt'
     rnd = random.Random(5); taken = {(x, z) for x in range(4466, 4500) for z in range(766, 834)}
     plant([c for c in jr if V[c[0], 56, c[1]] == 'grass_block' and d[c] > 7 and c not in taken], 11, lambda c: 'small', rnd, 56, set())
     for c in jr:
