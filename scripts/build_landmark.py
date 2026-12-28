@@ -7,6 +7,7 @@ import build_city as C
 import hakata_exterior as HX
 import hakata_interior as HI
 import hakata_around as HA
+import hakata_atrium as AT
 import hakata_floormap as FM
 import hakata_new as HN
 from build_subway import cells_of  # noqa: F401  (線路の部品と同じ考え方)
@@ -143,7 +144,7 @@ def station(B, g):
     # --- 間取り: 改札、通路、階段
     def label(x, y, z, f, t): sign(x, y, z, f'oak_wall_sign[facing={f}]', t)
     wall = lambda x, y, z, f, *t: label(x, y, z, f, list(t)+['']*(4-len(t)))
-    HI.fittings(V, sign, west); FM.rooms(V); FM.second(V, sk, deck, sh, SPL, wall); FM.ground(V, sh, PLATS, wall); FM.third(V, sh, PLATS, wall)
+    HI.fittings(V, sign, west); AT.atrium(V, west, wall); FM.rooms(V); FM.second(V, sk, deck, sh, SPL, wall); FM.ground(V, sh, PLATS, wall); FM.third(V, sh, PLATS, wall)
     HI.platforms(V, sign, PLATS, SPL, sh, deck, sdeck, FM.HOLES)
     # --- 正面: 軒、大時計、大屋根(LOD2の曲面)と、駅前の広場
     HX.front(V, jr, roofs(L2['b0d92def']))
@@ -160,10 +161,7 @@ def station(B, g):
     for i, (x, z) in enumerate(loop):
         s = {nm[p[0]-x, p[1]-z] for p in (loop[i-1], loop[(i+1) % n])}
         V[x, 57, z] = 'rail[shape='+('east_west' if s == {'east', 'west'} else 'north_south' if s == {'north', 'south'} else '_'.join(sorted(s, key=('north', 'south', 'east', 'west').index)))+']'
-    # 水のエレベーター。左が上り、右が下り
-    for x, up in ((4470, True), (4475, False)):
-        z = 770; put(x-1, 1, z-1, x+1, 59, z+1, 'glass'); put(x, 1, z, x, 57, z, f'bubble_column[drag={"false" if up else "true"}]'); V[x, 0, z] = 'soul_sand' if up else 'magma_block'; V[x, 58, z] = V[x, 59, z] = 'air'; V[x, 60, z] = 'sea_lantern'
-        for y in (1, 57): sign(x, y+1, z+1, 'oak_wall_sign[facing=south]' if False else 'oak_wall_sign[facing=east]', ['屋上へ' if up else '1階へ', '(上り)' if up else '(下り)']); V[x, y, z+1] = 'oak_wall_sign[facing=east]'
+    AT.lift(V, wall)
     kp = {c for b in B for c in b['cells'] if b['id'][5:13] not in ('37c2717e',)}
     print('新しいビル', [len(s) for s in HN.bank(V, g, kp)]); print('公園の園路の長さ', round(HN.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
     HA.walls(V, by)                            # 広場を囲むビル
@@ -173,7 +171,7 @@ def station(B, g):
     plant([c for c in jr if V[c[0], 56, c[1]] == 'grass_block' and d[c] > 7 and c not in taken], 11, lambda c: 'small', rnd, 56, set())
     for c in jr:
         if V[c[0], 56, c[1]] == 'grass_block' and (c[0], 57, c[1]) not in V and rnd.random() < .06: V[c[0], 57, c[1]] = rnd.choice(('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))
-    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4490, 1, 783, -90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
+    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4494, 1, 783, 90, -8), floor2=(4464, 10, 783, 90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
 
 # ------------------------------------------------------------------ 木と距離
 def dist(cells, src):

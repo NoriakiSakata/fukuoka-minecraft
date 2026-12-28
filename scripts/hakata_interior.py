@@ -4,7 +4,6 @@
 import random
 HZ0, HZ1 = 770, 795                           # 改札の外の通路のZ
 HALL = (4465, 4496, 716, 766); HY = 13        # 3階の広間の範囲と床の高さ
-STAIR = (4482, 4494)                          # 吹き抜けから広間へ上る階段のX
 def put(V, x0, y0, z0, x1, y1, z1, b):
     for x in range(x0, x1+1):
         for z in range(z0, z1+1):
@@ -46,20 +45,7 @@ def hall(V, wall, rnd):
     for z in range(z0+4, z1-8, 11):           # 木のベンチと鉢植え
         for i in range(4): V[4468, HY+1, z+i] = 'spruce_slab[type=bottom]'; V[4490, HY+1, z+i] = 'spruce_slab[type=bottom]'
         V[4468, HY+1, z+4] = 'potted_azalea_bush'
-    # 階段: 吹き抜けの北の壁ぞいを、東から西へ上る
-    a, b = STAIR; put(V, a-5, 1, 768, b, 19, 770, 'air')
-    for i, x in enumerate(range(b, a-1, -1)):
-        y = i+1
-        for z in (768, 769, 770):
-            V[x, y, z] = 'smooth_quartz_stairs[facing=west]'
-            if y > 1: V[x, y-1, z] = 'smooth_stone'
-        V[x, y, 771] = V[x, y+1, 771] = 'glass'
-    for x in range(a-4, a):
-        for z in (768, 769, 770): V[x, HY, z] = 'smooth_stone'
-        V[x, HY+1, 771] = 'glass'; V[x, HY, 771] = 'smooth_quartz'
-    put(V, a-4, HY+1, z1+1, a-2, HY+3, z1+1, 'air')
-    for y in (HY, HY+1): put(V, a-5, y, 768, a-5, y, 770, 'smooth_quartz' if y == HY else 'glass')
-    wall(b+1, 2, 768, 'south', '', '3階 広間', '←')
+    put(V, 4478, HY+1, z1+1, 4480, HY+3, z1+1, 'air')      # 吹き抜けの2階から上る階段の出口
 
 def platforms(V, sign, plats, spl, sh, deck, sdeck, holes):
     """ホーム: 在来線は赤いれんが、新幹線は灰色の床と柵。ベンチ、駅名の看板、発車案内"""
