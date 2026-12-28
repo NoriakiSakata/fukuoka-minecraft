@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_city as C
 import hakata_exterior as HX
 import hakata_interior as HI
+import hakata_around as HA
+import hakata_new as HN
 from build_subway import cells_of  # noqa: F401  (線路の部品と同じ考え方)
 from analyze import D, W, H, spans
 from detail_pack import write
@@ -172,11 +174,14 @@ def station(B, g):
     for x, up in ((4470, True), (4475, False)):
         z = 770; put(x-1, 1, z-1, x+1, 59, z+1, 'glass'); put(x, 1, z, x, 57, z, f'bubble_column[drag={"false" if up else "true"}]'); V[x, 0, z] = 'soul_sand' if up else 'magma_block'; V[x, 58, z] = V[x, 59, z] = 'air'; V[x, 60, z] = 'sea_lantern'
         for y in (1, 57): sign(x, y+1, z+1, 'oak_wall_sign[facing=south]' if False else 'oak_wall_sign[facing=east]', ['屋上へ' if up else '1階へ', '(上り)' if up else '(下り)']); V[x, y, z+1] = 'oak_wall_sign[facing=east]'
+    kp = {c for b in B for c in b['cells'] if b['id'][5:13] not in ('37c2717e',)}
+    print('新しいビル', [len(s) for s in HN.bank(V, g, kp)]); print('公園の園路の長さ', round(HN.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
+    HA.walls(V, by)                            # 広場を囲むビル
     rnd = random.Random(5); taken = {(x, z) for x in range(4466, 4500) for z in range(766, 834)}
     plant([c for c in jr if V[c[0], 56, c[1]] == 'grass_block' and d[c] > 7 and c not in taken], 11, lambda c: 'small', rnd, 56, set())
     for c in jr:
         if V[c[0], 56, c[1]] == 'grass_block' and (c[0], 57, c[1]) not in V and rnd.random() < .06: V[c[0], 57, c[1]] = rnd.choice(('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))
-    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4490, 1, 783, -90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4532, 1, 784, 180, 0), hakata=(4330, 95, 1010, -135, 25))
+    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4490, 1, 783, -90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4532, 1, 784, 180, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
 
 # ------------------------------------------------------------------ 木と距離
 def dist(cells, src):

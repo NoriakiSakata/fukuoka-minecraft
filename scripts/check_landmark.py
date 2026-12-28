@@ -47,7 +47,7 @@ def b(p):
     if y == 0: return {C.WATER: 'water', C.PARK: 'grass_block'}.get(g[z*W+x], 'stone')
     return 'stone' if y < 0 or y <= city.get((x, z), 0) else 'air'
 soft = lambda p: b(p) in SOFT; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
-def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in {'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
+def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in {'mangrove_fence', 'stone_brick_wall', 'andesite_wall', 'iron_bars'}
 for p, v in V.items():
     if v.startswith('rail') and soft((p[0], p[1]-1, p[2])): err.append((p, '線路が浮いている'))
     if v.split('[')[0] in SOFT-{'air', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in ('grass_block', 'dirt'): err.append((p, v, '草花の足元'))
@@ -67,7 +67,8 @@ sh = lambda z: round(-0.06*(z-700)); r = reach((4448, 1, 783), (4400, 520, 4660,
 T = {f'在来線ホーム{i+1} Z{z}': (u+sh(z), 7, z) for i, (u, zs) in enumerate(((4511, (650, 790)), (4533, (620, 860)), (4555, (600, 860)), (4572, (560, 860)))) for z in zs}
 T |= {f'新幹線ホーム{i+1} Z{z}': (u+sh(z), 14, z) for i, (u, zs) in enumerate(((4582, (660, 980)), (4597, (600, 980)), (4612, (780, 980)))) for z in zs} | {'東口の外': (4627, 1, 784), '3階の広間': (4480, 14, 722), '在来線の改札の中': (4530, 1, 770), '新幹線の改札の中': (4590, 1, 795)}
 q = reach((353, 1, 815), (150, 780, 720, 1520)); u = {'浮見堂の中': (371, 1, 969), '南岸の園路': (296, 1, 1424)}
-for t, s in ((T, r), (u, q)):
+m = reach((4270, 1, 888), (4240, 845, 4292, 952)); w = {'明治公園の空中の園路': (4266, 6, 936), '明治公園の店舗棟の屋上': (4280, 17, 876)}
+for t, s in ((T, r), (u, q), (w, m)):
     for k, p in t.items():
         hit = any((p[0]+a, p[1], p[2]+c) in s for a in (-1, 0, 1) for c in (-1, 0, 1)); print(k, '歩ける' if hit else '行けない')
         if not hit: err.append((k, p, '行けない'))
