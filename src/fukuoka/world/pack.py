@@ -61,6 +61,7 @@ https://github.com/NoriakiSakata/fukuoka-minecraft/blob/main/docs/build.md
 1階、2階、屋上で、前に歩くと外へ出られます。
 
 ■ 実際の街と違うところ
+博多駅前の道路だけ、車線と横断歩道を実際の並びに合わせました。街路樹、信号機、車の位置は推定です。
 地面は平らで、博多駅の一部などを除いて、建物は外側だけです。
 博多駅と周りの20棟ほどは、公開されている写真や資料を参考に外観を合わせました。寸法や窓の間隔などは推定です。
 そのほかの壁や窓の色、木や花、地下鉄の駅の造りは創作です。企業のロゴや看板は作っていません。
@@ -70,6 +71,7 @@ https://github.com/NoriakiSakata/fukuoka-minecraft/blob/main/docs/build.md
 国土交通省 PLATEAU(https://www.mlit.go.jp/plateau/)
 「3D都市モデル(Project PLATEAU)福岡市(2024年度)」と、同2022年度の関連データセットを加工して作成。
 国土交通省や福岡市が作成したものではありません。
+博多駅前の道路の線の位置は、国土地理院の空中写真(全国最新写真)を見て決めました。
 このマップを使って作ったものを公開するときは、上の出典と、加工したものであることを書いてください。
 
 作り方と設計図: https://github.com/NoriakiSakata/fukuoka-minecraft

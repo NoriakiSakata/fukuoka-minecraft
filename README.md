@@ -26,6 +26,7 @@
 ## 出典とライセンス
 
 - 出典:[国土交通省 PLATEAU](https://www.mlit.go.jp/plateau/)「3D都市モデル(Project PLATEAU)福岡市(2024年度)」と、同2022年度の関連データセット。**これらを加工して作成**しました。国土交通省や福岡市が作成したものではありません。
+- 博多駅前の道路の線の位置は、[国土地理院の空中写真(全国最新写真)](https://maps.gsi.go.jp/development/ichiran.html)を見て決めました。
 - PLATEAUのデータには[公共データ利用規約(第1.0版)](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)が適用され、CC BY 4.0に従った利用も認められています。詳しくは[PLATEAUのサイトポリシー](https://www.mlit.go.jp/plateau/site-policy/)をご覧ください。
 - 配布マップ、データパック、地図と図を使って作ったものを公開するときは、上の出典と、加工したものであることを書いてください。
 - プログラムは [MIT License](LICENSE) です。

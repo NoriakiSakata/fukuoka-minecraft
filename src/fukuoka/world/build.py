@@ -5,7 +5,7 @@ import os, re, shutil, subprocess, sys, time
 from fukuoka.paths import ASSETS, PACKS
 from fukuoka.world import board, horses, update_map
 from fukuoka.world.server import Server
-ORDER = ('city', 'subway', 'landmark')
+ORDER = ('city', 'subway', 'street', 'landmark')
 SPAWN = (4428, 1, 782)                        # 博多駅の正面。道路の案内板を向いて始まる
 
 def main(d, java, cpfile):
@@ -23,7 +23,7 @@ def main(d, java, cpfile):
             print(p, '完成 %.0f秒' % (time.time()-T), s.cmd('forceload query', 'orce loaded'), flush=True)
         # 遊び始めの状態を整える。敵も動物も自然には湧かない
         for c in ('gamerule spawn_monsters false', 'gamerule spawn_mobs false', 'gamerule spawn_patrols false', 'gamerule spawn_phantoms false', 'gamerule spawn_wandering_traders false', 'gamerule respawn_radius 0',
-                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 90 -10', 'kill @e[type=!player]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in ORDER)):
+                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 78 -10', 'kill @e[type=!player]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in ORDER)):
             print(c, '→', s.cmd(c, r'INFO\]', 15), flush=True)
         s.cmd('forceload add '+board.AREA); time.sleep(3)
         for c in board.commands(): s.cmd(c)
