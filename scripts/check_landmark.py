@@ -34,15 +34,16 @@ for b in set(V.values()):
     for kv in filter(None, st.rstrip(']').split(',')):
         k, v = kv.split('=')
         if v not in p.get('properties', {}).get(k, []): err.append((b, '状態'))
-sub = {tuple(b[:3]) for b in json.load(open(f'{D}/subway_expect.json'))['blocks']}
+SB = {tuple(b[:3]): b[3].split('[')[0] for b in json.load(open(f'{D}/subway_expect.json'))['blocks']}; sub = set(SB)
 if sub & V.keys(): err.append(('地下鉄と重なる', len(sub & V.keys()), sorted(sub & V.keys())[:3]))
 import build_city as C
 g = open(f'{D}/ground_city.bin', 'rb').read(); city = {}
 for b in C.load_buildings(bytearray(g)):
     for c in b['cells']: city[c] = b['h']
-SOFT = {'air', 'oak_wall_sign', 'rail', 'fern', 'poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy', 'allium', 'blue_orchid', 'cornflower'}
+SOFT = {'air', 'light', 'oak_wall_sign', 'rail', 'fern', 'poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy', 'allium', 'blue_orchid', 'cornflower'}
 def b(p):
     if p in V: return V[p].split('[')[0]
+    if p in SB: return SB[p]
     x, y, z = p
     if y == 0: return {C.WATER: 'water', C.PARK: 'grass_block'}.get(g[z*W+x], 'stone')
     return 'stone' if y < 0 or y <= city.get((x, z), 0) else 'air'
@@ -50,7 +51,7 @@ soft = lambda p: b(p) in SOFT; TALL = {'glass', 'mangrove_fence', 'stone_brick_w
 def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in {'mangrove_fence', 'stone_brick_wall', 'andesite_wall', 'iron_bars'}
 for p, v in V.items():
     if v.startswith('rail') and soft((p[0], p[1]-1, p[2])): err.append((p, '線路が浮いている'))
-    if v.split('[')[0] in SOFT-{'air', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in ('grass_block', 'dirt'): err.append((p, v, '草花の足元'))
+    if v.split('[')[0] in SOFT-{'air', 'light', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in ('grass_block', 'dirt'): err.append((p, v, '草花の足元'))
 def reach(start, box):
     seen = {start}; st = [start]
     if not stand(*start): err.append((start, '出発点に立てない'))
@@ -65,13 +66,17 @@ def reach(start, box):
     return seen
 sh = lambda z: round(-0.06*(z-700)); r = reach((4448, 1, 783), (4400, 520, 4660, 1015))
 T = {f'在来線ホーム{i+1} Z{z}': (u+sh(z), 7, z) for i, (u, zs) in enumerate(((4511, (650, 790)), (4533, (620, 860)), (4555, (600, 860)), (4572, (560, 860)))) for z in zs}
-T |= {f'新幹線ホーム{i+1} Z{z}': (u+sh(z), 14, z) for i, (u, zs) in enumerate(((4582, (660, 980)), (4597, (600, 980)), (4612, (780, 980)))) for z in zs} | {'東口の外': (4627, 1, 784), '3階の広間': (4480, 14, 722), '博多口の2階': (4464, 10, 777), '外の2階デッキ': (4458, 10, 783), '2階のカフェ側': (4492, 10, 783), '2階の南の回廊': (4478, 10, 796), 'エレベーターの前': (4466, 1, 783), '中央通路の西の端': (4501, 1, 808), '中央通路の東の端': (4574, 1, 808), '北通路の東の端': (4577, 1, 757), '1階の新幹線改札の中': (4590, 1, 798), '北乗換口': (4593, 7, 762), '中央乗換口の内': (4588, 7, 808), 'ひかり広場': (4602, 7, 780), '2階の待合室': (4590, 7, 884), '駅長室': (4614, 7, 832), '3階改札の中': (4530, 14, 790), '案内所': (4540, 1, 783), '北のトイレ': (4540, 1, 751), '授乳室': (4544, 1, 815)}
+T |= {f'新幹線ホーム{i+1} Z{z}': (u+sh(z), 14, z) for i, (u, zs) in enumerate(((4582, (660, 980)), (4597, (600, 980)), (4612, (780, 980)))) for z in zs} | {'東口の外': (4627, 1, 784), '3階の広間': (4480, 14, 722), '博多口の2階': (4464, 10, 777), '外の2階デッキ': (4458, 10, 783), 'バスターミナルの2階': (4469, 10, 611), 'KITTE博多の2階': (4458, 10, 846), '地下鉄の改札階': (4560, -11, 739), '地下鉄のホーム': (4567, -19, 739), '2階のカフェ側': (4492, 10, 783), '2階の南の回廊': (4478, 10, 796), 'エレベーターの前': (4466, 1, 783), '中央通路の西の端': (4501, 1, 808), '中央通路の東の端': (4574, 1, 808), '北通路の東の端': (4577, 1, 757), '1階の新幹線改札の中': (4590, 1, 798), '北乗換口': (4593, 7, 762), '中央乗換口の内': (4588, 7, 808), 'ひかり広場': (4602, 7, 780), '2階の待合室': (4590, 7, 884), '駅長室': (4614, 7, 832), '3階改札の中': (4530, 14, 790), '案内所': (4540, 1, 783), '北のトイレ': (4540, 1, 751), '授乳室': (4544, 1, 815)}
 q = reach((353, 1, 815), (150, 780, 720, 1520)); u = {'浮見堂の中': (371, 1, 969), '南岸の園路': (296, 1, 1424)}
 m = reach((4270, 1, 888), (4240, 845, 4292, 952)); w = {'明治公園の空中の園路': (4266, 6, 936), '明治公園の大階段の上': (4251, 9, 893), '明治公園の踊り場': (4263, 5, 894), '明治公園の大階段の下': (4270, 2, 893), '明治公園の低い園路': (4258, 6, 914), '明治公園の南西の階段': (4252, 4, 941), '明治公園の店舗棟の屋上': (4280, 17, 876)}
 for t, s in ((T, r), (u, q), (w, m)):
     for k, p in t.items():
         hit = any((p[0]+a, p[1], p[2]+c) in s for a in (-1, 0, 1) for c in (-1, 0, 1)); print(k, '歩ける' if hit else '行けない')
         if not hit: err.append((k, p, '行けない'))
+# エレベーターの2階と屋上の扉は、床から3マス空いていて、外に立てる
+for z in (778, 779, 781, 782, 784, 785, 787, 788):
+    for y in (10, 57):
+        if not all(soft((4468, y+k, z)) for k in range(3)) or not stand(4467, y, z): err.append(((4468, y, z), 'エレベーターから出られない'))
 # 島づたいに歩いているか(園路を通らずに南岸へ着けるか)
 if not any(p[2] == 1120 and 380 < p[0] < 490 for p in q): err.append('島を歩けない')
 print('1ティックの最大コマンド', busy, 'エラー', len(err), err[:6]); sys.exit(bool(err))

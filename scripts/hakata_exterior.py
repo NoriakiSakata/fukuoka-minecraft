@@ -42,10 +42,6 @@ def front(V, jr, canopy):
     for z in zs:                              # 外へ向かって少し上がる、すじの入った軒
         for i in range(1, 5): V[west[z]-i, 54+(i+1)//2, z] = 'smooth_stone' if z % 2 else 'light_gray_concrete'
         if z % 4 == 0: V[west[z]-1, 54, z] = 'ochre_froglight'
-        if BAY[0]-3 <= z <= BAY[1]+3:
-            for i in (1, 2, 3): V[west[z]-i, 9, z] = 'smooth_stone'
-            V[west[z]-3, 10, z] = 'iron_bars[north=true,south=true]'
-            if z % 4 == 0: V[west[z]-2, 8, z] = 'ochre_froglight'
     for z in (773, 790):
         for y in range(10, 18): V[west[z]-1, y, z] = 'light_gray_concrete'
     fx = min(west[z] for z in range(CZ-5, CZ+6))-1       # 大時計。針と輪だけで、向こうのガラスが見える

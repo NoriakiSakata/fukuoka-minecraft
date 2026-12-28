@@ -7,7 +7,7 @@ import build_city as C
 import hakata_exterior as HX
 import hakata_interior as HI
 import hakata_around as HA
-import hakata_atrium as AT
+import hakata_atrium as AT, hakata_deck as DK
 import hakata_floormap as FM
 import hakata_new as HN
 from build_subway import cells_of  # noqa: F401  (線路の部品と同じ考え方)
@@ -164,14 +164,17 @@ def station(B, g):
     AT.lift(V, wall)
     kp = {c for b in B for c in b['cells'] if b['id'][5:13] not in ('37c2717e',)}
     print('新しいビル', [len(s) for s in HN.bank(V, g, kp)]); print('公園の園路の長さ', round(HN.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
-    HA.walls(V, by)                            # 広場を囲むビル
+    SB = [b[:3] for b in json.load(open(f'{D}/subway_expect.json'))['blocks']]
+    HA.walls(V, by); DK.deck(V, jr, by, {(x, z) for x, y, z in SB if y >= -1}, wall); AT.glow(V, west, jr, {(x, z) for x, y, z in SB if y >= -1})
+    cut = [V.pop(tuple(p)) for p in SB if tuple(p) in V]; print('地下鉄の入口にゆずった所', collections.Counter(cut))        # 大屋根の下の入口
+                               # 広場を囲むビル
     for (x, y, z), b in list(V.items()):       # 台の下に隠れる芝生は、光が届かず土に変わるので、はじめから土にする
         if b == 'grass_block' and V.get((x, y+1, z), 'air').split('[')[0] in ('white_concrete', 'smooth_stone_slab', 'smooth_stone', 'polished_diorite', 'polished_diorite_slab'): V[x, y, z] = 'dirt'
     rnd = random.Random(5); taken = {(x, z) for x in range(4466, 4500) for z in range(766, 834)}
     plant([c for c in jr if V[c[0], 56, c[1]] == 'grass_block' and d[c] > 7 and c not in taken], 11, lambda c: 'small', rnd, 56, set())
     for c in jr:
         if V[c[0], 56, c[1]] == 'grass_block' and (c[0], 57, c[1]) not in V and rnd.random() < .06: V[c[0], 57, c[1]] = rnd.choice(('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))
-    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4494, 1, 783, 90, -8), floor2=(4464, 10, 783, 90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
+    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4494, 1, 783, 90, -8), floor2=(4464, 10, 783, 90, 0), deck2=(4459, 10, 700, 180, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
 
 # ------------------------------------------------------------------ 木と距離
 def dist(cells, src):

@@ -10,6 +10,7 @@ X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 70; WX, WZ = X1-X0, Z1-Z0; SKY = (15
 CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass'}; GLOW = {'sea_lantern', 'ochre_froglight'}
 VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358, -27), 'meiji_photo': (4275.5, 19.7, 885.5, 206, -30), 'meiji_steps': (4276.5, 9.7, 888.5, 243, -22), 'meiji_deck': (4267.5, 7.7, 935.5, 0, 4), 'meiji_lawn': (4266.5, 2.7, 924.5, 0, 8),
         'west': (4437.5, 14, 784.5, 285, 8), 'kitte': (4372.5, 6, 772.5, 146, 14), 'bus': (4420.5, 12, 818.5, 350, 8), 'bronze': (4424.5, 38, 640.5, 262, -8), 'chikushi_n': (4655.5, 2.7, 745.5, 12, 14), 'chikushi_s': (4656.5, 2.7, 690.5, 165, 14), 'chikushi_e': (4648.5, 2.7, 722.5, 88, 14),
+        'entrance': (4425.5, 2.7, 768.5, 74, -8), 'entrance_e': (4462.5, 2.7, 759.5, 232, -8), 'deck': (4452.5, 13, 728.5, 160, 12), 'deck_n': (4456.5, 13.5, 668.5, 18, 8), 'deck_s': (4456.5, 11.7, 818.5, 178, 4),
         'hall': (4495.5, 2.7, 786.5, 262, 14), 'hall_top': (4494.5, 11.7, 790.5, 275, -14), 'lift': (4462.5, 2.7, 776.5, 130, 6), 'concourse': (4500.5, 2.7, 779.5, 88, 0), 'gate': (4540.5, 2.7, 781.5, 350, 0), 'gate_s': (4588.5, 2.7, 782.5, 155, 0), 'gate_c': (4514.5, 2.7, 783.5, 165, 0), 'passage': (4500.5, 2.7, 808.5, 90, 0), 'second': (4600.5, 8.7, 878.5, 355, 0), 'transfer': (4576.5, 3.7, 808.5, 90, 14), 'hikari': (4612.5, 8.7, 774.5, 232, 0), 'third': (4500.5, 15.7, 792.5, 80, 0),
         'hall3': (4480.5, 15.7, 764.5, 352, 8), 'platform': (4529.5, 8.7, 745.5, 165, 2), 'shinkansen': (4591.5, 15.7, 840.5, 8, 0),
         'plaza': (4402.5, 2.7, 782.5, 90, 10), 'clock': (4432.5, 2.7, 782.5, 90, 38), 'north': (4436.5, 34, 618.5, 172, -14), 'taxi': (4440.5, 2.7, 698.5, 20, 6), 'rotary': (4392.5, 30, 636.5, 125, -18),
@@ -29,8 +30,8 @@ def world():
         for x, z in b['cells']:
             if X0 <= x < X1 and Z0 <= z < Z1:
                 for y in range(1, min(b['h'], YM-1)+1): v[(y*WZ+z-Z0)*WX+x-X0] = r if y == b['h'] else f if y % 4 in (2, 3) and (x+z) % 5 else w
-    for x, y, z, b in json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
-        if X0 <= x < X1 and Z0 <= z < Z1 and 0 <= y < YM: v[(y*WZ+z-Z0)*WX+x-X0] = n(b)
+    for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
+        if X0 <= x < X1 and Z0 <= z < Z1 and 0 <= y < YM: v[(y*WZ+z-Z0)*WX+x-X0] = 0 if b.startswith('light[') else n(b)
     return bytes(v), names
 def init(v, names):
     global A; A = v, [COL.get(n, (255, 0, 255)) for n in names], [n in CLEAR for n in names], [n in GLOW for n in names]
