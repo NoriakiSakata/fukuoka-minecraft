@@ -6,7 +6,9 @@ from PIL import Image
 from iso import render, C as COL
 COL.update(dict(glass=(200,225,235), sea_lantern=(235,245,230), smooth_quartz=(236,230,223), smooth_quartz_stairs=(225,215,205), andesite=(120,120,122), yellow_concrete=(240,175,21), red_concrete=(200,50,30), rail=(110,90,65), soul_sand=(80,60,50), magma_block=(140,60,20), bubble_column=(60,95,200),
  oak_wall_sign=(160,130,80), stone_brick_wall=(110,110,110), packed_mud=(145,110,80), mangrove_fence=(190,45,35), deepslate_tiles=(55,55,60), gold_block=(250,210,60), black_concrete=(10,10,12), andesite_wall=(100,100,102), oak_leaves=(70,120,45), birch_leaves=(110,150,75), spruce_leaves=(50,90,55),
- azalea_leaves=(120,160,60), cherry_leaves=(240,170,200), oak_log=(105,80,50), birch_log=(215,215,210), spruce_log=(60,40,25), cherry_log=(55,30,40), poppy=(220,40,30), dandelion=(250,220,60), azure_bluet=(230,235,220), oxeye_daisy=(235,235,225), allium=(180,120,220), blue_orchid=(45,170,240), cornflower=(70,110,230), fern=(90,140,60)))
+ azalea_leaves=(120,160,60), cherry_leaves=(240,170,200), oak_log=(105,80,50), birch_log=(215,215,210), spruce_log=(60,40,25), cherry_log=(55,30,40), poppy=(220,40,30), dandelion=(250,220,60), azure_bluet=(230,235,220), oxeye_daisy=(235,235,225), allium=(180,120,220), blue_orchid=(45,170,240), cornflower=(70,110,230), fern=(90,140,60),
+ yellow_stained_glass=(240,190,70), white_stained_glass=(225,235,240), black_stained_glass=(30,32,38), waxed_cut_copper=(190,108,78), brown_terracotta=(77,51,36), ochre_froglight=(250,225,150), polished_deepslate=(72,72,74), blue_concrete=(45,50,145), light_blue_concrete=(36,137,199),
+ iron_bars=(150,152,150), moss_block=(90,110,45), smooth_quartz_slab=(236,230,223), flowering_azalea_leaves=(150,130,90), yellow_terracotta=(186,133,35)))
 GR = {0: 'smooth_stone', 1: 'gray_concrete', 2: 'water', 3: 'grass_block', 4: 'gray_concrete'}
 def job(a):
     kind, box, out, S = a; x0, z0, x1, z1, y0, y1 = box; w, h = x1-x0, z1-z0
