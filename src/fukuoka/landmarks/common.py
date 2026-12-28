@@ -65,3 +65,15 @@ def plant(cells, gap, kind, rnd, y0, bad):
         if any((x+a, z+b) in bad for a in range(-3, 4) for b in range(-3, 4)) or (x, y0+1, z) in V: continue
         grid[k].append((x, z)); tree(x, z, kind((x, z)), rnd, y0); n += 1
     return n
+def car(V, x, z, c, ew=False):
+    """車。長さ4、幅2。ふつうは南北向き"""
+    if ew:
+        for i in range(4):
+            for a in (0, 1):
+                V[x+i, 1, z+a] = c
+                if i in (1, 2): V[x+i, 2, z+a] = c if i == 2 else 'black_stained_glass'
+        return
+    for i in range(4):
+        for a in (0, 1): V[x+a, 1, z+i] = c
+    for i in (1, 2):
+        for a in (0, 1): V[x+a, 2, z+i] = 'black_stained_glass'

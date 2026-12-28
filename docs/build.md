@@ -100,6 +100,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | `src/fukuoka/source/` | 元データを読み、座標を変えて集計する |
 | `src/fukuoka/city/` | 街全体の道路、川、一般のビル。`pilot.py` は最初に作った天神の試作 |
 | `src/fukuoka/subway/` | 地下鉄の経路、駅、線路 |
+| `src/fukuoka/streets/` | 作り込んだ通り。通りごとに1フォルダで、入口は `build.py`。今は博多駅前(`hakata_ekimae/`)だけ |
 | `src/fukuoka/landmarks/` | 作り込んだ場所。1棟(公園は1か所)ごとに1フォルダで、入口は `build.py` |
 | `src/fukuoka/world/` | データパックの書き出し、ワールド作り、案内板、馬、配布ZIP |
 | `src/fukuoka/render/` | 図と地図 |

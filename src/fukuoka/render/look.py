@@ -13,7 +13,7 @@ VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358,
         'hall': (4495.5, 2.7, 786.5, 262, 14), 'hall_top': (4494.5, 11.7, 790.5, 275, -14), 'lift': (4462.5, 2.7, 776.5, 130, 6), 'concourse': (4500.5, 2.7, 779.5, 88, 0), 'gate': (4540.5, 2.7, 781.5, 350, 0), 'gate_s': (4588.5, 2.7, 782.5, 155, 0), 'gate_c': (4514.5, 2.7, 783.5, 165, 0), 'passage': (4500.5, 2.7, 808.5, 90, 0), 'second': (4600.5, 8.7, 878.5, 355, 0), 'transfer': (4576.5, 3.7, 808.5, 90, 14), 'hikari': (4612.5, 8.7, 774.5, 232, 0), 'third': (4500.5, 15.7, 792.5, 80, 0),
         'hall3': (4480.5, 15.7, 764.5, 352, 8), 'platform': (4529.5, 8.7, 745.5, 165, 2), 'shinkansen': (4591.5, 15.7, 840.5, 8, 0),
         'plaza': (4402.5, 2.7, 782.5, 90, 10), 'air': (4363.5, 62, 738.5, 90, -23), 'pool': (4398.5, 20, 716.5, 48, -24), 'busterm': (4400.5, 12, 655.5, 32, 12), 'busterm_w': (4405.5, 66, 535.5, 128, -30), 'kitte_n': (4384.5, 12, 812.5, 142, 14), 'clock': (4428.5, 2.7, 722.5, 80, 30), 'north': (4436.5, 34, 618.5, 172, -14), 'taxi': (4440.5, 2.7, 698.5, 20, 6), 'rotary': (4392.5, 30, 636.5, 125, -18),
-        'east': (4690.5, 2.7, 716.5, 270, 14), 'east_high': (4692.5, 30, 736.5, 290, -14), 'south': (4392.5, 36, 832.5, 52, -16)}      # x, y, z, 方位(0=北 90=東), 仰角
+        'cross': (4412.5, 16, 797.5, 262, -16), 'cross_n': (4384.5, 26, 838.5, 356, -20), 'cross_w': (4392.5, 2.7, 772.5, 262, 2), 'taihaku': (4384.5, 30, 690.5, 335, -24), 'ekimae_w': (4240.5, 14, 779.5, 90, -10), 'east': (4690.5, 2.7, 716.5, 270, 14), 'east_high': (4692.5, 30, 736.5, 290, -14), 'south': (4392.5, 36, 832.5, 52, -16)}      # x, y, z, 方位(0=北 90=東), 仰角
 A = None
 def world():
     names = ['air']; ids = {'air': 0}; v = bytearray(WX*WZ*YM)
@@ -29,7 +29,7 @@ def world():
         for x, z in b['cells']:
             if X0 <= x < X1 and Z0 <= z < Z1:
                 for y in range(1, min(b['h'], YM-1)+1): v[(y*WZ+z-Z0)*WX+x-X0] = r if y == b['h'] else f if y % 4 in (2, 3) and (x+z) % 5 else w
-    for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
+    for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+json.load(open(f'{BC.D}/street_expect.json'))['blocks']+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
         if X0 <= x < X1 and Z0 <= z < Z1 and 0 <= y < YM: v[(y*WZ+z-Z0)*WX+x-X0] = 0 if b.startswith('light[') else n(b)
     return bytes(v), names
 def init(v, names):

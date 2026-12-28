@@ -2,6 +2,7 @@
 輪郭と高さはPLATEAUのデータのまま。色、窓割り、舗装、木などは写真を見て決めた。企業のロゴや看板は作らない。"""
 import json, math, random
 from fukuoka.paths import D
+from fukuoka.landmarks.common import car
 from fukuoka.source.analyze import W
 from fukuoka.city import build as C
 NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -97,19 +98,6 @@ def covered(V, by, g, taken):
             t = x+z
             for y in range(1, h): V[x, y, z] = 'air' if (x, z) not in e else 'white_concrete' if t % 5 == 0 else 'light_gray_stained_glass'
             V[x, h, z] = 'light_gray_concrete' if (x, z) in e | f else 'moss_block'
-
-def car(V, x, z, c, ew=False):
-    """車。長さ4、幅2。ふつうは南北向き"""
-    if ew:
-        for i in range(4):
-            for a in (0, 1):
-                V[x+i, 1, z+a] = c
-                if i in (1, 2): V[x+i, 2, z+a] = c if i == 2 else 'black_stained_glass'
-        return
-    for i in range(4):
-        for a in (0, 1): V[x+a, 1, z+i] = c
-    for i in (1, 2):
-        for a in (0, 1): V[x+a, 2, z+i] = 'black_stained_glass'
 
 def green(V, cells, tree, rnd, gap, taken):
     """植え込み: 縁石の内側に低い木、間に高い木"""
