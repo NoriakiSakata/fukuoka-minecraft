@@ -10,7 +10,7 @@ from analyze import D, W, H
 from build_pack import ROOT
 F = f'{D}/build/fukuoka_city/data/fukuoka/function/city'; M, YLO, YHI = 420, -4, 110      # M: 範囲の外へはみ出す建物の余白
 IDS = {n: i for i, n in enumerate(['air', 'stone', 'dirt'] + sorted(k for k in C if k not in ('stone', 'dirt')))}; NM = {v: k for k, v in IDS.items()}
-VIEWS = {'nakasu': (3060, 420, 3460, 860), 'hakata': (4340, 560, 4740, 1040), 'ohori': (560, 560, 1000, 900)}
+VIEWS = {'nakasu': (3060, 420, 3460, 860), 'hakata': (4340, 560, 4740, 1040)}
 tiles = lambda: sorted(d for d in os.listdir(F) if re.match(r't\d+$', d))
 parts = lambda t: sorted(glob.glob(f'{F}/{t}/p*.mcfunction'))
 
