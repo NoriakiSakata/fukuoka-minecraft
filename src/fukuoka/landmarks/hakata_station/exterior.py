@@ -1,4 +1,4 @@
-"""博多駅の外装と駅前の景観。landmarks/hakata/station.py から使う。
+"""博多駅の外装と駅前の景観。landmarks/hakata_station/build.py から使う。
 輪郭と高さはPLATEAUのデータのまま。色、窓割り、舗装、木などは写真を見て決めた。企業のロゴや看板は作らない。"""
 import json, math, random
 from fukuoka.paths import D

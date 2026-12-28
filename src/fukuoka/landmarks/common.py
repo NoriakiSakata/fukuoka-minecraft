@@ -1,5 +1,7 @@
 """ランドマークで使う共通の部品。置くブロックは V に、看板の文字などは NBT に集める"""
 import collections, json, math
+from fukuoka.city import build as C
+from fukuoka.source.analyze import W
 V, NBT = {}, {}
 NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 def put(x0, y0, z0, x1, y1, z1, b):
@@ -9,6 +11,23 @@ def put(x0, y0, z0, x1, y1, z1, b):
 def col(c, y0, y1, b):
     for y in range(y0, y1+1): V[c[0], y, c[1]] = b
 def edge(cells): return {c for c in cells if any((c[0]+a, c[1]+b) not in cells for a, b in NB4)}
+def lot(g, s):
+    """道路に囲まれた敷地"""
+    q, S = [s], {s}
+    while q:
+        x, z = q.pop()
+        for a, b in NB4:
+            n = (x+a, z+b)
+            if n not in S and g[n[1]*W+n[0]] not in (C.ROAD, C.BRIDGE): S.add(n); q.append(n)
+        assert len(S) < 7000
+    return S
+def shrink(cells, n):
+    for _ in range(n): cells = cells-edge(cells)
+    return cells
+def rounded(cells, r):
+    """角を丸める"""
+    core = shrink(cells, r); D = [(a, b) for a in range(-r, r+1) for b in range(-r, r+1) if a*a+b*b <= r*r+1]
+    return {(x+a, z+b) for x, z in edge(core) for a, b in D} & cells | core
 def sign(x, y, z, block, lines):
     V[x, y, z] = block; NBT[x, y, z] = '{front_text:{messages:'+json.dumps((lines+['']*4)[:4], ensure_ascii=False)+',color:"black",has_glowing_text:1b}}'
 

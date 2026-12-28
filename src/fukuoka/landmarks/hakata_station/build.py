@@ -2,13 +2,14 @@
 import collections, json, random
 from fukuoka.paths import D
 from fukuoka.city import build as C
-from fukuoka.landmarks.hakata import exterior as HX
-from fukuoka.landmarks.hakata import interior as HI
-from fukuoka.landmarks.hakata import around as HA
-from fukuoka.landmarks.hakata import atrium as AT
-from fukuoka.landmarks.hakata import deck as DK
-from fukuoka.landmarks.hakata import floormap as FM
-from fukuoka.landmarks import new_buildings as HN
+from fukuoka.landmarks.hakata_station import exterior as HX
+from fukuoka.landmarks.hakata_station import interior as HI
+from fukuoka.landmarks.hakata_station import around as HA
+from fukuoka.landmarks.hakata_station import atrium as AT
+from fukuoka.landmarks.hakata_station import deck as DK
+from fukuoka.landmarks.hakata_station import floormap as FM
+from fukuoka.landmarks.meiji_park import build as meiji_park
+from fukuoka.landmarks.nishinippon_city_bank import build as nishinippon_city_bank
 from fukuoka.landmarks.common import NB4, V, col, dist, edge, plant, put, sign, tree
 from fukuoka.source.analyze import W, spans
 from fukuoka.subway.build import cells_of
@@ -151,7 +152,7 @@ def station(B, g):
         V[x, 57, z] = 'rail[shape='+('east_west' if s == {'east', 'west'} else 'north_south' if s == {'north', 'south'} else '_'.join(sorted(s, key=('north', 'south', 'east', 'west').index)))+']'
     AT.lift(V, wall)
     kp = {c for b in B for c in b['cells'] if b['id'][5:13] not in ('37c2717e',)}
-    print('新しいビル', [len(s) for s in HN.bank(V, g, kp)]); print('公園の園路の長さ', round(HN.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
+    print('新しいビル', [len(s) for s in nishinippon_city_bank.bank(V, g, kp)]); print('公園の園路の長さ', round(meiji_park.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
     SB = [b[:3] for b in json.load(open(f'{D}/subway_expect.json'))['blocks']]
     HA.walls(V, by); DK.deck(V, jr, by, {(x, z) for x, y, z in SB if y >= -1}, wall); AT.glow(V, west, jr, {(x, z) for x, y, z in SB if y >= -1})
     cut = [V.pop(tuple(p)) for p in SB if tuple(p) in V]; print('地下鉄の入口にゆずった所', collections.Counter(cut))        # 大屋根の下の入口

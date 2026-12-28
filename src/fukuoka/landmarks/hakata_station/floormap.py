@@ -1,7 +1,7 @@
-"""博多駅の間取り。landmarks/hakata/station.py から使う。公開されている構内図の、通路、改札、階段、区画の並びに合わせる。
+"""博多駅の間取り。landmarks/hakata_station/build.py から使う。公開されている構内図の、通路、改札、階段、区画の並びに合わせる。
 構内図は縮尺どおりではないので、長さと位置は推定。中2階の通路は、線路までの高さが足りないため1階の高さに作る。店名は入れない。"""
 import random
-from fukuoka.landmarks.hakata.interior import HZ0, HZ1, put, floor, pillar
+from fukuoka.landmarks.hakata_station.interior import HZ0, HZ1, put, floor, pillar
 E = 4614                                      # 1階の広い通路の東の端
 C0 = {True: HZ0, False: 772}                  # 通路の北の端: X4588より東は駅舎の中だけ
 NP, SP = (753, 761), (804, 812)               # 北通路と中央通路のZ

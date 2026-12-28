@@ -1,6 +1,6 @@
-"""博多駅の内装。landmarks/hakata/station.py から使う。1階の吹き抜け、ホームの設備、3階の広間を作る。
+"""博多駅の内装。landmarks/hakata_station/build.py から使う。1階の吹き抜け、ホームの設備、3階の広間を作る。
 床、柱、天井、改札機の見た目は写真を見て決めた。広さ、位置、数は推定。店と広告は作らない。
-改札、通路、階段の並びは landmarks/hakata/floormap.py。"""
+改札、通路、階段の並びは landmarks/hakata_station/floormap.py。"""
 import random
 HZ0, HZ1 = 770, 795                           # 改札の外の通路のZ
 HALL = (4465, 4496, 716, 766); HY = 13        # 3階の広間の範囲と床の高さ

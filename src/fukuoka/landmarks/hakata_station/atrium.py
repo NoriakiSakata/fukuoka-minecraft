@@ -1,7 +1,7 @@
-"""博多口の吹き抜け。landmarks/hakata/station.py から使う。JR博多シティの公式フロアガイドの並びに合わせる。
+"""博多口の吹き抜け。landmarks/hakata_station/build.py から使う。JR博多シティの公式フロアガイドの並びに合わせる。
 西へ上るほど開く2組のエスカレーター、その間の中央エレベーター(扉は西向き)、半円の吹き抜けを囲む2階の回廊、外の2階デッキへの出口。
 エレベーターの数(4基)、寸法、2階の高さは推定。画面の絵は自作の風景で、広告や店名は作らない。"""
-from fukuoka.landmarks.hakata.interior import put
+from fukuoka.landmarks.hakata_station.interior import put
 LIGHT = 'light[level=15,waterlogged=false]'
 F2 = 9                                        # 2階の床。外のデッキと同じ高さ
 CZ = 783; X0, X1 = 4468, 4472                 # エレベーターの箱

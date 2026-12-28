@@ -1,7 +1,7 @@
-"""博多口の外の2階デッキ。landmarks/hakata/station.py から使う。JR博多シティの公式フロアガイドの並びに合わせ、
+"""博多口の外の2階デッキ。landmarks/hakata_station/build.py から使う。JR博多シティの公式フロアガイドの並びに合わせ、
 駅ビルの正面ぞいに、北は道路をまたいで博多バスターミナル、南はKITTE博多までつなぐ。
 広場から上るエスカレーターは2か所。幅、高さ、上り口の正確な位置、両隣の建物の中の部屋は推定。"""
-from fukuoka.landmarks.hakata.interior import put
+from fukuoka.landmarks.hakata_station.interior import put
 F2 = 9; WIDE = 6
 ESC = ((768, True), (828, False))          # 上り口の中心のZ、ガラス屋根があるか
 BUS, KITTE = '7b532f7', '96db5ba'

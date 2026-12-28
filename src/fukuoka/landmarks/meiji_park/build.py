@@ -1,67 +1,10 @@
-"""PLATEAU(2024年度)のあとに完成した建物。landmarks/hakata/station.py から使う。
-西日本シティビル(2026年3月竣工): 敷地の面積、階数、高さ59.7mは公表値。輪郭は敷地から、壁の割り付けは写真からの推定。
-明治公園(2026年8月開園): 店舗棟の形と芝生の位置は福岡市の平面図、4階建てと立体園路の総延長226mは公表値。階の高さ、園路の道筋と高さは推定。
-名前、ロゴ、店、置かれた美術作品は作らない。"""
+"""明治公園(2026年8月開園)。landmarks/hakata_station/build.py から使う。PLATEAU(2024年度)のあとに完成したので、データにはない。
+店舗棟の形と芝生の位置は福岡市の平面図、4階建てと立体園路の総延長226mは公表値。階の高さ、園路の道筋と高さは推定。
+名前、ロゴ、店は作らない。"""
 import math, random
-from fukuoka.city import build as C
-from fukuoka.source.analyze import W
-NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-GG, LB, LG = 'gray_stained_glass', 'light_blue_stained_glass', 'light_gray_stained_glass'
-TILE, SOFFIT = 'stripped_oak_wood', 'stripped_spruce_wood'
-BANK, PARK = (4325, 840), (4265, 910)         # 敷地の中の1点
-edge = lambda cells: {c for c in cells if any((c[0]+a, c[1]+b) not in cells for a, b in NB4)}
-def lot(g, s):
-    """道路に囲まれた敷地"""
-    q, S = [s], {s}
-    while q:
-        x, z = q.pop()
-        for a, b in NB4:
-            n = (x+a, z+b)
-            if n not in S and g[n[1]*W+n[0]] not in (C.ROAD, C.BRIDGE): S.add(n); q.append(n)
-        assert len(S) < 7000
-    return S
-def shrink(cells, n):
-    for _ in range(n): cells = cells-edge(cells)
-    return cells
-def rounded(cells, r):
-    """角を丸める"""
-    core = shrink(cells, r); D = [(a, b) for a in range(-r, r+1) for b in range(-r, r+1) if a*a+b*b <= r*r+1]
-    return {(x+a, z+b) for x, z in edge(core) for a, b in D} & cells | core
-def col(V, c, y0, y1, b):
-    for y in range(y0, y1+1): V[c[0], y, c[1]] = b
-
-def bank(V, g, keep):
-    A = lot(g, BANK); S = A-keep; T = rounded(shrink(A, 1), 9); e = edge(T); TOP = 57
-    ne = (max(x for x, z in T), min(z for x, z in T)); far = lambda c: math.hypot(c[0]-ne[0], c[1]-ne[1])
-    low = lambda c: 5+max(0, round(4*(1-far(c)/40)))                 # 北東の角へ向かって、軒下が高くなる
-    G = {c for c in shrink(T, 3) if far(c) > 27}-keep                 # 1階。北東は広場にする
-    for c in S: V[c[0], 0, c[1]] = 'polished_diorite' if c[0] % 6 and c[1] % 6 else 'smooth_stone'
-    for c in edge(G):
-        t = c[0]+c[1]; col(V, c, 1, low(c), LG if t % 6 else 'polished_deepslate')
-    for c in T:
-        V[c[0], low(c)+1, c[1]] = 'ochre_froglight' if c not in G and c[0] % 5 == 0 and c[1] % 5 == 0 else SOFFIT
-        V[c[0], TOP, c[1]] = 'smooth_stone'
-    for x, z in ((ne[0]-9, ne[1]+22), (ne[0]-22, ne[1]+9), (ne[0]-11, ne[1]+11)):
-        for a in (0, 1):
-            for b in (0, 1): col(V, (x+a, z+b), 1, low((x+a, z+b)), TILE)
-    R = [T, shrink(T, 1), shrink(T, 2)]; e1, e2 = edge(R[1]), edge(R[2])
-    for x, z in e:
-        out = [(a, b) for a, b in NB4 if (x+a, z+b) not in T]; t = z if out[0][0] else x; inn = (x-out[0][0], z-out[0][1]); b0 = low((x, z))+1
-        for y in range(b0, 61):
-            if 35 <= y <= 38: V[x, y, z] = 'air'; continue          # 9階の切れ込み
-            if y in (b0, 34, 39, 60): V[x, y, z] = TILE; continue
-            tile = t % 5 == 0 if y < 34 and (y < 20 or t % 10) else t % 5 in (0, 1)
-            if tile or len(out) > 1 or inn not in e1: V[x, y, z] = TILE if tile else GG
-            elif t % 5 == 4: V[x, y, z] = 'air'; V[inn[0], y, inn[1]] = GG          # のこぎり状のへこみ
-            else: V[x, y, z] = 'gray_concrete' if (y-b0) % 4 == 0 else LB if t % 5 == 2 else GG
-    for c in T-shrink(T, 4): V[c[0], 34, c[1]] = V[c[0], 39, c[1]] = 'smooth_stone' if c not in e else TILE
-    for c in e2: col(V, c, 35, 38, LG if (c[0]+c[1]) % 6 else 'black_concrete')
-    for c in shrink(T, 12): V[c[0], 60, c[1]] = 'light_gray_concrete'
-    for c in edge(shrink(T, 12)): col(V, c, 58, 60, 'light_gray_concrete')
-    ring = S-shrink(A, 1)                                              # 歩道ぞいの植え込み。入口は空ける
-    for c in ring:
-        if c not in T and (c[0]+c[1]) % 14 < 8 and far(c) > 20: V[c[0], 0, c[1]] = 'grass_block'; V[c[0], 1, c[1]] = 'azalea_leaves[persistent=true]' if (c[0]*7+c[1]) % 4 else 'flowering_azalea_leaves[persistent=true]'
-    return S, T
+from fukuoka.landmarks.common import NB4, col, edge, lot, shrink
+LG = 'light_gray_stained_glass'
+PARK = (4265, 910)                            # 敷地の中の1点
 
 def walkway(put, P):
     """立体園路と大階段。公式の写真と全体図の形に合わせる。高さは床の上面で表し、地面は1、半ブロックきざみ。
@@ -136,7 +79,7 @@ def walkway(put, P):
 def park(V, g, keep, tree):
     S = lot(g, PARK)-keep; rnd = random.Random(8); sx = lambda z: round(-(z-880)*.045); put = lambda x, y, z, b: V.__setitem__((x+sx(z), y, z), b)
     P = lambda x, z: (x+sx(z), z) in S
-    for c in S: col(V, c, 1, 19, 'air'); V[c[0], 0, c[1]] = 'polished_diorite' if (c[0]*3+c[1]*5) % 11 else 'andesite'
+    for c in S: col(c, 1, 19, 'air'); V[c[0], 0, c[1]] = 'polished_diorite' if (c[0]*3+c[1]*5) % 11 else 'andesite'
     lawn = {(x, z) for z in range(896, 930) for x in range(4256, 4281) if abs((x-4268)/(7+min(1, (z-896)/14)*4))**2.3+abs((z-913)/15.5)**2.3 <= 1 and P(x, z)}
     for x, z in lawn: put(x, 0, z, 'grass_block')
     for z in range(852, 945):                                          # 縁の木立
