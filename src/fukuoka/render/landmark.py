@@ -1,0 +1,34 @@
+"""ランドマークの立体図と平面図を描く。先に landmarks/build.py を実行しておく。使い方: python3 main.py render"""
+import json, os, sys
+from concurrent.futures import ProcessPoolExecutor
+from PIL import Image
+from fukuoka.paths import ASSETS, D, FIGURES
+from fukuoka.render.iso import render, C as COL
+COL.update(dict(red_terracotta=(143,61,47), prismarine=(99,156,151), glass=(200,225,235), sea_lantern=(235,245,230), smooth_quartz=(236,230,223), smooth_quartz_stairs=(225,215,205), andesite=(120,120,122), yellow_concrete=(240,175,21), red_concrete=(200,50,30), rail=(110,90,65), soul_sand=(80,60,50), magma_block=(140,60,20), bubble_column=(60,95,200),
+ oak_wall_sign=(160,130,80), stone_brick_wall=(110,110,110), packed_mud=(145,110,80), mangrove_fence=(190,45,35), deepslate_tiles=(55,55,60), gold_block=(250,210,60), black_concrete=(10,10,12), andesite_wall=(100,100,102), oak_leaves=(70,120,45), birch_leaves=(110,150,75), spruce_leaves=(50,90,55),
+ azalea_leaves=(120,160,60), cherry_leaves=(240,170,200), oak_log=(105,80,50), birch_log=(215,215,210), spruce_log=(60,40,25), cherry_log=(55,30,40), poppy=(220,40,30), dandelion=(250,220,60), azure_bluet=(230,235,220), oxeye_daisy=(235,235,225), allium=(180,120,220), blue_orchid=(45,170,240), cornflower=(70,110,230), fern=(90,140,60),
+ yellow_stained_glass=(240,190,70), white_stained_glass=(225,235,240), black_stained_glass=(30,32,38), waxed_cut_copper=(190,108,78), brown_terracotta=(77,51,36), ochre_froglight=(250,225,150), polished_deepslate=(72,72,74), blue_concrete=(45,50,145), light_blue_concrete=(36,137,199),
+ iron_bars=(150,152,150), orange_concrete=(224,97,1), moss_block=(90,110,45), smooth_quartz_slab=(236,230,223), flowering_azalea_leaves=(150,130,90), yellow_terracotta=(186,133,35), lime_terracotta=(103,117,53), polished_diorite_slab=(192,193,194), polished_deepslate_slab=(72,72,73), orange_terracotta=(161,83,37), green_concrete=(73,91,36), pink_concrete=(213,101,142), stripped_oak_wood=(177,144,86), stripped_spruce_wood=(115,90,52), smooth_stone_slab=(160,160,160), waxed_oxidized_cut_copper=(80,153,126), prismarine_bricks=(99,171,158), dark_prismarine=(52,92,76), light_blue_glazed_terracotta=(95,150,200), red_carpet=(190,50,50), blue_carpet=(60,70,170), spruce_slab=(115,85,50), spruce_planks=(115,85,50), potted_azalea_bush=(110,140,60)))
+GR = {0: 'smooth_stone', 1: 'gray_concrete', 2: 'water', 3: 'grass_block', 4: 'gray_concrete'}
+def job(a):
+    kind, box, out, S = a; x0, z0, x1, z1, y0, y1 = box; w, h = x1-x0, z1-z0
+    names = ['air']+sorted(COL); ids = {n: i for i, n in enumerate(names)}; g = open(f'{D}/ground_city.bin', 'rb').read()
+    vol = {y: bytearray(w*h) for y in range(y1-y0+1)}
+    if y0 <= 0: vol[-y0][:] = bytes(ids[GR[g[z*4880+x]]] for z in range(z0, z1) for x in range(x0, x1))
+    for x, y, z, b in json.load(open(f'{D}/landmark_expect.json'))['blocks']:
+        if x0 <= x < x1 and z0 <= z < z1 and (y0 <= y <= y1): vol[y-y0][(z-z0)*w+x-x0] = ids['air' if b.startswith('light[') or b == 'light' else b.split('[')[0]]
+    if kind == 'nw':                         # 反対側(北西の上空)から見る
+        for y in vol: vol[y] = vol[y][::-1]
+        kind = 'iso'
+    if kind == 'iso': im = render(vol, w, h, y1-y0, {i: n for n, i in ids.items()}, S, 0)
+    else:
+        im = Image.new('RGB', (w, h)); px = im.load()
+        for i in range(w*h): px[i%w, i//w] = next((COL[names[vol[y][i]]] for y in range(y1-y0, -1, -1) if vol[y][i]), (0, 0, 0))
+        im = im.resize((w*S, h*S), 0)
+    im.save(out)
+if __name__ == '__main__':
+    S = sys.argv[1] if len(sys.argv) > 1 else None; J = []
+    d = f'{FIGURES}/landmark_'; os.makedirs(f'{FIGURES}', exist_ok=True)      # READMEと配布マップのアイコンに使う正面の絵だけ assets/ に出す
+    J = [('iso', (4430, 740, 4640, 890, 0, 62), d+'hakata.png', 3), ('nw', (4405, 660, 4600, 880, 0, 62), f'{ASSETS}/landmark_hakata_front.png', 4), ('iso', (150, 780, 700, 1530, 0, 12), d+'ohori.png', 2)]
+    if S: J += [('top', (150, 780, 700, 1530, -3, 0), S+'/p_ohori.png', 2), ('top', (4450, 530, 4640, 1010, 0, 6), S+'/p_f2.png', 3), ('top', (4450, 530, 4640, 1010, 0, 14), S+'/p_f3.png', 3), ('top', (4450, 740, 4640, 850, 0, 3), S+'/p_f1.png', 6), ('top', (4450, 610, 4590, 880, 0, 62), S+'/p_roof.png', 4)]
+    with ProcessPoolExecutor(5) as ex: list(ex.map(job, J))

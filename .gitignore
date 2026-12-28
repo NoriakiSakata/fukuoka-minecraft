@@ -1,7 +1,7 @@
 /data/
-worlds/
-world/
-saves/
+/worlds/
+/world/
+/saves/
 .venv/
 __pycache__/
 .DS_Store

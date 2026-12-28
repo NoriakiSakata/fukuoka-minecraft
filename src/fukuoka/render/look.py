@@ -1,0 +1,62 @@
+"""作り込んだ場所を、人の目の高さや上空から見た予想図にする。先に landmarks/build.py を実行しておく。
+使い方: python3 main.py view <出力フォルダ> [名前…]"""
+import json, math, sys
+from concurrent.futures import ProcessPoolExecutor
+from PIL import Image
+from fukuoka.city import build as BC
+from fukuoka.render.landmark import COL, GR
+X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 70; WX, WZ = X1-X0, Z1-Z0; SKY = (150, 190, 235)
+CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass'}; GLOW = {'sea_lantern', 'ochre_froglight'}
+VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358, -27), 'meiji_photo': (4275.5, 19.7, 885.5, 206, -30), 'meiji_steps': (4276.5, 9.7, 888.5, 243, -22), 'meiji_deck': (4267.5, 7.7, 935.5, 0, 4), 'meiji_lawn': (4266.5, 2.7, 924.5, 0, 8),
+        'west': (4437.5, 14, 784.5, 285, 8), 'kitte': (4372.5, 6, 772.5, 146, 14), 'bus': (4420.5, 12, 818.5, 350, 8), 'bronze': (4424.5, 38, 640.5, 262, -8), 'chikushi_n': (4655.5, 2.7, 745.5, 12, 14), 'chikushi_s': (4656.5, 2.7, 690.5, 165, 14), 'chikushi_e': (4648.5, 2.7, 722.5, 88, 14),
+        'entrance': (4429.5, 3.7, 779.5, 72, -4), 'entrance_e': (4462.5, 2.7, 769.5, 232, -8), 'deck': (4452.5, 13, 728.5, 160, 12), 'deck_n': (4456.5, 13.5, 668.5, 18, 8), 'deck_s': (4456.5, 11.7, 818.5, 178, 4),
+        'hall': (4495.5, 2.7, 786.5, 262, 14), 'hall_top': (4494.5, 11.7, 790.5, 275, -14), 'lift': (4462.5, 2.7, 776.5, 130, 6), 'concourse': (4500.5, 2.7, 779.5, 88, 0), 'gate': (4540.5, 2.7, 781.5, 350, 0), 'gate_s': (4588.5, 2.7, 782.5, 155, 0), 'gate_c': (4514.5, 2.7, 783.5, 165, 0), 'passage': (4500.5, 2.7, 808.5, 90, 0), 'second': (4600.5, 8.7, 878.5, 355, 0), 'transfer': (4576.5, 3.7, 808.5, 90, 14), 'hikari': (4612.5, 8.7, 774.5, 232, 0), 'third': (4500.5, 15.7, 792.5, 80, 0),
+        'hall3': (4480.5, 15.7, 764.5, 352, 8), 'platform': (4529.5, 8.7, 745.5, 165, 2), 'shinkansen': (4591.5, 15.7, 840.5, 8, 0),
+        'plaza': (4402.5, 2.7, 782.5, 90, 10), 'air': (4363.5, 62, 738.5, 90, -23), 'pool': (4398.5, 20, 716.5, 48, -24), 'busterm': (4400.5, 12, 655.5, 32, 12), 'busterm_w': (4405.5, 66, 535.5, 128, -30), 'kitte_n': (4384.5, 12, 812.5, 142, 14), 'clock': (4428.5, 2.7, 722.5, 80, 30), 'north': (4436.5, 34, 618.5, 172, -14), 'taxi': (4440.5, 2.7, 698.5, 20, 6), 'rotary': (4392.5, 30, 636.5, 125, -18),
+        'east': (4690.5, 2.7, 716.5, 270, 14), 'east_high': (4692.5, 30, 736.5, 290, -14), 'south': (4392.5, 36, 832.5, 52, -16)}      # x, y, z, 方位(0=北 90=東), 仰角
+A = None
+def world():
+    names = ['air']; ids = {'air': 0}; v = bytearray(WX*WZ*YM)
+    def n(b):
+        b = b.split('[')[0]
+        if b not in ids: ids[b] = len(names); names.append(b)
+        return ids[b]
+    g, _ = BC.ground_raster()
+    for z in range(WZ):
+        for x in range(WX): v[z*WX+x] = n(GR[g[(z+Z0)*4880+x+X0]])
+    for b in BC.load_buildings(g):
+        w, r, f = ((n('light_gray_concrete'), n('smooth_stone'), n('gray_stained_glass')), (n('white_terracotta'), n('smooth_stone'), n('gray_stained_glass')), (n('stone_bricks'), n('smooth_stone'), n('gray_stained_glass')))[int(b['id'][5:9], 16) % 3]
+        for x, z in b['cells']:
+            if X0 <= x < X1 and Z0 <= z < Z1:
+                for y in range(1, min(b['h'], YM-1)+1): v[(y*WZ+z-Z0)*WX+x-X0] = r if y == b['h'] else f if y % 4 in (2, 3) and (x+z) % 5 else w
+    for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
+        if X0 <= x < X1 and Z0 <= z < Z1 and 0 <= y < YM: v[(y*WZ+z-Z0)*WX+x-X0] = 0 if b.startswith('light[') else n(b)
+    return bytes(v), names
+def init(v, names):
+    global A; A = v, [COL.get(n, (255, 0, 255)) for n in names], [n in CLEAR for n in names], [n in GLOW for n in names]
+def ray(o, d):
+    v, col, clear, glow = A; p = [int(math.floor(a)) for a in (o[0]-X0, o[1], o[2]-Z0)]; f = (o[0]-X0, o[1], o[2]-Z0); s = [1 if a > 0 else -1 for a in d]; T = [abs(1/a) if a else 1e9 for a in d]
+    t = [((c+1-q) if a > 0 else (q-c))*k for c, q, a, k in zip(p, f, d, T)]; ax = 0; acc = [0, 0, 0]; k = 1.0; last = 0; dist = 0; R = (WX, YM, WZ)
+    for _ in range(620):
+        ax = t.index(min(t)); dist = t[ax]; t[ax] += T[ax]; p[ax] += s[ax]
+        if not 0 <= p[ax] < R[ax]:
+            if ax == 1 and s[1] > 0 or ax != 1: break
+            break
+        b = v[(p[1]*WZ+p[2])*WX+p[0]]
+        if not b: last = 0; continue
+        if clear[b] and b == last: continue
+        m = 1.1 if glow[b] else (.78, 1, .64)[ax]; m *= .97 if sum(p) % 2 else 1.0; fog = min(.5, dist/700); q = [min(255, a*m)*(1-fog)+w*fog for a, w in zip(col[b], SKY)]
+        if clear[b]: acc = [a+c*k*.55 for a, c in zip(acc, q)]; k *= .45; last = b; continue
+        return bytes(int(a+c*k) for a, c in zip(acc, q))
+    return bytes(int(a+c*k) for a, c in zip(acc, SKY))
+def row(a):
+    j, w, h, (x, y, z, yaw, pit) = a; yw, p = math.radians(yaw), math.radians(pit); k = math.tan(math.radians(37)); o = []
+    for i in range(w):
+        u = (i+.5-w/2)/(h/2)*k; v = -(j+.5-h/2)/(h/2)*k; f = math.cos(p)-v*math.sin(p); up = math.sin(p)+v*math.cos(p)
+        o.append(ray((x, y, z), (f*math.sin(yw)+u*math.cos(yw), up, -f*math.cos(yw)+u*math.sin(yw))))
+    return b''.join(o)
+if __name__ == '__main__':
+    out = sys.argv[1]; names = sys.argv[2:] or list(VIEW); w, h = 960, 600; v, nm = world()
+    print('色のないブロック', [n for n in nm if n not in COL and n != 'air'])
+    with ProcessPoolExecutor(4, initializer=init, initargs=(v, nm)) as ex:
+        for n in names: Image.frombytes('RGB', (w, h), b''.join(ex.map(row, [(j, w, h, VIEW[n]) for j in range(h)], chunksize=20))).save(f'{out}/look_{n}.png')

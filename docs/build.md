@@ -15,7 +15,7 @@
    minecraft:bedrock,60*minecraft:stone,3*minecraft:dirt,minecraft:grass_block;minecraft:plains
    ```
 
-3. データパックの画面で、[`datapacks/`](../datapacks) の3つのZIPを入れます。
+3. [Releases](https://github.com/NoriakiSakata/fukuoka-minecraft/releases/latest)から次の3つのZIPをダウンロードし、データパックの画面で入れます。
    - `fukuoka_city.zip`(街。必須)
    - `fukuoka_subway.zip`(地下鉄)
    - `fukuoka_landmark.zip`(博多駅と大濠公園)
@@ -50,7 +50,7 @@
 2. このリポジトリをダウンロードし、その中で次を実行します。
 
    ```bash
-   python3 scripts/update_map.py "ワールドのフォルダ"
+   python3 main.py map "ワールドのフォルダ"
    ```
 
 3. ワールドを開き直します。
@@ -64,24 +64,49 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 1. [G空間情報センターの福岡市のページ](https://www.geospatial.jp/ckan/dataset/plateau-40130-fukuoka-shi-2024)から次の2つを入手し、`data/` に置きます。
    - `40130_fukuoka-shi_city_2024_citygml_2_op.zip`(993MB)
    - `40130_fukuoka-shi_2022_related.zip`(1MB)
-2. 次の順に実行します。全部で約3分かかります。
+2. 次を実行します。元データの読み込みから、データパックができるまで数分かかります。
 
    ```bash
    pip install -r requirements.txt
-   python3 scripts/extract.py
-   python3 scripts/parse_citygml.py
-   python3 scripts/parse_lod2.py
-   python3 scripts/analyze.py
-   python3 scripts/build_map.py
-   python3 scripts/build_pack.py
-   python3 scripts/build_city.py
-   python3 scripts/subway_plan.py
-   python3 scripts/build_subway.py
-   python3 scripts/build_landmark.py
-   python3 scripts/draw_board.py   # 案内板の看板と駅名。macOSの書体を使う
+   python3 main.py build
    ```
 
-建物を高さで色分けした地図は `data/figures/map.html` にできます。ブラウザで開いて見られます。
+できたデータパックは `dist/datapacks/` に入ります。一部だけ作り直すときは `python3 main.py build landmark` のように名前を付けます。案内板の文字を描く `board` は、macOSの書体を使います。
+
+| コマンド | すること |
+|---|---|
+| `python3 main.py build` | データパックを作る |
+| `python3 main.py check` | データパックをマイクラなしで検査する |
+| `python3 main.py pack` | サーバーで街を建てて、配布ZIPを作る |
+| `python3 main.py check server` | 配布ZIPをサーバーで開いて検査する |
+| `python3 main.py render` | 立体図、間取り図、地図を `data/figures/` に描く |
+| `python3 main.py view 出力先 plaza` | 見る場所の名前を付けて、予想図を描く |
+
+### 検査と配布ZIP作りの準備
+
+`check` と `pack` は、手元のマイクラのファイルを使います。`data/server/` に次の4つを置きます。サーバーを動かすので、[MinecraftのEULA](https://www.minecraft.net/eula)への同意が必要です。
+
+| ファイル | 中身 |
+|---|---|
+| `java.txt` | 使うJavaの場所(1行) |
+| `classpath.txt` | マイクラ 26.4.1 のjarと、そのライブラリの場所を `:` でつないだもの(1行) |
+| `commands.json`、`blocks.json` | `java -cp "$(cat classpath.txt)" net.minecraft.data.Main --reports` を空のフォルダで実行すると、`generated/reports/` にできる |
+
+## フォルダの分け方
+
+| 場所 | 中身 |
+|---|---|
+| `main.py` | 入口。上のコマンドはすべてここから動く |
+| `src/fukuoka/source/` | 元データを読み、座標を変えて集計する |
+| `src/fukuoka/city/` | 街全体の道路、川、一般のビル。`pilot.py` は最初に作った天神の試作 |
+| `src/fukuoka/subway/` | 地下鉄の経路、駅、線路 |
+| `src/fukuoka/landmarks/` | 作り込んだ場所。`hakata/` は博多駅、`ohori.py` は大濠公園、`new_buildings.py` は新しい2つの建物 |
+| `src/fukuoka/world/` | データパックの書き出し、ワールド作り、案内板、馬、配布ZIP |
+| `src/fukuoka/render/` | 図と地図 |
+| `assets/` | 案内板の絵、駅の絵、地図の色、範囲の設定 |
+| `tests/` | 検査。`server/` は配布ZIPをサーバーで開いて調べるもの |
+
+新しい場所を足すときは、`landmarks/` にファイルを作り、`landmarks/build.py` の `PARTS` に加えます。
 
 ## 博多駅周辺は、どこまで作ったか
 
@@ -117,4 +142,4 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | 2つ目(マイナー) | 見て分かる変化があるとき | 建物や駅を足す、作り直す |
 | 3つ目(パッチ) | 小さな直し | 不具合や説明文を直す |
 
-版を上げるときは、`scripts/pack_world.py` の説明文にある版の番号も変える。
+版を上げるときは、`src/fukuoka/world/pack.py` の説明文にある版の番号も変える。
