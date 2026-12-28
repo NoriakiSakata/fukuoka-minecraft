@@ -8,7 +8,8 @@ import build_city as BC
 from draw_landmark import COL, GR
 X0, Z0, X1, Z1, YM = 4330, 590, 4730, 910, 70; WX, WZ = X1-X0, Z1-Z0; SKY = (150, 190, 235)
 CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass'}; GLOW = {'sea_lantern', 'ochre_froglight'}
-VIEW = {'plaza': (4402.5, 2.7, 782.5, 90, 10), 'clock': (4432.5, 2.7, 782.5, 90, 38), 'north': (4436.5, 34, 618.5, 172, -14), 'taxi': (4440.5, 2.7, 698.5, 20, 6), 'rotary': (4392.5, 30, 636.5, 125, -18),
+VIEW = {'hall': (4470.5, 2.7, 785.5, 88, 14), 'concourse': (4500.5, 2.7, 781.5, 92, 0), 'gate': (4526.5, 2.7, 785.5, 35, 0), 'gate_s': (4584.5, 2.7, 779.5, 140, 0), 'hall3': (4480.5, 15.7, 764.5, 352, 8), 'platform': (4529.5, 8.7, 745.5, 165, 2), 'shinkansen': (4591.5, 15.7, 840.5, 8, 0),
+        'plaza': (4402.5, 2.7, 782.5, 90, 10), 'clock': (4432.5, 2.7, 782.5, 90, 38), 'north': (4436.5, 34, 618.5, 172, -14), 'taxi': (4440.5, 2.7, 698.5, 20, 6), 'rotary': (4392.5, 30, 636.5, 125, -18),
         'east': (4690.5, 2.7, 716.5, 270, 14), 'east_high': (4692.5, 30, 736.5, 290, -14), 'south': (4392.5, 36, 832.5, 52, -16)}      # x, y, z, 方位(0=北 90=東), 仰角
 A = None
 def world():
