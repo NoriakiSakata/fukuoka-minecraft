@@ -16,7 +16,7 @@ def job(a):
     vol = {y: bytearray(w*h) for y in range(y1-y0+1)}
     if y0 <= 0: vol[-y0][:] = bytes(ids[GR[g[z*4880+x]]] for z in range(z0, z1) for x in range(x0, x1))
     for x, y, z, b in json.load(open(f'{R}/data/landmark_expect.json'))['blocks']:
-        if x0 <= x < x1 and z0 <= z < z1 and (y0 <= y <= y1): vol[y-y0][(z-z0)*w+x-x0] = ids[b.split('[')[0]]
+        if x0 <= x < x1 and z0 <= z < z1 and (y0 <= y <= y1): vol[y-y0][(z-z0)*w+x-x0] = ids['air' if b.startswith('light[') or b == 'light' else b.split('[')[0]]
     if kind == 'nw':                         # 反対側(北西の上空)から見る
         for y in vol: vol[y] = vol[y][::-1]
         kind = 'iso'
@@ -29,6 +29,6 @@ def job(a):
 if __name__ == '__main__':
     S = sys.argv[1] if len(sys.argv) > 1 else None; J = []
     d = f'{R}/docs/landmark_'
-    J = [('iso', (4430, 740, 4640, 890, 0, 62), d+'hakata.png', 3), ('nw', (4420, 720, 4600, 880, 0, 62), d+'hakata_front.png', 4), ('iso', (4490, 590, 4632, 800, 0, 18), d+'platforms.png', 4), ('iso', (150, 780, 700, 1530, 0, 12), d+'ohori.png', 2), ('iso', (350, 940, 420, 1010, 0, 12), d+'ukimido.png', 8)]
+    J = [('iso', (4430, 740, 4640, 890, 0, 62), d+'hakata.png', 3), ('nw', (4405, 660, 4600, 880, 0, 62), d+'hakata_front.png', 4), ('iso', (4490, 590, 4632, 800, 0, 18), d+'platforms.png', 4), ('iso', (150, 780, 700, 1530, 0, 12), d+'ohori.png', 2), ('iso', (350, 940, 420, 1010, 0, 12), d+'ukimido.png', 8)]
     if S: J += [('top', (150, 780, 700, 1530, -3, 0), S+'/p_ohori.png', 2), ('top', (4450, 530, 4640, 1010, 0, 6), S+'/p_f2.png', 3), ('top', (4450, 530, 4640, 1010, 0, 14), S+'/p_f3.png', 3), ('top', (4450, 740, 4640, 850, 0, 3), S+'/p_f1.png', 6), ('top', (4450, 610, 4590, 880, 0, 62), S+'/p_roof.png', 4)]
     with ProcessPoolExecutor(5) as ex: list(ex.map(job, J))

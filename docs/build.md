@@ -1,0 +1,108 @@
+# 作り方と詳しい説明
+
+遊ぶだけなら、この手順は要りません。[README](../README.md)の配布マップを使ってください。
+
+## データパックで作る
+
+**今あるワールドには使わないでください。** 専用の新しいワールドを作ります。
+
+対象は Java版 **26.4.1** です。試験は26.4と26.4.1の画面なしサーバーで行いました。
+
+1. 新しいワールドを作る画面で、ゲームモードを「クリエイティブ」、ワールドタイプを「スーパーフラット」、構造物の生成を「オフ」にします。
+2. スーパーフラットのカスタマイズで、プリセットに次を貼ります。
+
+   ```text
+   minecraft:bedrock,60*minecraft:stone,3*minecraft:dirt,minecraft:grass_block;minecraft:plains
+   ```
+
+3. データパックの画面で、[`datapacks/`](../datapacks) の3つのZIPを入れます。
+   - `fukuoka_city.zip`(街。必須)
+   - `fukuoka_subway.zip`(地下鉄)
+   - `fukuoka_landmark.zip`(博多駅と大濠公園)
+4. ワールドに入り、次の順に実行します。前のものが完成してから、次に進んでください。地層が違うワールドでは始まらず、何も変更しません。
+
+   ```mcfunction
+   /function fukuoka:city/start
+   /function fukuoka:subway/start
+   /function fukuoka:landmark/start
+   ```
+
+街は約2〜3分、地下鉄と作り込みはそれぞれ10秒ほどで完成しました(Apple製チップのMacで実測)。完成後のワールドは約300MBです。
+
+止まってしまったときは、`start` を `resume` に変えて実行すると続きから作ります。更地に戻す機能はありません。
+
+## 見て回る(データパックで作った場合)
+
+| コマンド | 行き先 |
+|---|---|
+| `/function fukuoka:city/view/all` | 街の全体。`tenjin` `nakasu` `hakata` `ohori` もある |
+| `/function fukuoka:subway/view/ohori` | 地下鉄のホーム。`tenjin` `nakasu` `hakata` もある |
+| `/function fukuoka:landmark/view/front` | 博多駅の正面。`hall` `gate` `hall3` `platform` `shinkansen` `roof` もある |
+| `/function fukuoka:landmark/view/ukimido` | 大濠公園の浮見堂。`ohori` `path` `jogging` もある |
+
+案内板と馬は配布マップだけのもので、データパックでは出ません。配布マップでは、このページの `/function` のコマンドは使えません。
+
+## 建物を変えたあとに、案内板の地図を描き直す
+
+案内板の地図は、街を変えても自動では変わりません。次の手順で、今の街に合わせて描き直せます。Python 3 と Pillow が必要です。
+
+1. マイクラで「保存してタイトルへ戻る」を押し、ワールドを閉じます。
+2. このリポジトリをダウンロードし、その中で次を実行します。
+
+   ```bash
+   python3 scripts/update_map.py "ワールドのフォルダ"
+   ```
+
+3. ワールドを開き直します。
+
+書き換えるのは地図の絵だけで、街のブロックは変えません。元の地図は、ワールドの中の `board_backup` に残ります。
+
+## 自分で作り直す
+
+Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14、Pillow 12.3 です。
+
+1. [G空間情報センターの福岡市のページ](https://www.geospatial.jp/ckan/dataset/plateau-40130-fukuoka-shi-2024)から次の2つを入手し、`data/` に置きます。
+   - `40130_fukuoka-shi_city_2024_citygml_2_op.zip`(993MB)
+   - `40130_fukuoka-shi_2022_related.zip`(1MB)
+2. 次の順に実行します。全部で約3分かかります。
+
+   ```bash
+   pip install -r requirements.txt
+   python3 scripts/extract.py
+   python3 scripts/parse_citygml.py
+   python3 scripts/parse_lod2.py
+   python3 scripts/analyze.py
+   python3 scripts/build_map.py
+   python3 scripts/build_pack.py
+   python3 scripts/build_city.py
+   python3 scripts/subway_plan.py
+   python3 scripts/build_subway.py
+   python3 scripts/build_landmark.py
+   python3 scripts/draw_board.py   # 案内板の看板と駅名。macOSの書体を使う
+   ```
+
+作り方の詳しい説明は[設計図](design.md)、制作の過程と失敗は[制作記録](devlog.md)にあります。`map.html` をブラウザで開くと、建物を高さで色分けした地図を見られます。
+
+## 博多駅周辺は、どこまで作ったか
+
+完成ではなく、博多駅は1階の通路を中心に作った段階です。
+
+| 場所 | どこまで作ったか | まだのところ |
+|---|---|---|
+| 博多駅 1階 | 通路、改札口、案内所、博多口のエスカレーターとエレベーター | 店の中、細かい設備。駅の中の地下鉄の階段は囲いだけ |
+| 地下鉄の入口と2階デッキ | 大屋根の下の入口からホームまで。デッキは博多バスターミナルとKITTE博多の2階の入口まで | 両隣の建物の中は入口の部屋だけ |
+| 博多駅 2階と3階 | 博多口の回廊、新幹線コンコース、ホーム、3階の広間の大まかな形 | 店、待合室などの細かい内装 |
+| 博多駅 4階より上 | 外装と屋上庭園だけ | 中は空洞 |
+| 博多口と筑紫口の広場 | 大屋根、通路、木、タクシーの待機場、バス停の屋根、馬 | 置かれた美術作品、広告 |
+| 広場を囲む20棟(博多バスターミナルとKITTE博多を含む) | 外装(壁の色と窓)だけ | 中は空洞 |
+| 西日本シティビル | 外装だけ | 中は空洞。北東の立体広場は大まかな形 |
+| 明治公園 | 園路、大階段、芝生、店舗棟の外側と屋上 | 店舗棟の店の中、地下の駐輪場 |
+| そのほかの街 | 外側だけ。色は用途ごとの仮のもの | 実物の外装と内装 |
+
+## 実際の街と違うところ
+
+- 地面は平らです。坂や、都市高速などの高架はありません。
+- 建物は、博多駅の一部を除いて外側だけです。壁や窓の色は、博多駅の周りの20棟ほどを除いて、実在のビルの色ではありません。企業のロゴや看板は作っていません。
+- 地下鉄の線路は縦横の直線をつないだ形で、実際より長くなっています。出口の位置と駅の造りは、博多口の入口のほかは創作です。
+- 木や花、博多駅の細かな寸法などは創作や推定です。どこまでが本物かは[設計図](design.md)の10章にまとめました。
+- データは2024年度(駅と線路は2022年度)のものです。天神などの再開発で、今の街とは違う所があります。博多駅前の西日本シティビルと明治公園だけは、公開資料から足しました。

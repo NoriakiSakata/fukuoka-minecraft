@@ -673,7 +673,7 @@ PLATEAUは2024年度のデータなので、西日本シティビル(2026年3月
 
 ## 12. 作り直す手順
 
-外部のライブラリはPillowだけです。元データの入手方法は[README](../README.md)にあります。
+外部のライブラリはPillowだけです。元データの入手方法は[作り方](build.md)にあります。
 
 ```bash
 python3 scripts/extract.py
