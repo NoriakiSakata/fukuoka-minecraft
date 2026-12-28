@@ -17,19 +17,30 @@ def brick(y, t, h, d):                        # 赤れんが色の壁、小さ�
 def brown(y, t, h, d):                        # 茶色の壁に四角い窓
     if y <= 4: return 'polished_deepslate' if t % 6 == 0 else GG
     return GG if (y-5) % 4 in (1, 2) and t % 4 in (1, 2) and y < h-2 else 'light_gray_terracotta'
-def bus(y, t, h, d):                          # 広場側は白い壁に縦長の細い窓、ほかは銀色の縦すじの壁
-    if y <= 5: return 'light_gray_concrete' if t % 8 == 0 else GG if y < 5 else 'gray_concrete'
-    if d == 's':
-        if 4438 <= t <= 4443 and y <= 30: return GG if t % 3 else 'gray_concrete'
-        if y >= 14 and (y-14) % 5 in (1, 2, 3) and t % 4 == 0 and y < h-5: return GG
-        return 'white_concrete'
-    return 'smooth_stone' if t % 3 == 0 or y >= h-1 else 'light_gray_concrete'
-def glass(y, t, h, d):                        # 淡い青緑のガラス面。白い縦の線と、低い階の緑の帯
-    if y <= 4: return 'light_gray_concrete' if t % 8 == 0 else LG
-    if y <= 8: return 'gray_concrete' if y in (5, 8) else 'moss_block' if y == 7 else GG
+def bus(y, t, h, s, p):                       # 先の丸い白い建物。上に縦長の細い窓が並ぶ。通り側は銀色の細かい格子の壁
+    x, z = p; Q = 'smooth_quartz'; nose = x <= 4434 and z >= 588
+    if y <= 5: return Q if t % 7 == 0 else GG if y < 5 else 'gray_concrete'
+    if y <= 11: return 'light_gray_concrete' if y in (6, 11) else Q                       # 1階の上をめぐる帯
+    if nose and 596 <= z <= 605 and 12 <= y <= 14: return 'black_concrete'           # バスの通る坂の口
+    if s == 'w' and not nose:
+        if z < 534: return 'prismarine' if z == 533 else 'gray_concrete' if y % 4 == 0 or z % 3 == 0 else GG              # 外の階段
+        if z <= 586 and y < h-5: return 'gray_concrete' if y == 12 else 'light_gray_concrete' if t % 2 or y % 9 == 0 else 'smooth_stone'
+        return Q
+    if s == 's' and x >= 4487 and y < h-8: return 'light_gray_concrete' if t % 4 == 0 or y % 4 == 0 else GG               # 東の端のガラス
+    if s == 's' and 4438 <= x <= 4446 and y <= 34: return 'blue_concrete' if x == 4438 or y == 34 else GG if t % 2 else 'light_gray_concrete'
+    if s == 's' and 4450 <= x <= 4480 and 13 <= y <= 15: return 'gray_concrete' if t % 2 else 'light_gray_concrete'
+    if h-19 <= y <= h-4 and t % 4 == 0: return 'red_terracotta' if y == h-4 else Q if (h-4-y) % 5 == 0 else GG
+    if s == 'e' and t % 6 == 2 and y % 5 == 2 and y < h-20: return GG
+    return Q
+def glass(y, t, h, s, p):                     # KITTE博多: 淡い青緑のガラス面に白い縦の線。角は塔のように分かれる。東は灰色の市松
+    x, z = p
+    if y <= 5: return 'light_gray_concrete' if t % 8 == 0 else LG
+    if y <= 13: return 'gray_concrete' if y == 6 else 'moss_block' if y == 7 else 'light_gray_concrete' if y == 13 or t % 8 == 0 else GG
     if y >= h-1: return 'white_concrete'
-    if d in 'ns' and t in (4397, 4412) or d == 'w' and t in (843, 855): return 'white_concrete'
-    return 'light_gray_concrete' if (y-9) % 6 == 0 else WG if t % 3 == 0 else LB if (y-9) % 6 < 3 else LG
+    if s == 'e': return 'light_gray_concrete' if y % 6 == 0 else 'smooth_stone' if (t//3+y//6) % 2 else 'andesite'
+    if s in 'ns' and x == 4412 or s == 'w' and z == 855: return 'white_concrete'
+    if s == 'n' and x > 4412 and y >= h-17 and (y-h) % 5 in (0, 1): return 'white_stained_glass' if (y-h) % 5 else 'light_gray_concrete'         # 上の3つの階は横の帯
+    return 'light_gray_concrete' if (y-13) % 6 == 0 else WG if t % 3 == 0 else LB
 def silver(y, t, h, d):                       # 銀色の細かい格子
     if y <= 5: return 'light_gray_concrete' if t % 6 == 0 else LG
     return 'light_gray_concrete' if t % 2 == 0 or (y-6) % 4 == 0 or y >= h-1 else GG
@@ -70,9 +81,18 @@ def walls(V, by):
         for x, z in cs:
             out = [(a, c) for a, c in NB4 if (x+a, z+c) not in cs]
             if not out: continue
-            d = {(1, 0): 'e', (-1, 0): 'w', (0, 1): 's', (0, -1): 'n'}[out[0]]; t = z if d in 'ew' else x
+            d = {(1, 0): 'e', (-1, 0): 'w', (0, 1): 's', (0, -1): 'n'}[out[0]]; t = z if d in 'ew' else x; p = ()
+            if f in (bus, glass):                                              # 斜めの辺は階段状なので、面の向きを場所で決める
+                d = ('s' if (0, 1) in out else 'e' if (1, 0) in out else 'w') if f is bus else 'n' if (0, -1) in out and z < 856 else d; t = x if d in 'ns' else z; p = ((x, z),)
             for y in range(1, h+1):
-                if (x, y, z) not in V: V[x, y, z] = f(y, t, h, d); n += 1
+                if (x, y, z) not in V: V[x, y, z] = f(y, t, h, d, *p); n += 1
+    # KITTE博多の、2階と3階の下の張り出し。北と西の面だけ
+    k = by['96db5ba4']['cells']; other = {c for b in by.values() for c in b['cells']}
+    for x, z in {(x-a, z-c) for x, z in k for a in range(4) for c in range(4)}-other:
+        if x > 4478 or z > 893: continue
+        near = min(max(a, c) for a in range(4) for c in range(4) if (x+a, z+c) in k)
+        for y, w in ((6, 3), (7, 3), (13, 2)):
+            if near <= w and (x, y, z) not in V: V[x, y, z] = ('moss_block' if near == 3 else 'light_gray_concrete') if y == 7 else 'light_gray_concrete' if (x+z) % 2 or y == 13 else 'gray_concrete'
     # 筑紫口の南のビルの、屋上の丸い部屋。データにはないので、位置と大きさは写真からの推定
     cx, cz, h = 4681, 779, by['a44785b0']['h']
     for a in range(-7, 8):

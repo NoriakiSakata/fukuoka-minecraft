@@ -50,15 +50,18 @@ def main():
         put(c-32, -21, zc-6, c+32, -12, zc+6, 'white_concrete'); put(c-15, -12, zc-7, c+19, -7, zc+7, 'white_concrete')
         for e in s['exits']:
             (fx, fz), d, px = e['foot'], tuple(e['d']), e['px']; lat = (0, 1) if d[0] else (1, 0); ex.append((s, e, fx, fz, d, px, lat))
-            put(px-2, -12, min(zc, fz)-2, px+2, -7, max(zc, fz)+2, 'white_concrete'); put(min(px, fx)-2, -12, fz-2, max(px, fx)+2, -7, fz+2, 'white_concrete')
+            ln = e.get('lane', fz); put(px-2, -12, min(zc, ln)-2, px+2, -7, max(zc, ln)+2, 'white_concrete'); put(min(px, fx)-2, -12, ln-2, max(px, fx)+2, -7, ln+2, 'white_concrete')
+            if ln != fz: put(fx-3, -12, min(ln, fz)-2, fx+1, -7, max(ln, fz)+2, 'white_concrete')           # 階段の裏で折り返す通路
             for i in range(1, 13):
                 x, z = fx+d[0]*i, fz+d[1]*i; put(x-2*lat[0], -13+i, z-2*lat[1], x+2*lat[0], min(-7+i, -1), z+2*lat[1], 'white_concrete')
     # 3. 中をくり抜く
     for s, e, fx, fz, d, px, lat in ex:
-        zc = s['z']; put(px-1, -11, min(zc, fz)-1, px+1, -8, max(zc, fz)+1, 'air'); put(min(px, fx)-1, -11, fz-1, max(px, fx)+1, -8, fz+1, 'air')
-        put(px-1, -12, min(zc, fz)-1, px+1, -12, max(zc, fz)+1, 'polished_andesite'); put(min(px, fx)-1, -12, fz-1, max(px, fx)+1, -12, fz+1, 'polished_andesite')
-        for z in range(min(zc, fz)+4, max(zc, fz)-3, 6): V[px, -7, z] = 'sea_lantern'
-        for x in range(min(px, fx), max(px, fx)+1, 6): V[x, -7, fz] = 'sea_lantern'
+        zc = s['z']; ln = e.get('lane', fz); legs = [(px-1, min(zc, ln)-1, px+1, max(zc, ln)+1), (min(px, fx)-1, ln-1, max(px, fx)+1, ln+1)]
+        if ln != fz: legs.append((fx-2, min(ln, fz)-1, fx, max(ln, fz)+1))
+        for a, b, p, q in legs: put(a, -11, b, p, -8, q, 'air'); put(a, -12, b, p, -12, q, 'polished_andesite')
+        for z in range(min(zc, ln)+4, max(zc, ln)-3, 6): V[px, -7, z] = 'sea_lantern'
+        for x in range(min(px, fx), max(px, fx)+1, 6): V[x, -7, ln] = 'sea_lantern'
+        if ln != fz: V[fx-1, -7, fz] = 'sea_lantern'
     for s in plan['stops']:
         c, zc, k = s['x'], s['z'], s['key']
         put(c-14, -11, zc-6, c+18, -8, zc+6, 'air'); put(c-14, -12, zc-6, c+18, -12, zc+6, 'polished_andesite')
@@ -85,13 +88,21 @@ def main():
             put(x-lat[0], -12+i, z-lat[1], x+lat[0], -12+i, z+lat[1], f'smooth_quartz_stairs[facing={NAME[d]}]')
             if i % 4 == 2: V[x+2*lat[0], -9+i, z+2*lat[1]] = V[x-2*lat[0], -9+i, z-2*lat[1]] = 'sea_lantern'
         for i in range(6, 14):
-            x, z = fx+d[0]*i, fz+d[1]*i; put(x-2*lat[0], 4, z-2*lat[1], x+2*lat[0], 4, z+2*lat[1], COLOR[s['key']] if i == 13 else 'smooth_quartz')
+            x, z = fx+d[0]*i, fz+d[1]*i
+            if e.get('glass'):                 # 博多口: 低くて平らなガラスの屋根と、白い枠
+                r = 5; put(x-2*lat[0], 1, z-2*lat[1], x+2*lat[0], r-1, z+2*lat[1], 'light_blue_stained_glass' if i == 6 else 'air') if i > 7 or i == 6 else None
+                if i == 7: put(x-lat[0], 1, z-lat[1], x+lat[0], r-1, z+lat[1], 'air')
+                for t in (-2, 2): put(x+t*lat[0], 0, z+t*lat[1], x+t*lat[0], 0, z+t*lat[1], 'smooth_stone'); put(x+t*lat[0], 1, z+t*lat[1], x+t*lat[0], r-1, z+t*lat[1], 'light_blue_stained_glass' if i < 13 else 'white_concrete')
+                put(x-2*lat[0], r, z-2*lat[1], x+2*lat[0], r, z+2*lat[1], 'white_concrete' if i in (6, 10, 13) else 'light_blue_stained_glass')
+                if i == 13: put(x-lat[0], 4, z-lat[1], x+lat[0], 4, z+lat[1], 'white_concrete')
+                continue
+            put(x-2*lat[0], 4, z-2*lat[1], x+2*lat[0], 4, z+2*lat[1], COLOR[s['key']] if i == 13 else 'smooth_quartz')
             if i <= 12:
                 for t in (-2, 2): put(x+t*lat[0], 0, z+t*lat[1], x+t*lat[0], 0, z+t*lat[1], 'smooth_stone'); put(x+t*lat[0], 1, z+t*lat[1], x+t*lat[0], 3, z+t*lat[1], 'glass')
             if i == 6: put(x-2*lat[0], 1, z-2*lat[1], x+2*lat[0], 3, z+2*lat[1], 'glass')
-        V[fx+d[0]*9, 4, fz+d[1]*9] = 'sea_lantern'
+        V[fx+d[0]*10, 5 if e.get('glass') else 4, fz+d[1]*10] = 'sea_lantern'
         x, z = fx+d[0]*13, fz+d[1]*13
-        for t in (-2, 2): put(x+t*lat[0], 1, z+t*lat[1], x+t*lat[0], 3, z+t*lat[1], 'smooth_quartz')
+        for t in (-2, 2): put(x+t*lat[0], 1, z+t*lat[1], x+t*lat[0], 3, z+t*lat[1], 'white_concrete' if e.get('glass') else 'smooth_quartz')
         x, z = fx+d[0]*14, fz+d[1]*14
         for t in (-1, 0, 1):
             if t == 0: sign(x, 4, z, f'oak_wall_sign[facing={NAME[d]}]', ['地下鉄', s['name']+'駅', EN[s['key']]])

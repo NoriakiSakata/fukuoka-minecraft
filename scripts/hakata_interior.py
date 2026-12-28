@@ -1,11 +1,9 @@
-"""博多駅の内装。build_landmark.py から使う。1階のコンコースと改札口、ホームの設備、3階の広間を作る。
-床、柱、天井、改札機の見た目は写真を見て決めた(写真の一覧は docs/design.md)。広さ、位置、数は推定。店と広告は作らない。"""
+"""博多駅の内装。build_landmark.py から使う。1階の吹き抜け、ホームの設備、3階の広間を作る。
+床、柱、天井、改札機の見た目は写真を見て決めた(写真の一覧は docs/design.md)。広さ、位置、数は推定。店と広告は作らない。
+改札、通路、階段の並びは hakata_floormap.py。"""
 import random
-HZ0, HZ1 = 776, 789                           # 改札の外の通路のZ
-N0, S1 = 768, 797                             # 改札の中は、通路の北と南に8mずつ
-NX, SX = (4504, 4576), (4567, 4614)           # 改札の中のX: 北=在来線、南=新幹線
+HZ0, HZ1 = 770, 795                           # 改札の外の通路のZ
 HALL = (4465, 4496, 716, 766); HY = 13        # 3階の広間の範囲と床の高さ
-STAIR = (4482, 4494)                          # 吹き抜けから広間へ上る階段のX
 def put(V, x0, y0, z0, x1, y1, z1, b):
     for x in range(x0, x1+1):
         for z in range(z0, z1+1):
@@ -18,48 +16,16 @@ def pillar(V, x, z, y0, y1, rnd, a, b, rate=.3):
         for i in (0, 1):
             for j in (0, 1): V[x+i, y, z+j] = b if rnd.random() < rate else a
 
-def concourse(V):
-    """階段より先に呼ぶ。改札の中の部屋を掘り、床、天井、壁を張る"""
-    for (x0, x1), z0, z1, wall in ((NX, N0, HZ0-1, N0-1), (SX, HZ1+1, S1, S1+1)):
-        for z in range(z0, z1+1):
-            for x in range(x0, x1+1):
-                V[x, 0, z] = floor(x, z); put(V, x, 1, z, x, 4, z, 'air')
-        for z in range(min(z0, wall), max(z1, wall)+1):
-            for x in ((x0-1, x1+1) if z != wall else range(x0-1, x1+2)): put(V, x, 1, z, x, 4, z, 'white_concrete' if (x+z) % 6 == 0 else 'smooth_quartz')
-    cells = [(x, z) for z in range(HZ0, HZ1+1) for x in range(4498, 4616)]+[(x, z) for (x0, x1), z0, z1 in ((NX, N0, HZ0-1), (SX, HZ1+1, S1)) for z in range(z0, z1+1) for x in range(x0, x1+1)]
-    for x, z in cells:                        # 天井は白。線路の真下だけは、上から見えるので石にする
-        top = V.get((x, 6, z), 'air'); V[x, 5, z] = 'sea_lantern' if x % 5 < 3 and z % 4 == 2 else 'smooth_stone' if top == 'air' or top.startswith('rail') else 'white_concrete'
-
 def fittings(V, sign, west):
     """階段のあとに呼ぶ"""
     rnd = random.Random(21); wall = lambda x, y, z, f, *t: sign(x, y, z, f'oak_wall_sign[facing={f}]', list(t))
     for z in range(HZ0, HZ1+1):
         for x in range(west[z], 4626):
-            if V.get((x, 0, z)) in ('polished_andesite', 'polished_diorite'): V[x, 0, z] = 'yellow_terracotta' if z == 783 else floor(x, z)
+            if V.get((x, 0, z)) in ('polished_andesite', 'polished_diorite'): V[x, 0, z] = 'yellow_terracotta' if z == 778 else floor(x, z)
     for z in range(768, 798):                 # 吹き抜けの床
         for x in range(west[z]+1, 4497):
             if V.get((x, 0, z)) in ('polished_andesite', 'polished_diorite'): V[x, 0, z] = floor(x, z)
-    for x in range(4506, 4616, 11):           # 青緑色の柱
-        for z in (778, 786): pillar(V, x, z, 1, 4, rnd, 'prismarine_bricks', 'dark_prismarine', .18)
     for x in (4480, 4490): pillar(V, x, 792, 1, 19, rnd, 'white_concrete', 'light_blue_glazed_terracotta')
-    # 改札口。機械1m、通り道1m
-    for z, d, x0, x1, c, f, t in ((HZ0-1, -1, 4513, 4550, 'red_carpet', 'south', ('在来線', '中央改札口')), (HZ1+1, 1, 4578, 4602, 'blue_carpet', 'north', ('新幹線', '中央改札口'))):
-        a, b = NX if d < 0 else SX
-        for x in range(a, b+1):
-            gate = x0 <= x <= x1
-            if gate and x % 2:
-                for i in (0, 1): V[x, 1, z+d*i] = 'polished_andesite' if i else 'light_gray_concrete'; V[x, 2, z+d*i] = c
-            elif not gate:
-                for y in (1, 2, 3): V[x, y, z] = 'smooth_quartz' if x % 6 == 0 else 'glass'
-            V[x, 4, z] = 'black_concrete' if gate else 'white_concrete'
-        for x in range(x0+4, x1-2, 12): wall(x, 4, z-d, f, '', *t); wall(x+2, 4, z-d, f, '', '発車案内', 'のりばは中で')
-        # 係員の窓口
-        q = x1+3; put(V, q, 1, z, q+4, 1, z, 'smooth_quartz'); put(V, q, 2, z, q+4, 3, z, 'glass'); V[q+2, 2, z] = 'air'; wall(q+2, 4, z-d, f, '', '改札窓口')
-    for x in range(4540, 4560, 2):            # きっぷ売り場
-        V[x, 1, HZ1+1] = 'gray_concrete'; V[x, 2, HZ1+1] = 'light_blue_concrete'; V[x, 3, HZ1+1] = 'white_concrete'
-    wall(4549, 4, HZ1, 'north', '', 'きっぷうりば')
-    for x in (4500, 4562): wall(x, 3, HZ1, 'north', '博多口 →', '← 筑紫口')
-    put(V, 4484, 1, 793, 4487, 1, 793, 'smooth_quartz'); put(V, 4484, 1, 794, 4484, 1, 795, 'smooth_quartz'); put(V, 4487, 1, 794, 4487, 1, 795, 'smooth_quartz'); wall(4485, 1, 792, 'north', '', '案内所')
     hall(V, wall, rnd)
 
 def hall(V, wall, rnd):
@@ -79,20 +45,7 @@ def hall(V, wall, rnd):
     for z in range(z0+4, z1-8, 11):           # 木のベンチと鉢植え
         for i in range(4): V[4468, HY+1, z+i] = 'spruce_slab[type=bottom]'; V[4490, HY+1, z+i] = 'spruce_slab[type=bottom]'
         V[4468, HY+1, z+4] = 'potted_azalea_bush'
-    # 階段: 吹き抜けの北の壁ぞいを、東から西へ上る
-    a, b = STAIR; put(V, a-5, 1, 768, b, 19, 770, 'air')
-    for i, x in enumerate(range(b, a-1, -1)):
-        y = i+1
-        for z in (768, 769, 770):
-            V[x, y, z] = 'smooth_quartz_stairs[facing=west]'
-            if y > 1: V[x, y-1, z] = 'smooth_stone'
-        V[x, y, 771] = V[x, y+1, 771] = 'glass'
-    for x in range(a-4, a):
-        for z in (768, 769, 770): V[x, HY, z] = 'smooth_stone'
-        V[x, HY+1, 771] = 'glass'; V[x, HY, 771] = 'smooth_quartz'
-    put(V, a-4, HY+1, z1+1, a-2, HY+3, z1+1, 'air')
-    for y in (HY, HY+1): put(V, a-5, y, 768, a-5, y, 770, 'smooth_quartz' if y == HY else 'glass')
-    wall(b+1, 2, 768, 'south', '', '3階 広間', '←')
+    put(V, 4478, HY+1, z1+1, 4480, HY+3, z1+1, 'air')      # 吹き抜けの2階から上る階段の出口
 
 def platforms(V, sign, plats, spl, sh, deck, sdeck, holes):
     """ホーム: 在来線は赤いれんが、新幹線は灰色の床と柵。ベンチ、駅名の看板、発車案内"""

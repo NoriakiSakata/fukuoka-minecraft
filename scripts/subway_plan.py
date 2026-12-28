@@ -86,6 +86,9 @@ if __name__ == '__main__':
         for z in range(z0, z1): bad[z*W+x0:z*W+x1] = b'\1'*(x1-x0)
     dev = max(min(math.dist((x, z), p) for i, (u, v) in enumerate(zip(line, line[1:])) for t in range(11) for p in [(u[0]+t/10*(v[0]-u[0]), u[1]+t/10*(v[1]-u[1]))]) for a, b in zip(A[1:], A[2:-1]) for k in range(0, 11) for x, z in [(a[0]+k/10*(b[0]-a[0]), a[1]+k/10*(b[1]-a[1]))])
     P = dict(axis=A, stops=[dict(name=n, key=k, x=x, z=z, exits=exits(bad, solid, x, z)) for n, k, x, z in STOPS])
+    # 博多駅の南側の出口は、実物に合わせて博多口の大屋根の北の端に置く。改札階から駅ビルの下を通る。
+    # 下り口は駅ビルのほう(東)を向き、広場側はガラスでふさぐ。通路は階段とぶつからないよう、隣の列(lane)を通って裏から折り返す
+    h = next(s for s in P['stops'] if s['key'] == 'hakata'); h['exits'][1] = dict(foot=(4445, 773), d=(1, 0), px=4556, lane=778, length=155, glass=True)
     json.dump(P, open(f'{D}/subway_plan.json', 'w'), ensure_ascii=False)
     print('頂点', len(A), '全長', sum(abs(a[0]-b[0])+abs(a[1]-b[1]) for a, b in zip(A, A[1:])), '実際の線路から最大%.0fm' % dev, '最短の直線', min(abs(a[0]-b[0])+abs(a[1]-b[1]) for a, b in zip(A, A[1:])))
     print(A)
