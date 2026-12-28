@@ -374,7 +374,7 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 ![タクシー乗り場のロータリー](look_rotary.png)
 ![筑紫口](look_east_high.png)
 
-置くブロックの計画から描いた予想図で、ゲーム画面ではない。周りのビルの色は仮のもの。
+置くブロックの計画から描いた予想図で、ゲーム画面ではない。
 
 - `scripts/hakata_exterior.py` が作る。建物の輪郭と高さはデータのまま。写真は見た目の参考だけに使い、画像は入れていない。
 - 縦の板は1mおき。すき間は壁を1m奥に下げて影を付けた。
@@ -430,6 +430,55 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | 新幹線ホームの床と待合の柱 | [JR-Hakata-STA Platform13-14](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Platform13-14.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
 | 新幹線ホームの柵 | [JR-Hakata-STA Platform11-12](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Platform11-12.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
 
+### 博多駅の周りのビル
+
+![博多口の西側](look_west.png)
+![博多口の南側](look_kitte.png)
+![筑紫口の北側](look_chikushi_n.png)
+![筑紫口の南側](look_chikushi_s.png)
+
+- `scripts/hakata_around.py` が作る。写真で確かめられた20棟だけ、壁の色と窓割りを変えた。輪郭と高さはPLATEAUのまま。
+- 窓と柱の間隔は推定。筑紫口の南のビルの、屋上の丸い部屋は位置と大きさも推定。
+- 看板、広告、企業名は作っていない。
+
+| 参考にした所 | 写真 | 撮影者 | 利用条件 |
+|---|---|---|---|
+| 広場の西の、銅色の2棟と赤れんが色のビル | [Fukuoka Center Bldg and Fukuoka Asahi Bldg Hakata-ekimae 2](https://commons.wikimedia.org/wiki/File:Fukuoka_Center_Bldg_and_Fukuoka_Asahi_Bldg_Hakata-ekimae_2-ch%C5%8Dme_Hakata-ku_Fukuka_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 広場の正面。銅色の壁の暗い帯、西の緑と白のビル | [Hakata-ekimae Dōri the view from Hakata Station Hakata-ku ](https://commons.wikimedia.org/wiki/File:Hakata-ekimae_D%C5%8Dri_the_view_from_Hakata_Station_Hakata-ku_Fukuoka_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 北の茶色のビル、バスターミナルの白い壁 | [Hakata Exit Station Square N from the pedestrian deck of K](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_N_from_the_pedestrian_deck_of_Kitte_Hakata_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 茶色のビルの四角い窓、バスターミナルの銀色の壁 | [Kūkō Dōri the NE view from Hakata Station Pedestrian Bridg](https://commons.wikimedia.org/wiki/File:K%C5%ABk%C5%8D_D%C5%8Dri_the_NE_view_from_Hakata_Station_Pedestrian_Bridge_Hakata-eki-ch%C5%AB%C5%8Dgai_and_Hakata-ekimae_1-ch%C5%8Dme_Hakata-ku_Fukuoka_20250624.jpg) | Hirho | CC BY-SA 4.0 |
+| 南のガラスのビルと、その隣の銀色のビル | [Kitte Hakata SE from Hakata Station Hakata Exit INT 9-1 Ha](https://commons.wikimedia.org/wiki/File:Kitte_Hakata_SE_from_Hakata_Station_Hakata_Exit_INT_9-1_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230801.jpg) | Hirho | CC BY-SA 4.0 |
+| 南西の暗い色のビル | [Hakata Exit Station Square S from Hakata Bus Terminal 2023](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_S_from_Hakata_Bus_Terminal_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 筑紫口の北側の2棟 | [Chikushi Exit Station Square N from the south end Hakata-e](https://commons.wikimedia.org/wiki/File:Chikushi_Exit_Station_Square_N_from_the_south_end_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| 筑紫口の南側。桃色の壁、黒い低層部、屋上の丸い部屋 | [Chikushi Exit Station Square S from the N end Hakata-eki-c](https://commons.wikimedia.org/wiki/File:Chikushi_Exit_Station_Square_S_from_the_N_end_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| 筑紫口の東側。暗いガラスのビルと段々の緑 | [View in front of Chikushi Entrance of Hakata Station 2](https://commons.wikimedia.org/wiki/File:View_in_front_of_Chikushi_Entrance_of_Hakata_Station_2.jpg) | そらみみ | CC BY-SA 4.0 |
+| 筑紫口の東側に並ぶ5棟 | [View in front of Chikushi Entrance of Hakata Station (JR)](https://commons.wikimedia.org/wiki/File:View_in_front_of_Chikushi_Entrance_of_Hakata_Station_(JR).JPG) | そらみみ | CC BY-SA 4.0 |
+
+### データのあとに完成した建物
+
+![西日本シティビル](look_bank.png)
+![明治公園](look_meiji.png)
+![明治公園の空中の園路](look_meiji_deck.png)
+
+PLATEAUは2024年度のデータなので、西日本シティビル(2026年3月竣工)の場所は空き地、明治公園(2026年8月開園)の場所は前の公園と建物になっていた。`scripts/hakata_new.py` で作り直した。
+
+| 建物 | 資料で確かめたこと | 推定 |
+|---|---|---|
+| 西日本シティビル | 敷地(公表5,230㎡、データ5,220㎡)、14階建て、高さ59.7m(ゲームでは60ブロック) | 輪郭の丸み、壁の割り付け、軒下の高さ。中は空洞 |
+| 明治公園 | 敷地(公表 約3,600㎡、データ3,617㎡)、店舗棟の形と位置、4階建て、園路が芝生を囲むこと | 階の高さ、園路の高さと幅、坂と階段の位置、木 |
+
+園路の総延長は公表で226m。ゲームでは輪が約125mで、坂と階段を足しても少し短い。公園は店舗棟の屋上まで歩いて上れる。
+
+| 建物 | 資料 | 使ったこと |
+|---|---|---|
+| 西日本シティビル | [福岡地所の計画概要(2023年3月)](https://fukuokajisho.com/news/430/) | 敷地面積、階数、9階の切れ込み、角を持ち上げた形 |
+| 西日本シティビル | [フクリパの竣工記事(2026年4月)](https://fukuoka-leapup.jp/biz/202604.77460) | 高さ59.7m、竣工日、完成後の外観 |
+| 明治公園 | [公園の公式サイト](https://meiji-park.jp/) | 5つの庭、園路の輪、店舗棟の外観 |
+| 明治公園 | [福岡市の事業ページにある施設の平面図](https://www.city.fukuoka.lg.jp/jutaku-toshi/park-pfi/shisei/meiji_seibikannriunneijigyou.html) | 店舗棟の形と位置、芝生の位置 |
+| 明治公園 | [Impress Watchの記事(2026年5月)](https://www.watch.impress.co.jp/docs/news/2111679.html) | 4階建て、開園日 |
+
+看板とカーペットなど外れやすい物を含む5,000か所を、駅の周りに絞って調べ、すべて計画と一致した。ゲーム画面での見た目はまだ確かめていない。
+
 ### 使い方
 
 | コマンド | 内容 |
@@ -437,6 +486,7 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | `/function fukuoka:landmark/start` | 博多駅と大濠公園を作る。もう一度実行すると同じ形に作り直すので、2か所に加えた変更は消える |
 | `/function fukuoka:landmark/resume` | 止まってしまったときに、続きから作る |
 | `/function fukuoka:landmark/view/front` | 博多駅の正面へ移動する |
+| 同じ `view/` の `around` `chikushi` `meiji` | 博多口の周りのビル、筑紫口、明治公園へ移動 |
 | 同じ `view/` の `hall` `gate` `hall3` `platform` `shinkansen` `roof` `hakata` | 吹き抜け、在来線の改札口、3階の広間、在来線ホーム、新幹線ホーム、屋上、上空 |
 | 同じ `view/` の `ohori` `ukimido` `path` `jogging` | 公園の上空、浮見堂、南の橋、園路 |
 
