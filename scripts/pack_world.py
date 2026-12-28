@@ -13,7 +13,7 @@ class R:                                      # NBTを型つきのまま読む�
     def v(s, t):
         if t in NUM: return s.u(NUM[t])
         if t == 8: return s.s()
-        if t in ARR: return [s.u(ARR[t]) for _ in range(s.u('i'))]
+        if t in ARR: n = s.u('i'); f = f'>{n}{ARR[t]}'; s.p += struct.calcsize(f); return list(struct.unpack_from(f, s.b, s.p-struct.calcsize(f)))
         if t == 9: k = s.u('b'); return (k, [s.v(k) for _ in range(s.u('i'))])
         d = {}
         while k := s.u('b'): n = s.s().decode(); d[n] = (k, s.v(k))
@@ -38,7 +38,17 @@ Minecraft公式の製品ではありません。MojangおよびMicrosoftの承�
    Windows: %APPDATA%\\.minecraft\\saves
    macOS:   ~/Library/Application Support/minecraft/saves
 3. マイクラを起動し、シングルプレイの一覧から「福岡の街 1ブロック=1m」を開きます。
-博多駅の正面から始まります。クリエイティブモードなので、ジャンプを2回押すと飛べます。
+博多駅の正面から始まります。目の前の大きな案内板に、街の地図があります。後ろが博多駅です。
+クリエイティブモードなので、ジャンプを2回押すと飛べます。
+
+■ 馬と俊敏のポーション
+博多駅の北側、タクシー乗り場のあたりに、鞍つきの足の速い馬が5頭います。
+門を開け、何も持たずに馬を右クリックすると乗れます。降りるときはスニークです。
+となりのチェストに、俊敏のポーション(8分用と、短いけれどもっと速い1分30秒用)があります。
+
+■ 案内板の地図
+街のブロックを真上から見た、マイクラの地図です。建物を変えても、絵は自動では変わりません。
+変えたあとの街で描き直す方法は、下の「作り方と設計図」のページにあります。
 
 ■ 地下鉄
 ホームの壁にある緑のブロックの上のボタンでトロッコを呼びます。
@@ -72,7 +82,7 @@ def main(w):
         z.writestr(f'{DIR}/level.dat', level); z.writestr(f'{DIR}/icon.png', f.getvalue())
         for base, _, fs in os.walk(w):
             rel = os.path.relpath(base, w)
-            if rel.split(os.sep)[0] in ('datapacks', 'players'): continue        # 作るための部品と、遊んだ人の記録は入れない
+            if rel.split(os.sep)[0] in ('datapacks', 'players', 'board_backup'): continue        # 作るための部品と、遊んだ人の記録、案内板の控えは入れない
             for n in sorted(fs):
                 p = f'{base}/{n}'
                 if n in ('level.dat', 'level.dat_old', 'session.lock', '.DS_Store') or not os.path.getsize(p): continue

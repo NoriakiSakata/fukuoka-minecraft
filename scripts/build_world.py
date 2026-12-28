@@ -2,9 +2,11 @@
   python3 scripts/build_world.py <作業フォルダ> <javaの場所> <クラスパスを書いたファイル>
 作業フォルダには新しいワールドだけを作る。サーバーの起動にはMinecraftのEULAへの同意が必要。"""
 import json, os, queue, re, shutil, subprocess, sys, threading, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_board, build_horses, update_map
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKS = ('city', 'subway', 'landmark'); NAME = '福岡 1ブロック1m'
-SPAWN = (4428, 1, 782)                        # 博多駅の正面
+PACKS = ('city', 'subway', 'landmark')
+SPAWN = (4428, 1, 782)                        # 博多駅の正面。道路の案内板を向いて始まる
 
 class Server:
     def __init__(s, d, java, cp, port=25721):
@@ -47,9 +49,17 @@ def main(d, java, cpfile):
             print(p, '完成 %.0f秒' % (time.time()-T), s.cmd('forceload query', 'orce loaded'), flush=True)
         # 遊び始めの状態を整える。敵も動物も自然には湧かない
         for c in ('gamerule spawn_monsters false', 'gamerule spawn_mobs false', 'gamerule spawn_patrols false', 'gamerule spawn_phantoms false', 'gamerule spawn_wandering_traders false', 'gamerule respawn_radius 0',
-                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} -90 -5', 'kill @e[type=!player]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in PACKS)):
+                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 90 -10', 'kill @e[type=!player]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in PACKS)):
             print(c, '→', s.cmd(c, r'INFO\]', 15), flush=True)
-        s.cmd('save-all flush', 'Saved the game', 120); bad = [l for l in s.log if re.search('ERROR|Exception', l)]; print('エラーの記録', len(bad), bad[:3])
+        s.cmd('forceload add '+build_board.AREA); time.sleep(3)
+        for c in build_board.commands(): s.cmd(c)
+        for v in build_horses.AREA: s.cmd('forceload add %d %d %d %d' % v)
+        time.sleep(3)
+        for c in build_horses.commands(): s.cmd(c)
+        print('馬', s.cmd('execute if entity @e[tag=fukuoka_horse]', 'Test '), flush=True)
+        print('案内板の額縁', s.cmd('execute if entity @e[tag=fukuoka_board]', 'Test '), flush=True); s.cmd('forceload remove all')
+        s.cmd('save-all flush', 'Saved the game', 120); bad = [l for l in s.log if re.search('ERROR|Exception|Incorrect|Unknown|<--', l)]; print('エラーの記録', len(bad), bad[:3])
     finally: s.stop()
+    im, _ = update_map.draw(f'{d}/world'); im.save(f'{ROOT}/docs/board.png'); build_board.write_maps(f'{d}/world', im)      # できた街を読んで地図を描く
     print('%.0f秒' % (time.time()-T), subprocess.run(['du', '-sm', f'{d}/world'], capture_output=True, text=True).stdout.split()[0], 'MB')
 if __name__ == '__main__': main(*sys.argv[1:4])
