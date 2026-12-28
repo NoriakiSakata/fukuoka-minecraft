@@ -1,6 +1,6 @@
 """全域のデータパックを、マイクラなしで検査する。
 使い方: python3 scripts/check_city.py <commands.json> <blocks.json> <抜き取り用JSONの出力先>
-文法、上限、forceloadの範囲を全行で確かめ、docs/ に上から見た図と立体図を作る。"""
+文法、上限、forceloadの範囲を全行で確かめ、data/figures/ に上から見た図と立体図を作る。"""
 import collections, glob, json, os, random, re, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
@@ -11,6 +11,7 @@ from build_pack import ROOT
 F = f'{D}/build/fukuoka_city/data/fukuoka/function/city'; M, YLO, YHI = 420, -4, 110      # M: 範囲の外へはみ出す建物の余白
 IDS = {n: i for i, n in enumerate(['air', 'stone', 'dirt'] + sorted(k for k in C if k not in ('stone', 'dirt')))}; NM = {v: k for k, v in IDS.items()}
 VIEWS = {'nakasu': (3060, 420, 3460, 860), 'hakata': (4340, 560, 4740, 1040)}
+os.makedirs(f'{ROOT}/data/figures', exist_ok=True)
 tiles = lambda: sorted(d for d in os.listdir(F) if re.match(r't\d+$', d))
 parts = lambda t: sorted(glob.glob(f'{F}/{t}/p*.mcfunction'))
 
@@ -104,7 +105,7 @@ def strip(a):
     for n, (a0, b0, a1, b1) in VIEWS.items():
         if X0 <= a0 and a1 <= X1:
             sub = {y: bytearray(b''.join(vol[y][(z-Z0)*w+a0-X0:(z-Z0)*w+a1-X0] for z in range(b0, b1))) for y in vol}
-            render(sub, a1-a0, b1-b0, max(y for y in sub if any(sub[y])), {k: v for k, v in NM.items()}, 2, -1).save(f'{ROOT}/docs/city_{n}.png'); ims[n] = 1
+            render(sub, a1-a0, b1-b0, max(y for y in sub if any(sub[y])), {k: v for k, v in NM.items()}, 2, -1).save(f'{ROOT}/data/figures/city_{n}.png'); ims[n] = 1
     return X0, w, bytes(img), tot, scan, rem, pts, list(ims)
 
 if __name__ == '__main__':
@@ -113,6 +114,6 @@ if __name__ == '__main__':
         st = ex.submit(static, sys.argv[1], sys.argv[2]); rs = list(ex.map(strip, [(a, b, i) for i, (a, b) in enumerate(zip(cuts, cuts[1:]))])); err, lines, peak = st.result()
     im = Image.new('RGB', (W+2*M, H))
     for X0, w, b, *_ in rs: im.paste(Image.frombytes('RGB', (w, H), b), (X0+M, 0))
-    im.crop((M, 0, M+W, H)).resize((W//2, H//2), Image.LANCZOS).save(f'{ROOT}/docs/city_top.png')
+    im.crop((M, 0, M+W, H)).resize((W//2, H//2), Image.LANCZOS).save(f'{ROOT}/data/figures/city_top.png')
     rem = sum(r[5] for r in rs); json.dump([p for r in rs for p in r[6]], open(sys.argv[3], 'w'))
     print('エラー', len(err), err[:5], '/ 行数', lines, '/ 同時に読み込む最大チャンク', peak); print('置くブロック', sum(r[3] for r in rs), '調べるブロック', sum(r[4] for r in rs), '仮の壁の残り', rem, '抜き取り点', sum(len(r[6]) for r in rs), [r[7] for r in rs]); sys.exit(bool(err or rem))

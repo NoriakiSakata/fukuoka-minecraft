@@ -82,7 +82,7 @@ def draw(world):
         for res in ex.map(region, [(world, x, z) for x in range(10) for z in range(-1, 4)]):
             for cx, cz, v in res:
                 for i, c in enumerate(v): G[cz*8+8+i//8][cx*8+i % 8] = c
-    im = Image.open(f'{ROOT}/docs/board_labels.png'); assert im.mode == 'P' and im.size == (COLS*128, ROWS*128)
+    im = Image.open(f'{ROOT}/images/board_labels.png'); assert im.mode == 'P' and im.size == (COLS*128, ROWS*128)
     b = bytearray(im.tobytes()); paper = b[(SIGN*128+4)*COLS*128+4]; x0, z0, miss = -OX//2, -OZ//2+SIGN*128, 0
     for z in range(PZ):
         for x in range(PX):
@@ -107,7 +107,7 @@ def closed(world):
     except OSError: return False
 
 def main(world):
-    d = f'{world}/data/minecraft/maps'; im = Image.open(f'{ROOT}/docs/board_labels.png')
+    d = f'{world}/data/minecraft/maps'; im = Image.open(f'{ROOT}/images/board_labels.png')
     def colors(n): r = R(gzip.open(f'{d}/{n}.dat').read()); r.u('b'); r.s(); return bytes(v & 255 for v in r.v(10)['data'][1]['colors'][1])
     try: same = all(colors(i) == im.crop((i % COLS*128, i//COLS*128, i % COLS*128+128, i//COLS*128+128)).tobytes() for i in range(0, COLS*SIGN, 7)) and os.path.exists(f'{d}/{COLS*ROWS-1}.dat')
     except FileNotFoundError: same = False

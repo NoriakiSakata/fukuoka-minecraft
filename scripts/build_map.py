@@ -1,4 +1,4 @@
-"""docs/map.html を作る。先に parse_citygml.py と analyze.py を実行しておく。"""
+"""data/figures/map.html を作る。先に parse_citygml.py と analyze.py を実行しておく。"""
 import base64, io, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import to_mc
@@ -22,4 +22,5 @@ out = open(f'{ROOT}/scripts/map_template.html').read()
 for k, v in dict(BLD=B, RAIL=rail, AREAS=AREAS, HIST=json.load(open(f'{D}/analysis.json'))['hist']).items():
     out = out.replace(f'/*{k}*/null', json.dumps(v, ensure_ascii=False, separators=(',', ':')))
 out = out.replace('@@PNG@@', base64.b64encode(f.getvalue()).decode())
-open(f'{ROOT}/docs/map.html', 'w').write(out); print('map.html', round(len(out)/1e6, 2), 'MB / 建物', len(B), '/ 線路', len(rail))
+os.makedirs(f'{ROOT}/data/figures', exist_ok=True)
+open(f'{ROOT}/data/figures/map.html', 'w').write(out); print('map.html', round(len(out)/1e6, 2), 'MB / 建物', len(B), '/ 線路', len(rail))

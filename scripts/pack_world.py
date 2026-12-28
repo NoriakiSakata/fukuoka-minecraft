@@ -81,7 +81,7 @@ def main(w):
     d['LevelName'] = (8, NAME.encode()); d['allowCommands'] = (1, 1); dp = d['DataPacks'][1]
     dp['Disabled'] = (9, (8, [x for x in dp['Disabled'][1][1] if not x.startswith(b'file/')]))
     level = gzip.compress(b'\x0a'+st(root)+enc(10, top), mtime=0)
-    im = Image.open(f'{ROOT}/docs/landmark_hakata_front.png').convert('RGB'); h = im.height
+    im = Image.open(f'{ROOT}/images/landmark_hakata_front.png').convert('RGB'); h = im.height
     f = io.BytesIO(); im.crop(((im.width-h)//2, 0, (im.width+h)//2, h)).resize((64, 64), Image.LANCZOS).save(f, 'PNG')
     os.makedirs(f'{ROOT}/dist', exist_ok=True); out = f'{ROOT}/dist/{DIR}.zip'; text = '\ufeff'+TEXT.replace('\n', '\r\n')
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:

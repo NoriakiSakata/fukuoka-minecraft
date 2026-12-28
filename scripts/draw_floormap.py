@@ -1,4 +1,4 @@
-"""博多駅の間取りの平面図を、置くブロックの計画から描く。使い方: python3 scripts/draw_floormap.py docs/floormap.png
+"""博多駅の間取りの平面図を、置くブロックの計画から描く。使い方: python3 scripts/draw_floormap.py data/figures/floormap.png
 構内図と見比べやすいように、上を西(博多口)、右を北にする。改札をふさいだとき、中へ入れる抜け道がないかも調べる。"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

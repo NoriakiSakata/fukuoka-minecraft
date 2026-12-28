@@ -1,4 +1,4 @@
-"""博多駅前の道路に建てる案内板。docs/board.png を額縁の地図(24×13枚)にして、build_world.py から使う"""
+"""博多駅前の道路に建てる案内板。images/board.png を額縁の地図(24×13枚)にして、build_world.py から使う"""
 import gzip, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image

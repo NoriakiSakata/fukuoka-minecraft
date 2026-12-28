@@ -1,5 +1,5 @@
 """博多駅の外装と駅前の景観。build_landmark.py から使う。
-輪郭と高さはPLATEAUのデータのまま。色、窓割り、舗装、木などは写真を見て決めた(写真の一覧は docs/design.md)。企業のロゴや看板は作らない。"""
+輪郭と高さはPLATEAUのデータのまま。色、窓割り、舗装、木などは写真を見て決めた。企業のロゴや看板は作らない。"""
 import json, math, random
 from analyze import D, W
 import build_city as C

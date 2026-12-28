@@ -7,3 +7,6 @@ __pycache__/
 .DS_Store
 *.log
 /dist/
+# 設計図、開発記録、ブログの下書きは手元だけに置く。build.md は配布ZIPの説明文からリンクしているので公開する
+/docs/*
+!/docs/build.md

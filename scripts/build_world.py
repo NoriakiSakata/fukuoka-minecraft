@@ -60,6 +60,6 @@ def main(d, java, cpfile):
         print('案内板の額縁', s.cmd('execute if entity @e[tag=fukuoka_board]', 'Test '), flush=True); s.cmd('forceload remove all')
         s.cmd('save-all flush', 'Saved the game', 120); bad = [l for l in s.log if re.search('ERROR|Exception|Incorrect|Unknown|<--', l)]; print('エラーの記録', len(bad), bad[:3])
     finally: s.stop()
-    im, _ = update_map.draw(f'{d}/world'); im.save(f'{ROOT}/docs/board.png'); build_board.write_maps(f'{d}/world', im)      # できた街を読んで地図を描く
+    im, _ = update_map.draw(f'{d}/world'); im.save(f'{ROOT}/images/board.png'); build_board.write_maps(f'{d}/world', im)      # できた街を読んで地図を描く
     print('%.0f秒' % (time.time()-T), subprocess.run(['du', '-sm', f'{d}/world'], capture_output=True, text=True).stdout.split()[0], 'MB')
 if __name__ == '__main__': main(*sys.argv[1:4])

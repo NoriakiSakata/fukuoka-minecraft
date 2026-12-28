@@ -1,5 +1,5 @@
 """博多駅の広場を囲むビルの外壁。build_landmark.py から使う。
-輪郭と高さはPLATEAUのデータのまま。壁の色と窓割りは写真を見て決めた(写真の一覧は docs/design.md)。
+輪郭と高さはPLATEAUのデータのまま。壁の色と窓割りは写真を見て決めた。
 写真で確かめられたビルだけを塗り替える。窓や柱の間隔は推定。看板、広告、企業名は作らない。"""
 NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 LG, GG, LB, WG = 'light_gray_stained_glass', 'gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass'

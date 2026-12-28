@@ -1,5 +1,5 @@
 """博多駅前の案内板のうち、歓迎看板と、地図に重ねる駅名などを描く。先に parse_citygml.py, analyze.py, build_city.py, subway_plan.py を実行しておく。
-出力: docs/board_labels.png(色番号0のところに、update_map.py がワールドから描いた地図が入る)。macOSの書体を使う"""
+出力: images/board_labels.png(色番号0のところに、update_map.py がワールドから描いた地図が入る)。macOSの書体を使う"""
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -60,4 +60,4 @@ if __name__ == '__main__':
     b, k = bytearray(quantize(im)), a.tobytes()
     for i, v in enumerate(k):
         if v < 128: b[i] = 0
-    q = Image.frombytes('P', im.size, bytes(b)); q.putpalette([v for c in palette() for v in c]); q.save(f'{ROOT}/docs/board_labels.png')
+    q = Image.frombytes('P', im.size, bytes(b)); q.putpalette([v for c in palette() for v in c]); q.save(f'{ROOT}/images/board_labels.png')

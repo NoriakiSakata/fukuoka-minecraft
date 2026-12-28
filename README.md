@@ -5,7 +5,7 @@
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 > Minecraft公式の製品ではありません。MojangおよびMicrosoftの承認を受けておらず、関係もありません。
 
-![博多駅の正面](docs/landmark_hakata_front.png)
+![博多駅の正面](images/landmark_hakata_front.png)
 
 画像は、置くブロックの計画から描いた立体図です。ゲーム画面ではありません。
 
