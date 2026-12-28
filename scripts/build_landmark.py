@@ -4,6 +4,7 @@ import collections, json, math, os, random, sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_city as C
+import hakata_exterior as HX
 from build_subway import cells_of  # noqa: F401  (線路の部品と同じ考え方)
 from analyze import D, W, H, spans
 from detail_pack import write
@@ -70,17 +71,8 @@ def station(B, g):
     deck = {(x, z) for z in range(533, 1004) for x in range(at(TR[0], z)-3, at(TR[7], z)+3) if lot(x, z)}
     sdeck = {c for c in sk | high} | {(u+sh(z), z) for z in range(735, 776) for u in range(4575, 4592)} | {(u+sh(z), z) for z in range(533, 595) for u in range(4583, 4608) if lot(u+sh(z), z)}
     sdeck -= jr | keep
-    # --- 駅ビル(外側だけ)。正面は西
-    side = {}
-    for c in edge(jr):
-        ew = (c[0]-1, c[1]) not in jr or (c[0]+1, c[1]) not in jr; ns = (c[0], c[1]-1) not in jr or (c[0], c[1]+1) not in jr
-        t = c[1] if ew else c[0]; front = (c[0]-1, c[1]) not in jr and c[0] < 4470 and 758 <= c[1] <= 826; side[c] = front
-        for y in range(1, 57):
-            if ew and ns and t % 6 == 0 or y >= 53 or y % 13 == 0 and not front: b = 'white_concrete'
-            elif front: b = 'white_concrete' if t % 8 == 0 else 'light_gray_concrete' if y % 10 == 0 else 'light_blue_stained_glass'
-            elif t % 6 == 0: b = 'white_concrete'
-            else: b = 'light_gray_concrete' if y % 4 == 0 and y > 8 else 'light_blue_stained_glass'
-            V[c[0], y, c[1]] = b
+    # --- 駅ビル(外側だけ)。正面は西。壁の見た目は hakata_exterior.py
+    HX.facade(V, jr); HX.chikushi(V, by, sk)
     # --- 新幹線の駅舎。屋根の高さはLOD2のまま
     for c in sk:
         h = round(hall.get(c, 18.2)); V[c[0], h, c[1]] = 'light_gray_concrete'
@@ -158,20 +150,9 @@ def station(B, g):
             z = HZ1+i; put(c-1, i, z, c+1, 16, z, 'air'); put(c-1, 0, z, c+1, i-1, z, 'smooth_stone'); put(c-1, i, z, c+1, i, z, 'smooth_quartz_stairs[facing=south]')
             for t in (-2, 2): put(c+t, 1, z, c+t, SPLAT, z, 'smooth_quartz'); put(c+t, 14, z, c+t, 14, z, 'glass' if i < 13 else 'air')
         put(c-2, 14, HZ1, c+2, 14, HZ1, 'glass'); label(c+3, 3, HZ1, 'north', ['', '新幹線ホーム', '(3階)'])
-    # --- 正面: 大屋根(LOD2の曲面)と時計
-    for (x, z), h in roofs(L2['b0d92def']).items():
-        V[x, round(h), z] = 'white_concrete' if x % 6 == 0 or z % 8 == 0 else 'light_blue_stained_glass'
-    cn = roofs(L2['b0d92def']); xs = sorted({x for x, _ in cn})
-    for z in (765, 782, 800, 818):
-        row = sorted(x for x, q in cn if q == z)
-        for x in (row[2], row[-4]):
-            for a in (0, 1): col((x+a, z), 1, round(cn[x+a, z])-1, 'white_concrete')
-    fx = min(west[z] for z in range(776, 789))-1; cy, cz = 38, 782
-    for a in range(-5, 6):
-        for b in range(-5, 6):
-            r = math.hypot(a, b)
-            if r <= 5.4: V[fx, cy+b, cz+a] = 'gray_concrete' if r > 4.4 else 'white_concrete'; col((fx+1, cz+a), cy+b, cy+b, 'white_concrete')
-    for a, b in ((0, 0), (1, 1), (2, 2), (3, 2), (-1, 1), (-2, 1)): V[fx, cy+b, cz+a] = 'black_concrete'     # 10時10分ごろ
+    # --- 正面: 軒、大時計、大屋根(LOD2の曲面)と、駅前の広場
+    HX.front(V, jr, roofs(L2['b0d92def']))
+    HX.plazas(V, by, g, {c for b in B for c in b['cells']}, tree)
     label(west[773]-1, 3, 773, 'west', ['', '博多駅', 'Hakata', ''])
     # --- 屋上の庭
     e = edge(jr); d = dist(jr, e)

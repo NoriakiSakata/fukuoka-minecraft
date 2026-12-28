@@ -42,7 +42,7 @@ def main(d, java, cpfile):
     try:
         print(next((l.split(': ', 1)[-1] for l in s.log if 'server version' in l), ''), flush=True)
         for p in PACKS:
-            s.cmd(f'function fukuoka:{p}/start'); time.sleep(2); e = time.time()+400
+            s.cmd(f'function fukuoka:{p}/start'); time.sleep(2); e = time.time()+900
             while s.score('#busy') != 0:
                 if time.time() > e: raise SystemExit(f'{p} が終わりません')
                 time.sleep(1)

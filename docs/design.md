@@ -353,8 +353,9 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 
 | 場所 | データや公開情報に基づくもの | 創作・推定 |
 |---|---|---|
-| 博多駅ビル | 輪郭と高さ56m。屋上に庭園と小さな列車があること | 窓割り、色、時計の位置と大きさ、屋上の配置 |
-| 駅前の大屋根 | 位置と曲面の形(LOD2) | 柱、色 |
+| 博多駅ビル | 輪郭と高さ56m。屋上に庭園と小さな列車があること。写真から、壁の構成(左右は縦の板、中央はガラス面、張り出した軒、大時計)と筑紫口側の横長の窓 | 板の間隔、階の高さ、時計の位置と大きさ、北と南の壁、屋上の配置 |
+| 駅前の大屋根 | 位置と曲面の形(LOD2)。写真から、白い鉄骨の格子と枝分かれする柱 | 柱の本数と位置 |
+| 駅前の広場 | 屋根つきの歩道と小屋の位置と高さ。写真から、しま模様の舗装、並木、丸い植え込み、待っているタクシー | しまの幅、木や街灯や車の数と位置、小屋のうち写真にないものの見た目 |
 | 在来線ホーム | 上屋の位置と高さ。2階にあり、4面8線であること | ホームの端の位置、線路の曲がり方、階段の位置 |
 | 新幹線ホーム | 駅舎と上屋の形。3階にあり、3面6線であること | ホームの端の位置、線路と階段の位置 |
 | 1階の中央通路 | 東西の口を結ぶ通路があること | 幅、位置、水のエレベーター |
@@ -364,6 +365,40 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | 木と花 | なし | すべて創作。島の名前(柳島、松島、菖蒲島)にちなんだ |
 
 公開情報の出どころ:[大濠公園 公式サイト](https://www.ohorikouen.jp/map/)(園路)、[福岡市の公園計画資料](https://www.city.fukuoka.lg.jp/jutaku-toshi/koenkeikaku/midori/documents/03.centralpark-kihonkeikaku-siryouhen04.pdf)(園路)、[クロスロードふくおか](https://www.crossroadfukuoka.jp/spot/12492)(浮見堂)、[tabi-mag](https://tabi-mag.jp/fu0092/)(島と橋)、[クロスロードふくおか](https://www.crossroadfukuoka.jp/spot/11835)(駅の屋上庭園)、[駅探](https://ekitan.com/transit/article/station/hakata)(駅の階の構成)、[ニコニコ大百科](https://dic.nicovideo.jp/a/%E5%8D%9A%E5%A4%9A%E9%A7%85)(ホームの面数と線数)。検索結果の要約で確かめたもので、元のページは読み込んでいない。
+
+### 博多駅の外装と駅前
+
+![博多口の広場から](look_plaza.png)
+![南の上空から](look_south.png)
+![タクシー乗り場のロータリー](look_rotary.png)
+![筑紫口](look_east_high.png)
+
+置くブロックの計画から描いた予想図で、ゲーム画面ではない。周りのビルの色は仮のもの。
+
+- `scripts/hakata_exterior.py` が作る。建物の輪郭と高さはデータのまま。写真は見た目の参考だけに使い、画像は入れていない。
+- 縦の板は1mおき。すき間は壁を1m奥に下げて影を付けた。
+- 大時計は直径11m。1ブロック1mでは数字を描けないので、実際より大きく、目印だけにした。
+- 建物の「博多駅」の文字は、1ブロック1mでは大きくなりすぎるため作らず、入口の看板にした。企業のロゴ、店の看板、広告もない。
+- 予想図は `scripts/look.py` で描く。
+
+26.4.1の画面なしサーバーで街全体を作り直し、抜き取り16,964か所がすべて一致した。地下鉄も8区間すべてで停車した。駅前から全ホームと東口まで、計算上は歩ける。ゲーム画面での見た目はまだ確かめていない。
+
+写真はすべてWikimedia Commonsのもの。撮影時期が違うため、今の駅と異なる所があるかもしれない。
+
+| 参考にした所 | 写真 | 撮影者 | 利用条件 |
+|---|---|---|---|
+| 正面の外壁、入口まわり | [JR Hakata City the entrance at Hakata-guchi 1-1 Hakata-eki](https://commons.wikimedia.org/wiki/File:JR_Hakata_City_the_entrance_at_Hakata-guchi_1-1_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 広場のしま模様、案内板、並木、大屋根 | [Hakata Exit Station Square and JR Hakata City Hakata-eki-c](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_and_JR_Hakata_City_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| 大屋根の骨組みと柱 | [Hakata Exit Station Square the canopy Hakata-eki-chūōgai H](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_the_canopy_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 大時計、正面の段の構成、軒 | [JR Hakata City the Hakata Large Clock seen from Hakata Exi](https://commons.wikimedia.org/wiki/File:JR_Hakata_City_the_Hakata_Large_Clock_seen_from_Hakata_Exit_Station_Square_Hakata-ku_Fukuoka_20241121.jpg) | Hirho | CC BY-SA 4.0 |
+| 外壁の縦の板、タクシー乗り場と広場の配置 | [Hakata Exit Station Square S from Hakata Bus Terminal 2023](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_S_from_Hakata_Bus_Terminal_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 広場の南側のガラスの小屋 | [Hakata Exit Station Square N from the pedestrian deck of K](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_N_from_the_pedestrian_deck_of_Kitte_Hakata_20230725.jpg) | Hirho | CC BY-SA 4.0 |
+| 軒の明かり | [Hakata Exit Station Square the S view from the N side Haka](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_the_S_view_from_the_N_side_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20250110.jpg) | Hirho | CC BY-SA 4.0 |
+| タクシー乗り場の屋根、植え込み、タクシー | [Hakata Exit Station Square the taxi stand Hakata-eki-chūōg](https://commons.wikimedia.org/wiki/File:Hakata_Exit_Station_Square_the_taxi_stand_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230801.jpg) | Hirho | CC BY-SA 4.0 |
+| 筑紫口の駅前の車道 | [Chikushi Exit Station Square W from Hakata Station Chikush](https://commons.wikimedia.org/wiki/File:Chikushi_Exit_Station_Square_W_from_Hakata_Station_Chikushi-guchi_INT_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| 筑紫口の屋根の下 | [Chikushi Exit Station Square E from the entrance Hakata-ek](https://commons.wikimedia.org/wiki/File:Chikushi_Exit_Station_Square_E_from_the_entrance_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| 筑紫口側の外壁 | [Hakata Station (JR) 20160405](https://commons.wikimedia.org/wiki/File:Hakata_Station_(JR)_20160405.JPG) | そらみみ (Soramimi) | CC BY-SA 4.0 |
+| 大屋根の格子、外壁の板とすき間 | [JR Hakata City monument of undulating roof](https://commons.wikimedia.org/wiki/File:JR_Hakata_City_monument_of_undulating_roof.jpg) | Lc055a | CC BY-SA 3.0 |
 
 ### 使い方
 
@@ -451,5 +486,6 @@ python3 scripts/draw_subway.py
 python3 scripts/parse_lod2.py
 python3 scripts/build_landmark.py
 python3 scripts/draw_landmark.py
+python3 scripts/look.py docs    # 予想図
 python3 scripts/draw_board.py
 ```
