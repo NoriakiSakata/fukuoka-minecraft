@@ -7,6 +7,7 @@ import build_city as C
 import hakata_exterior as HX
 import hakata_interior as HI
 import hakata_around as HA
+import hakata_floormap as FM
 import hakata_new as HN
 from build_subway import cells_of  # noqa: F401  (線路の部品と同じ考え方)
 from analyze import D, W, H, spans
@@ -101,7 +102,7 @@ def station(B, g):
             for u in range(a, b+1):
                 c = (u+sh(z), z)
                 if c in deck: V[c[0], PLAT, z] = 'yellow_concrete' if u in (a+1, b-1) else 'smooth_quartz'; col(c, PLAT+1, 10, 'air')
-            if z % 12 == 0 and not 756 <= z <= 784 and ((m+sh(z), z) in canopy or (m+sh(z), z) in jr or (m+sh(z), z) in sdeck):
+            if z % 12 == 0 and FM.clear1(z) and ((m+sh(z), z) in canopy or (m+sh(z), z) in jr or (m+sh(z), z) in sdeck):
                 col((m+sh(z), z), PLAT+1, SBED-1 if (m+sh(z), z) in sdeck else 12, 'white_concrete'); V[m+sh(z), 10, z+1] = V[m+sh(z), 10, z-1] = 'sea_lantern'
     for t in TR: rails({z: at(t, z) for z in range(534, 1003)}, PLAT, lambda x, z: (x, z) in deck)
     # --- 新幹線の高架
@@ -125,7 +126,7 @@ def station(B, g):
                 c = (u+sh(z), z)
                 if c in sdeck and c not in ed: V[c[0], SPLAT, z] = 'yellow_concrete' if u in (a+1, b-1) else 'white_concrete'
             m = ((a+b)//2+sh(z), z)
-            if z % 12 == 0 and not 792 <= z <= 818 and m in sdeck and m not in ed and (m in sk or m in high): col(m, SPLAT+1, 16, 'light_gray_concrete'); V[m[0], 16, z+1] = V[m[0], 16, z-1] = 'sea_lantern'
+            if z % 12 == 0 and FM.clear2(z) and m in sdeck and m not in ed and (m in sk or m in high): col(m, SPLAT+1, 16, 'light_gray_concrete'); V[m[0], 16, z+1] = V[m[0], 16, z-1] = 'sea_lantern'
     for u in STR: rails({z: u+sh(z) for z in range(533, 1000) if not (u >= 4604 and z < 774 or u == 4578 and z < 740)}, SPLAT, ok)
     # --- 1階の通路。西の吹き抜けから東口まで、まっすぐ歩ける
     wx = lambda z: min(x for x, q in jr if q == z); west = {z: wx(z) for z in range(765, 800)}; ex = {z: max(x for x, q in sk if q == z) for z in range(HZ0-1, HZ1+2)}
@@ -139,22 +140,11 @@ def station(B, g):
             if z in (HZ0-1, HZ1+1): col((x, z), 1, 4, 'white_concrete' if x % 6 == 0 else 'smooth_quartz'); continue
             V[x, 0, z] = 'polished_andesite' if z in (HZ0+3, HZ1-3) else 'polished_diorite'; col((x, z), 1, 4, 'air')
             if x >= 4497: V[x, BED, z] = 'sea_lantern' if x % 6 == 0 and z in (HZ0+3, HZ1-3) else V.get((x, BED, z)) if (x, z) in deck else 'white_concrete'
-    HI.concourse(V)                            # 改札の中
-    # --- 階段。改札の中から上る
+    # --- 間取り: 改札、通路、階段
     def label(x, y, z, f, t): sign(x, y, z, f'oak_wall_sign[facing={f}]', t)
-    for _, _, _, _, m in PLATS:
-        c = m+sh(764)
-        for i in range(1, 7):
-            z = HI.N0-i; put(c-1, i, z, c+1, 11, z, 'air'); put(c-1, 0, z, c+1, i-1, z, 'smooth_stone'); put(c-1, i, z, c+1, i, z, 'smooth_quartz_stairs[facing=north]')
-            for t in (-2, 2): put(c+t, 1, z, c+t, PLAT, z, 'smooth_quartz'); put(c+t, 7, z, c+t, 7, z, 'glass' if i < 6 else 'air')
-        put(c-2, 7, HI.N0, c+2, 7, HI.N0, 'glass'); label(c+3, 3, HI.N0, 'south', ['', '在来線ホーム', '(2階)'])
-    for a, b in SPL:
-        c = (a+b)//2+1+sh(804) if a == 4580 else (a+b)//2+sh(804)
-        for i in range(1, 14):
-            z = HI.S1+i; put(c-1, i, z, c+1, 16, z, 'air'); put(c-1, 0, z, c+1, i-1, z, 'smooth_stone'); put(c-1, i, z, c+1, i, z, 'smooth_quartz_stairs[facing=south]')
-            for t in (-2, 2): put(c+t, 1, z, c+t, SPLAT, z, 'smooth_quartz'); put(c+t, 14, z, c+t, 14, z, 'glass' if i < 13 else 'air')
-        put(c-2, 14, HI.S1, c+2, 14, HI.S1, 'glass'); label(c+3, 3, HI.S1, 'north', ['', '新幹線ホーム', '(3階)'])
-    HI.fittings(V, sign, west); HI.platforms(V, sign, PLATS, SPL, sh, deck, sdeck, ((765,), (804,)))
+    wall = lambda x, y, z, f, *t: label(x, y, z, f, list(t)+['']*(4-len(t)))
+    HI.fittings(V, sign, west); FM.rooms(V); FM.second(V, sk, deck, sh, SPL, wall); FM.ground(V, sh, PLATS, wall); FM.third(V, sh, PLATS, wall)
+    HI.platforms(V, sign, PLATS, SPL, sh, deck, sdeck, FM.HOLES)
     # --- 正面: 軒、大時計、大屋根(LOD2の曲面)と、駅前の広場
     HX.front(V, jr, roofs(L2['b0d92def']))
     HX.plazas(V, by, g, {c for b in B for c in b['cells']}, tree)
@@ -177,11 +167,13 @@ def station(B, g):
     kp = {c for b in B for c in b['cells'] if b['id'][5:13] not in ('37c2717e',)}
     print('新しいビル', [len(s) for s in HN.bank(V, g, kp)]); print('公園の園路の長さ', round(HN.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
     HA.walls(V, by)                            # 広場を囲むビル
+    for (x, y, z), b in list(V.items()):       # 台の下に隠れる芝生は、光が届かず土に変わるので、はじめから土にする
+        if b == 'grass_block' and V.get((x, y+1, z), 'air').split('[')[0] in ('white_concrete', 'smooth_stone_slab', 'smooth_stone'): V[x, y, z] = 'dirt'
     rnd = random.Random(5); taken = {(x, z) for x in range(4466, 4500) for z in range(766, 834)}
     plant([c for c in jr if V[c[0], 56, c[1]] == 'grass_block' and d[c] > 7 and c not in taken], 11, lambda c: 'small', rnd, 56, set())
     for c in jr:
         if V[c[0], 56, c[1]] == 'grass_block' and (c[0], 57, c[1]) not in V and rnd.random() < .06: V[c[0], 57, c[1]] = rnd.choice(('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))
-    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4490, 1, 783, -90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4532, 1, 784, 180, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
+    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4490, 1, 783, -90, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
 
 # ------------------------------------------------------------------ 木と距離
 def dist(cells, src):
