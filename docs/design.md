@@ -356,9 +356,10 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | 博多駅ビル | 輪郭と高さ56m。屋上に庭園と小さな列車があること。写真から、壁の構成(左右は縦の板、中央はガラス面、張り出した軒、大時計)と筑紫口側の横長の窓 | 板の間隔、階の高さ、時計の位置と大きさ、北と南の壁、屋上の配置 |
 | 駅前の大屋根 | 位置と曲面の形(LOD2)。写真から、白い鉄骨の格子と枝分かれする柱 | 柱の本数と位置 |
 | 駅前の広場 | 屋根つきの歩道と小屋の位置と高さ。写真から、しま模様の舗装、並木、丸い植え込み、待っているタクシー | しまの幅、木や街灯や車の数と位置、小屋のうち写真にないものの見た目 |
-| 在来線ホーム | 上屋の位置と高さ。2階にあり、4面8線であること | ホームの端の位置、線路の曲がり方、階段の位置 |
-| 新幹線ホーム | 駅舎と上屋の形。3階にあり、3面6線であること | ホームの端の位置、線路と階段の位置 |
-| 1階の中央通路 | 東西の口を結ぶ通路があること | 幅、位置、水のエレベーター |
+| 在来線ホーム | 上屋の位置と高さ。2階にあり、4面8線であること | ホームの端の位置、線路の曲がり方、階段の位置、ベンチと看板。床と天井の色は写真から |
+| 新幹線ホーム | 駅舎と上屋の形。3階にあり、3面6線であること | ホームの端の位置、線路と階段の位置、柵の切れ目。床の色と柵は写真から |
+| 1階のコンコース | 東西の口を結ぶ通路があること。写真から、床のしま、柱の色、改札機の列 | 広さ、位置、柱と改札機の数、きっぷ売り場、案内所、水のエレベーター |
+| 3階の広間 | 写真から、白地に青い模様の柱、明るい天井、窓 | 位置、広さ、吹き抜けからの階段、ベンチ |
 | 大濠公園の池と島 | 輪郭。4つの橋で島がつながること | 橋の造りと色 |
 | 園路 | 池側から、れんが3m、植栽2.5m、ゴムチップ4.5m、アスファルト4.5m | ゴムチップの色、街灯 |
 | 浮見堂 | 位置。朱色であること | 屋根の形と色、柱の数 |
@@ -400,6 +401,35 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | 筑紫口側の外壁 | [Hakata Station (JR) 20160405](https://commons.wikimedia.org/wiki/File:Hakata_Station_(JR)_20160405.JPG) | そらみみ (Soramimi) | CC BY-SA 4.0 |
 | 大屋根の格子、外壁の板とすき間 | [JR Hakata City monument of undulating roof](https://commons.wikimedia.org/wiki/File:JR_Hakata_City_monument_of_undulating_roof.jpg) | Lc055a | CC BY-SA 3.0 |
 
+### 博多駅の内装
+
+![吹き抜け](look_hall.png)
+![1階のコンコース](look_concourse.png)
+![在来線の改札口](look_gate.png)
+![3階の広間](look_hall3.png)
+![在来線ホーム](look_platform.png)
+
+置くブロックの計画から描いた予想図で、ゲーム画面ではない。看板、ベンチ、改札機の上の板は、実際はもっと薄い。
+
+- `scripts/hakata_interior.py` が作る。
+- ホームへの階段は、改札の中へ8m移した。通路から改札を通って階段を上る。
+- 柱の草木の絵は作品なので写さず、2種類のブロックを混ぜた単純な模様にした。
+- 店、広告、列車名や発車時刻は作っていない。
+
+26.4.1の画面なしサーバーで街全体を作り直し、抜き取り16,963か所と、内装に絞った5,000か所がすべて一致した。看板やカーペットなど外れやすい物も落ちていない。地下鉄は8区間すべてで停車した。駅前から改札、全ホーム、3階の広間、東口まで、計算上は歩ける。ゲーム画面での見た目はまだ確かめていない。
+
+| 参考にした所 | 写真 | 撮影者 | 利用条件 |
+|---|---|---|---|
+| 1階コンコースの床のしま、青緑色の柱、天井 | [JR-Hakata-STA 1F-Interior](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_1F-Interior.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| コンコースの奥行き、しまの向き | [Concourse, Hakata Station, Fukuoka - Jan 24, 2014](https://commons.wikimedia.org/wiki/File:Concourse,_Hakata_Station,_Fukuoka_-_Jan_24,_2014.jpg) | Simon Im | CC BY-SA 2.0 |
+| 改札機の列、発車案内、改札の中の様子 | [JR-Hakata-STA Central-Gate](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Central-Gate.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| 3階の広間の柱、床、天井、窓 | [JR-Hakata-STA 3F Inside](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_3F_Inside.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| 改札機の色、係員の窓口 | [JR-Hakata-STA Hakata-City-3F-Gate](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Hakata-City-3F-Gate.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| 在来線ホームの赤い床、黄色い線、階段の囲い、茶色の天井 | [JR-Hakata-STA Home3-4](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Home3-4.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| 在来線ホームの天井と柱 | [JR-Hakata-STA Home5-6](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Home5-6.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| 新幹線ホームの床と待合の柱 | [JR-Hakata-STA Platform13-14](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Platform13-14.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+| 新幹線ホームの柵 | [JR-Hakata-STA Platform11-12](https://commons.wikimedia.org/wiki/File:JR-Hakata-STA_Platform11-12.jpg) | MaedaAkihiko | CC BY-SA 4.0 |
+
 ### 使い方
 
 | コマンド | 内容 |
@@ -407,7 +437,7 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | `/function fukuoka:landmark/start` | 博多駅と大濠公園を作る。もう一度実行すると同じ形に作り直すので、2か所に加えた変更は消える |
 | `/function fukuoka:landmark/resume` | 止まってしまったときに、続きから作る |
 | `/function fukuoka:landmark/view/front` | 博多駅の正面へ移動する |
-| 同じ `view/` の `hall` `platform` `shinkansen` `roof` `hakata` | 1階の通路、在来線ホーム、新幹線ホーム、屋上、上空 |
+| 同じ `view/` の `hall` `gate` `hall3` `platform` `shinkansen` `roof` `hakata` | 吹き抜け、在来線の改札口、3階の広間、在来線ホーム、新幹線ホーム、屋上、上空 |
 | 同じ `view/` の `ohori` `ukimido` `path` `jogging` | 公園の上空、浮見堂、南の橋、園路 |
 
 駅の1階にある2つの水の柱は、左が上り、右が下りのエレベーターで、屋上まで行ける。下りの底は熱いブロックなので、サバイバルでは傷を受ける。
@@ -429,7 +459,7 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 
 - 線路は飾りで、電車は走らない。線路は駅の構内で途切れる。
 - 新幹線の3つ目のホームと一部の線路は、駅の南側だけにある。北側はデータの建物の幅に収まらない。
-- 駅ビルの中は、1階の通路と吹き抜けのほかは空洞。改札は作っていない。
+- 駅ビルの中は、1階のコンコース、吹き抜け、3階の広間のほかは空洞。改札機は形だけで、いつでも通れる。店は作っていない。
 - 地下鉄の博多駅とは中でつながっていない。駅前の出口から歩いて乗り換える。
 
 ### 配布マップ(完成済みのワールド)
