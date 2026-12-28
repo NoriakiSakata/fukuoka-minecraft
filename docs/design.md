@@ -353,9 +353,9 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 
 | 場所 | データや公開情報に基づくもの | 創作・推定 |
 |---|---|---|
-| 博多駅ビル | 輪郭と高さ56m。屋上に庭園と小さな列車があること。写真から、壁の構成(左右は縦の板、中央はガラス面、張り出した軒、大時計)と筑紫口側の横長の窓 | 板の間隔、階の高さ、時計の位置と大きさ、北と南の壁、屋上の配置 |
+| 博多駅ビル | 輪郭と高さ56m。屋上に庭園と小さな列車があること。写真から、壁の構成(縦の板、屋根つき歩道の突き当たりに大時計のあるガラス面、大屋根の後ろの低い階のガラス、張り出した軒)と筑紫口側の横長の窓 | 板の間隔、階の高さ、時計の大きさと高さ、北と南の壁、屋上の配置 |
 | 駅前の大屋根 | 位置と曲面の形(LOD2)。写真から、白い鉄骨の格子と枝分かれする柱 | 柱の本数と位置 |
-| 駅前の広場 | 屋根つきの歩道と小屋の位置と高さ。写真から、しま模様の舗装、並木、丸い植え込み、待っているタクシー | しまの幅、木や街灯や車の数と位置、小屋のうち写真にないものの見た目 |
+| 駅前の広場 | 屋根つきの歩道と小屋の位置と高さ。写真から、しま模様の舗装、木の位置、タクシーの待機場と区画、道路ぞいのバス停の屋根 | しまの幅、街灯の位置、車の数と色、木の細かい位置、小屋のうち写真にないものの見た目 |
 | 在来線ホーム | 上屋の位置と高さ。2階にあり、4面8線であること | ホームの端の位置、線路の曲がり方、階段の位置、ベンチと看板。床と天井の色は写真から |
 | 新幹線ホーム | 駅舎と上屋の形。3階にあり、3面6線であること | ホームの端の位置、線路と階段の位置、柵の切れ目。床の色と柵は写真から |
 | 1階のコンコース | 東西の口を結ぶ通路があること。写真から、床のしま、柱の色、改札機の列 | 広さ、位置、柱と改札機の数、きっぷ売り場、案内所、水のエレベーター |
@@ -400,6 +400,50 @@ Aで試作し、全域の換算が30分を超えるなら3に切り替えるこ�
 | 筑紫口の屋根の下 | [Chikushi Exit Station Square E from the entrance Hakata-ek](https://commons.wikimedia.org/wiki/File:Chikushi_Exit_Station_Square_E_from_the_entrance_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
 | 筑紫口側の外壁 | [Hakata Station (JR) 20160405](https://commons.wikimedia.org/wiki/File:Hakata_Station_(JR)_20160405.JPG) | そらみみ (Soramimi) | CC BY-SA 4.0 |
 | 大屋根の格子、外壁の板とすき間 | [JR Hakata City monument of undulating roof](https://commons.wikimedia.org/wiki/File:JR_Hakata_City_monument_of_undulating_roof.jpg) | Lc055a | CC BY-SA 3.0 |
+
+### 博多口の配置を写真に合わせる
+
+![正面の上空から](look_air.png)
+![タクシーの待機場](look_pool.png)
+
+依頼者が示した、博多口を正面の上空から写した写真に配置を合わせた。写真は見ただけで、リポジトリには入れていない。小屋の足元9か所を手がかりに写真の画素を座標へ直し、位置を読んだ(駅前の地面で1〜3mほどの誤差)。
+
+| 直した所 | 前 | 今 | ほかに照らした物 |
+|---|---|---|---|
+| 大時計のガラス面 | 大屋根の真上(Z=767〜796) | 屋根つき歩道の突き当たり(Z=703〜731) | 2023年と2024年の写真 |
+| 大屋根の後ろの壁 | 上までガラス | 低い階と中ほどの高さだけガラス、上は縦の板 | 2023年の写真 |
+| タクシーの待機場 | 丸い緑地 | 区画のある待機場。約27m×30m | OpenStreetMap、2011年と2023年の写真 |
+| バス停の屋根 | Z=724まで | Z=745まで | OpenStreetMap |
+| 広場の木 | 格子状に11本 | 写真の位置に約20本 | |
+| 2階デッキのふくらみ、エスカレーター、地下鉄の入口 | | 約10m南へ | 粗い見積もり |
+
+- 写真は、緑の屋根の小屋ができる前(2023年7月より前)のもの。小屋は今のデータのまま残した。
+- **バス停の屋根が今もZ=745まであるかは確かめていない。** PLATEAUの2024年度のデータではZ=724で切れる。
+- 案内板の前の見通しをふさぐ木2本は省いた。
+
+### 博多バスターミナルとKITTE博多の外観
+
+![博多バスターミナル](look_busterm.png)
+![KITTE博多](look_kitte_n.png)
+
+`scripts/hakata_around.py` の `bus` と `glass`。輪郭と高さはデータのまま。壁の色と窓の並びを写真に合わせた。
+
+- 博多バスターミナル: 先の丸い白い壁、上の縦長の窓、青い枠の縦の格子、東の端のガラス。通り側は銀色の細かい格子の壁と外の階段。1階の上をめぐる帯と、バスの通る坂の口
+- KITTE博多: 白い縦の線の入った淡いガラス面、塔のように分かれる角、上の3つの階の横の帯。2階と3階の下の張り出しと緑の帯。東の面は灰色の市松
+- 店の広告と建物の名前は作らず、無地の壁にした。窓の間隔と階の高さは推定
+
+| 参考にした所 | 写真 | 撮影者 | 利用条件 |
+|---|---|---|---|
+| 博多バスターミナルの通り側の銀色の壁 | [Hakata Bus Terminal 20180905](https://commons.wikimedia.org/wiki/File:Hakata_Bus_Terminal_20180905.jpg) | そらみみ | CC BY-SA 4.0 |
+| 博多バスターミナルの丸い先、縦長の窓、青い枠 | [Hakata Bus Terminal the view ENE from the intersection 20230](https://commons.wikimedia.org/wiki/File:Hakata_Bus_Terminal_the_view_ENE_from_the_intersection_20230801.jpg) | Hirho | CC BY-SA 4.0 |
+| タクシーの待機場と屋根つき歩道(2011年) | [Hakata station square and taxi pool](https://commons.wikimedia.org/wiki/File:Hakata_station_square_and_taxi_pool.jpg) | Lc055a | CC BY-SA 3.0 |
+| 博多バスターミナルの線路側の壁 | [JR Hakata City and Hakata Bus Terminal the E side Hakata-eki](https://commons.wikimedia.org/wiki/File:JR_Hakata_City_and_Hakata_Bus_Terminal_the_E_side_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| KITTE博多のガラス面と角 | [KITTE-Hakata Fukuoka Japan beta](https://commons.wikimedia.org/wiki/File:KITTE-Hakata_Fukuoka_Japan_beta.jpg) | Krkrkrme | CC BY-SA 4.0 |
+| KITTE博多の低い階の張り出しと緑の帯 | [Kitte Hakata SE from Hakata Station Hakata Exit INT 9-1 Haka](https://commons.wikimedia.org/wiki/File:Kitte_Hakata_SE_from_Hakata_Station_Hakata_Exit_INT_9-1_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20250110.jpg) | Hirho | CC BY-SA 4.0 |
+| KITTE博多の東の市松の壁 | [Kitte Hakata and JR Hakata City the E side Hakata-eki-chūōga](https://commons.wikimedia.org/wiki/File:Kitte_Hakata_and_JR_Hakata_City_the_E_side_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230811.jpg) | Hirho | CC BY-SA 4.0 |
+| KITTE博多の軒の細い板 | [Kitte Hakata at Hakata Post Office Intersection 9-1 Hakata-e](https://commons.wikimedia.org/wiki/File:Kitte_Hakata_at_Hakata_Post_Office_Intersection_9-1_Hakata-eki-ch%C5%AB%C5%8Dgai_Hakata-ku_Fukuoka_20230912.jpg) | Hirho | CC BY-SA 4.0 |
+
+配置の確認には © OpenStreetMap contributors の地図データも見た(データは取り込んでいない)。
 
 ### 博多駅の内装
 
@@ -614,7 +658,7 @@ PLATEAUは2024年度のデータなので、西日本シティビル(2026年3月
 
 ### 観光用の馬とポーション(配布マップだけ)
 
-- 場所は博多駅の北側のロータリー、X=4409〜4432、Z=701〜705。実際のタクシー乗り場の位置をデータで確かめたものではない。
+- 場所は博多駅の北側のロータリー、X=4421〜4444、Z=696〜700。タクシーの待機場の南の端。
 - 馬は5頭。鞍つきで、だれでもすぐ乗れる。速さは自然に生まれる馬の最高値(秒速約14ブロック)。
 - チェストに俊敏のポーションが27本(8分用14本、速い1分30秒用13本)。
 - 開始地点のそばに、場所を示す看板がある。`scripts/build_horses.py` が置く。

@@ -4,26 +4,31 @@ import json, math, random
 from analyze import D, W
 import build_city as C
 NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-BAY = (767, 796)                              # 中央のガラス面のZ
-CY, CZ = 30, 782                              # 大時計の中心
+BAY, LOW = (703, 731), (767, 796)             # 大時計のあるガラス面のZ(屋根つき歩道の突き当たり) / 大屋根の後ろのZ
+CY, CZ = 28, 717                              # 大時計の中心
 # 屋根つきの歩道に変える細長い建物 / ガラスの小屋(地下への入口など)に変える建物
 ROOFS = ('7aaf5144', '0c6dbf3a', '19ff4d7a', '7c10ace9', '61d65567', '696b4e2c', 'c9d31724', '0f41bd4a', '3f6ee7c1', 'c858ff86', '385dbc1c', '4b1f70e5', '68d032ca')
 HUTS = ('756c846d', 'd1b88553', 'ca23b431', '974cbd63', 'ac6f92d2')
-KEEP_OUT = ((4392, 764, 4431, 798), (4405, 694, 4436, 708))      # 案内板への見通しと、馬の囲い。背の高い物を置かない
+# 写真から位置を読んだ広場の木(博多口を正面の上空から写した写真。誤差は1〜3m)。案内板への見通しをふさぐ2本は省いた
+TREES = ((4408, 724), (4406, 733), (4416, 727), (4414, 734), (4423, 727), (4418, 745), (4412, 744), (4431, 729), (4429, 739), (4431, 746), (4433, 755), (4415, 752), (4413, 758), (4428, 767), (4435, 761),
+         (4451, 734), (4451, 743), (4447, 752), (4440, 752), (4424, 800), (4424, 809), (4409, 693), (4408, 702), (4410, 669))
 edge = lambda cells: {c for c in cells if any((c[0]+a, c[1]+b) not in cells for a, b in NB4)}
 
 def facade(V, jr):
-    """駅ビルの壁。左右は白い縦の板と暗いすき間、中央は大きなガラス面"""
+    """駅ビルの壁。白い縦の板と暗いすき間。大時計の所は大きなガラス面、大屋根の後ろは低い階だけガラス"""
     e = edge(jr)
     for x, z in e:
         out = [(a, b) for a, b in NB4 if (x+a, z+b) not in jr]; a, b = out[0]; west = (-1, 0) in out; t = z if a else x
-        bay = west and x < 4470 and BAY[0] <= z <= BAY[1]; east = out == [(1, 0)]; inner = (x-a, z-b)
+        bay = west and x < 4470 and BAY[0] <= z <= BAY[1]; low = west and x < 4470 and LOW[0] <= z <= LOW[1]; east = out == [(1, 0)]; inner = (x-a, z-b)
         for y in range(1, 57):
             if y >= 53: v = 'light_gray_concrete' if y < 55 else 'white_concrete'
             elif bay:                         # 下から: 入口、銅色の帯、デッキ、明るいテラス、ガラス面
                 v = 'light_gray_stained_glass' if y <= 6 else 'brown_terracotta' if y <= 8 else 'smooth_stone' if y <= 10 else 'yellow_stained_glass' if y <= 15 else 'waxed_cut_copper' if y <= 17 else 'gray_concrete' if y == 18 else \
                     'white_concrete' if (y-19) % 4 == 0 else 'light_gray_concrete' if (z-BAY[0]) % 7 == 0 else 'light_blue_stained_glass' if (y-19) % 4 == 1 else 'light_gray_stained_glass'
                 if y == 16 and z % 5 == 0: v = 'ochre_froglight'
+            elif low and (y <= 18 or 773 <= z and y <= 30):                       # 灰色の柱と、暗いガラス
+                v = 'light_gray_stained_glass' if y <= 6 else 'gray_concrete' if y <= 8 or y in (18, 30) else 'smooth_stone' if y <= 10 else 'gray_stained_glass'
+                if (z-LOW[0]) % 8 == 0 and not (y <= 4 and 780 <= z <= 786): v = 'gray_concrete' if y > 10 else 'polished_deepslate'
             elif east: v = 'white_concrete' if t % 6 == 0 or y % 13 == 0 else 'light_gray_concrete' if y % 4 == 0 and y > 8 else 'light_blue_stained_glass'
             elif y <= 5: v = 'polished_deepslate' if t % 6 == 0 else 'white_stained_glass'
             elif y <= 18: v = 'gray_concrete' if t % 6 == 0 or y in (6, 7, 12, 18) else 'gray_stained_glass'
@@ -42,8 +47,9 @@ def front(V, jr, canopy):
     for z in zs:                              # 外へ向かって少し上がる、すじの入った軒
         for i in range(1, 5): V[west[z]-i, 54+(i+1)//2, z] = 'smooth_stone' if z % 2 else 'light_gray_concrete'
         if z % 4 == 0: V[west[z]-1, 54, z] = 'ochre_froglight'
-    for z in (773, 790):
+    for z in (709, 725):                      # ガラス面の下のテラスの柱
         for y in range(10, 18): V[west[z]-1, y, z] = 'light_gray_concrete'
+    for y in range(19, 58): V[west[768]-1, y, 768] = 'gray_concrete'     # 大屋根の北の端の上に立つ、細い柱
     fx = min(west[z] for z in range(CZ-5, CZ+6))-1       # 大時計。針と輪だけで、向こうのガラスが見える
     for a in range(-6, 7):
         for b in range(-6, 7):
@@ -58,10 +64,10 @@ def front(V, jr, canopy):
         rib = x % 5 == 0 or z % 5 == 0 or (x, z) in e; V[x, round(h), z] = 'white_concrete' if rib else 'glass'
         if z % 5 == 0 and (x, z) not in e: V[x, round(h)-1, z] = 'iron_bars[east=true,west=true]'
         if x % 10 == 0 and z % 10 == 0: V[x, round(h)-1, z] = 'sea_lantern'
-    for z in (769, 795, 814):
+    for z in (778, 811):
         for x in (4449,):
             for y in range(1, 5): V[x, y, z] = 'white_concrete'
-            for dx, dz in ((-8, -6), (-8, 6), (7, -6), (7, 6)):
+            for dx, dz in ((-8, -8), (-8, 8), (7, -8), (7, 8)):
                 q = (x+dx, z+dz)
                 if q not in canopy: q = min(canopy, key=lambda c: math.dist(c, q))
                 top = round(canopy[q])-1
@@ -91,8 +97,14 @@ def covered(V, by, g, taken):
             for y in range(1, h): V[x, y, z] = 'air' if (x, z) not in e else 'white_concrete' if t % 5 == 0 else 'light_gray_stained_glass'
             V[x, h, z] = 'light_gray_concrete' if (x, z) in e | f else 'moss_block'
 
-def car(V, x, z, c):
-    """南北向きの車。長さ4、幅2"""
+def car(V, x, z, c, ew=False):
+    """車。長さ4、幅2。ふつうは南北向き"""
+    if ew:
+        for i in range(4):
+            for a in (0, 1):
+                V[x+i, 1, z+a] = c
+                if i in (1, 2): V[x+i, 2, z+a] = c if i == 2 else 'black_stained_glass'
+        return
     for i in range(4):
         for a in (0, 1): V[x+a, 1, z+i] = c
     for i in (1, 2):
@@ -108,6 +120,43 @@ def green(V, cells, tree, rnd, gap, taken):
     for c in sorted(cells-e, key=lambda c: rnd.random()):
         if all(math.dist(c, p) >= gap for p in last): last.append(c); tree(c[0], c[1], 'broad', rnd)
 
+def taxi_pool(V, kind, far, tree, rnd):
+    """タクシーの待機場。車の区画、中の木、南の植え込み、北の中州、道路側の石畳。位置は写真から読んだ"""
+    road = lambda x, z, n=0: kind(x, z) == C.ROAD and far(x, z, n)
+    for z in (674, 677, 680, 683, 689):       # 列ごとの区画。車は東西向き
+        for k in range(6):
+            x = 4420+5*k
+            for i in range(4): V[x+i, 0, z] = V[x+i, 0, z+3] = 'white_concrete'
+            if rnd.random() < .85: car(V, x, z+1, rnd.choices(('white_concrete', 'yellow_concrete', 'black_concrete', 'light_gray_concrete', 'red_concrete'), (55, 18, 14, 10, 3))[0], True)
+    def strip(cs, trees):
+        for x, z in cs:
+            if road(x, z): V[x, 0, z] = 'grass_block'; V[x, 1, z] = 'azalea_leaves[persistent=true]'
+        for x, z in trees: tree(x, z, 'small', rnd)
+    strip([(x, 687) for x in range(4420, 4449)], ((4426, 687), (4434, 687), (4442, 687)))
+    strip([(x, z) for x in range(4421, 4449) for z in (701, 702)], ((4426, 702), (4442, 702)))
+    strip([(x, 666+(x-4418)//8+a) for x in range(4418, 4450) for a in (0, 1)], ((4427, 667), (4438, 668), (4445, 669)))
+    for i, c in enumerate(('yellow_concrete', 'black_concrete', 'white_concrete', 'black_concrete', 'yellow_concrete')):      # 歩道ぞいの乗り場で待つ車
+        x = 4419+6*i
+        if all(far(x+a, z, 0) for a in range(4) for z in (704, 705)): car(V, x, 704, c, True)
+    for x in range(4398, 4413):               # 道路側の石畳
+        for z in range(669, 706):
+            if road(x, z): V[x, 0, z] = 'smooth_stone' if x in (4398, 4412) else 'polished_andesite' if x % 3 and z % 3 else 'polished_diorite'
+
+def bus_stop(V, by):
+    """道路ぞいの、長い屋根のバス停。データの屋根はZ=724で切れるので、写真と地図に合わせてZ=745まで延ばす"""
+    for x, z in by['71eb20b5']['cells']:
+        for y in range(1, by['71eb20b5']['h']+1): V[x, y, z] = 'air'
+    for z in range(712, 746):
+        for x in range(4398, 4403): V[x, 0, z] = 'smooth_stone' if x == 4398 else 'polished_andesite' if (x+z) % 2 else 'stone_bricks'
+    for z in range(725, 746):
+        for x in range(4400, 4403 if z > 739 else 4404):
+            V[x, 4, z] = 'sea_lantern' if x == 4401 and z % 7 == 0 else 'white_concrete' if x == 4400 or z == 745 or (x+z) % 5 else 'glass'
+        if z % 8 == 1:
+            for y in (1, 2, 3): V[4400, y, z] = 'white_concrete'
+    for z in (716, 722, 729, 735, 742):       # 時刻表の板とベンチ
+        for y in (1, 2): V[4400, y, z] = 'light_blue_concrete'
+        for a in (1, 2): V[4402, 1, z+a] = 'smooth_quartz_slab[type=bottom]'
+
 def plazas(V, by, g, built, tree):
     """博多口の広場、タクシー乗り場のロータリー、筑紫口の駅前"""
     rnd = random.Random(11); sub = {(b[0], b[2]) for b in json.load(open(f'{D}/subway_expect.json'))['blocks'] if b[1] >= -1}
@@ -120,26 +169,21 @@ def plazas(V, by, g, built, tree):
         for x in range(4398, 4466):
             if kind(x, z) == C.LOT and ((x, z) not in built or (x, z) in by['b0d92def']['cells']) and (x, z) not in sub:
                 V[x, 0, z] = 'polished_diorite' if z % 11 in (0, 1, 5) else 'andesite' if z % 11 in (3, 8) else 'polished_andesite'
-    for z0, z1 in ((728, 758), (800, 820)):   # 木かげのベンチ。中央の見通しは空ける
-        for z in range(z0, z1, 9):
-            for x in (4414, 4424, 4434):
-                if not all(far(x+a, z+b, 1) for a in range(-3, 4) for b in range(-3, 4)) or clear(x, z): continue
-                tree(x, z, 'broad', rnd)
-                for a in (-1, 0, 1):
-                    for b in (-1, 0, 1):
-                        if a or b: V[x+a, 1, z+b] = 'smooth_quartz_slab[type=bottom]'
-    for x in range(4406, 4436, 10):           # 街灯
-        for z in (725, 760, 799):
-            if far(x, z, 1) and not (z > 764 and z < 798):
+    for n, (x, z) in enumerate(TREES):
+        assert far(x, z, 1), (x, z)
+        tree(x, z, 'broad', rnd)
+        if n % 4 == 0 and all(kind(x+a, z+b) == C.LOT and far(x+a, z+b, 0) for a in (-1, 0, 1) for b in (-1, 0, 1)):      # 木かげのベンチ
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    if a or b: V[x+a, 1, z+b] = 'smooth_quartz_slab[type=bottom]'
+    for x in range(4406, 4456, 10):           # 街灯
+        for z in (725, 739, 760, 799):
+            if far(x, z, 1) and not (z > 764 and z < 798) and all(math.dist((x, z), t) > 4.5 for t in TREES):
                 for y in range(1, 5): V[x, y, z] = 'andesite_wall'
                 V[x, 5, z] = 'sea_lantern'
     for x in (4418, 4420, 4422):              # 広場の案内板(文字なし)
         for y in (1, 2, 3): V[x, y, 800] = 'white_concrete' if y != 2 else 'light_blue_concrete'
-    # ロータリー: 丸い植え込みと、客を待つタクシー
-    isl = {(x, z) for x in range(4410, 4452) for z in range(655, 692) if ((x-4434)/13)**2+((z-673)/9)**2 <= 1 and far(x, z, 2) and kind(x, z) == C.ROAD}
-    green(V, isl, tree, rnd, 7, taken)
-    for i, z in enumerate((678, 684, 690, 696, 702)):
-        if all(far(4454+a, z+b, 0) for a in (0, 1) for b in range(4)): car(V, 4454, z, ('black_concrete', 'white_concrete', 'black_concrete', 'red_concrete', 'black_concrete')[i])
+    taxi_pool(V, kind, far, tree, rnd); bus_stop(V, by)
     # 筑紫口: 車道、植え込み、車
     lot = {(x, z) for x in range(4641, 4677) for z in range(698, 736) if kind(x, z) == C.LOT and far(x, z, 1)}
     for x, z in lot: V[x, 0, z] = 'white_concrete' if x in (4650, 4666) and z % 5 < 2 else 'gray_concrete'

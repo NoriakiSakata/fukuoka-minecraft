@@ -3,7 +3,7 @@
 広場から上るエスカレーターは2か所。幅、高さ、上り口の正確な位置、両隣の建物の中の部屋は推定。"""
 from hakata_interior import put
 F2 = 9; WIDE = 6
-ESC = ((758, True), (828, False))          # 上り口の中心のZ、ガラス屋根があるか
+ESC = ((768, True), (828, False))          # 上り口の中心のZ、ガラス屋根があるか
 BUS, KITTE = '7b532f7', '96db5ba'
 
 def deck(V, jr, by, sub, wall):
@@ -13,7 +13,7 @@ def deck(V, jr, by, sub, wall):
     pick = lambda k: next(b['cells'] for i, b in by.items() if i.startswith(k))
     bus, kit = set(pick(BUS)), set(pick(KITTE)); N, S = f(0)-4, f(999)-4      # 両端の入口の中心のX
     zn = max(z for x, z in bus if x == N); zs = min(z for x, z in kit if x == S)
-    side = lambda z: f(z)-WIDE-(3 if 737 <= z <= 751 else 2 if z in (736, 752) else 0)          # 植木のある、丸くふくらんだ所
+    side = lambda z: f(z)-WIDE-(3 if 748 <= z <= 762 else 2 if z in (747, 763) else 0)          # 植木のある、丸くふくらんだ所
     D = {(x, z) for z in range(zn+1, zs) for x in range(side(z), f(z))}-set(jr)-bus-kit
     solid = set(jr) | bus | kit; hole = {(x, z) for c, _ in ESC for z in range(c-1, c+2) for x in (side(z), side(z)-1)}
     keep = ('white_concrete', 'light_gray_concrete')                        # 大屋根の柱と、正面の柱は残す
@@ -24,7 +24,7 @@ def deck(V, jr, by, sub, wall):
         for y in range(F2+1, F2+4):
             if V.get((x, y, z)) not in keep: V[x, y, z] = 'air'
         if rim and (x, z) not in hole: V[x, F2+1, z] = 'glass'
-        elif x == side(z)+1 and 737 <= z <= 751: V[x, F2, z] = 'dirt'; V[x, F2+1, z] = 'azalea_leaves[persistent=true]'
+        elif x == side(z)+1 and 748 <= z <= 762: V[x, F2, z] = 'dirt'; V[x, F2+1, z] = 'azalea_leaves[persistent=true]'
     for z in range(640, 836, 12):                                           # 下の柱
         x = side(z)+1
         if all(V.get((x, y, z), 'air') == 'air' for y in range(1, F2-1)) and (x, z) not in sub and all(abs(z-c) > 3 for c, _ in ESC): put(V, x, 1, z, x, F2-2, z, 'light_gray_concrete')

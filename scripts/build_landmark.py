@@ -150,6 +150,7 @@ def station(B, g):
     HX.front(V, jr, roofs(L2['b0d92def']))
     HX.plazas(V, by, g, {c for b in B for c in b['cells']}, tree)
     label(west[773]-1, 3, 773, 'west', ['', '博多駅', 'Hakata', ''])
+    for z in (716, 729, 742): wall(4401, 2, z, 'east', '', 'バスのりば', '博多駅前')
     # --- 屋上の庭
     e = edge(jr); d = dist(jr, e)
     for c in jr:
