@@ -1,6 +1,6 @@
 """福岡の街を作るプログラムの入口。
 
-  python3 main.py build [名前…]        データパックを作る。名前: source city subway street landmark board pilot
+  python3 main.py build [名前…]        データパックを作る。名前: source city subway street landmark board
                                        名前なしなら、必要なものを順に全部作る
   python3 main.py check                データパックをマイクラなしで検査する
   python3 main.py pack                 サーバーで街を建てて、配布ZIPを作る
@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{ROOT}/s
 from fukuoka.paths import D, DIST, FIGURES, SERVER
 
 BUILD = {'source': ('source.extract', 'source.citygml', 'source.lod2', 'source.analyze'), 'city': ('city.build',),
-         'subway': ('subway.plan', 'subway.build'), 'street': ('streets.build',), 'landmark': ('landmarks.build',), 'board': ('render.board_labels',), 'pilot': ('city.pilot',)}
+         'subway': ('subway.plan', 'subway.build'), 'street': ('streets.build',), 'landmark': ('landmarks.build',), 'board': ('render.board_labels',)}
 REPORTS = [f'{SERVER}/commands.json', f'{SERVER}/blocks.json']
 CHECK = {'街': ['city', *REPORTS, f'{D}/city_points.json'], '地下鉄': ['subway', *REPORTS], '通り': ['street', *REPORTS], 'ランドマーク': ['landmark', *REPORTS]}
 SERVER_CHECK = {'駅の中': ['blocks', 'inner', '25753'], '駅の周り': ['blocks', 'around', '25754'], '通り': ['blocks', 'street', '25756'], '大濠公園': ['blocks', 'ohori', '25757'], 'キャナルシティ': ['blocks', 'canal', '25758'], 'エレベーター': ['elevator', '25755'], '馬': ['horses', '25752'],
