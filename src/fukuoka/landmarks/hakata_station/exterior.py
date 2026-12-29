@@ -12,8 +12,11 @@ CY, CZ = 28, 717                              # 大時計の中心
 ROOFS = ('7aaf5144', '0c6dbf3a', '19ff4d7a', '7c10ace9', '61d65567', '696b4e2c', 'c9d31724', '0f41bd4a', '3f6ee7c1', 'c858ff86', '385dbc1c', '4b1f70e5', '68d032ca')
 HUTS = ('756c846d', 'd1b88553', 'ca23b431', '974cbd63', 'ac6f92d2')
 # 写真から位置を読んだ広場の木(博多口を正面の上空から写した写真。誤差は1〜3m)。案内板への見通しをふさぐ2本は省いた
-TREES = ((4408, 724), (4406, 733), (4416, 727), (4414, 734), (4423, 727), (4418, 745), (4412, 744), (4431, 729), (4429, 739), (4431, 746), (4433, 755), (4415, 752), (4413, 758), (4428, 767), (4435, 761),
-         (4451, 734), (4451, 743), (4447, 752), (4440, 752), (4424, 800), (4424, 809), (4409, 693), (4408, 702), (4410, 669))
+# 駅前の木。国土地理院の空中写真から読んだ位置。北は茂った木立、南は細い木の2列
+TREES = ((4408, 718), (4447, 718), (4453, 717), (4407, 727), (4413, 726), (4420, 728), (4427, 726), (4433, 728), (4453, 725), (4417, 734), (4424, 735), (4431, 734),
+         (4438, 736), (4445, 733), (4451, 735), (4413, 741), (4419, 743), (4427, 742), (4434, 741), (4441, 743), (4448, 741), (4431, 749), (4438, 751), (4445, 749), (4411, 664), (4409, 671), (4408, 693),
+         (4413, 688), (4407, 700))
+YOUNG = ((4407, 777), (4415, 777), (4423, 777), (4407, 790), (4415, 790), (4423, 790), (4419, 803), (4419, 811))
 edge = lambda cells: {c for c in cells if any((c[0]+a, c[1]+b) not in cells for a, b in NB4)}
 
 def facade(V, jr):
@@ -157,16 +160,16 @@ def plazas(V, by, g, built, tree):
         for x in range(4398, 4466):
             if kind(x, z) == C.LOT and ((x, z) not in built or (x, z) in by['b0d92def']['cells']) and (x, z) not in sub:
                 V[x, 0, z] = 'polished_diorite' if z % 11 in (0, 1, 5) else 'andesite' if z % 11 in (3, 8) else 'polished_andesite'
-    for n, (x, z) in enumerate(TREES):
-        assert far(x, z, 1), (x, z)
-        tree(x, z, 'broad', rnd)
+    for n, (x, z) in enumerate(TREES+YOUNG):
+        if not far(x, z, 1): print('木を置けない', (x, z)); continue
+        tree(x, z, 'broad' if n < len(TREES) else 'small', rnd)
         if n % 4 == 0 and all(kind(x+a, z+b) == C.LOT and far(x+a, z+b, 0) for a in (-1, 0, 1) for b in (-1, 0, 1)):      # 木かげのベンチ
             for a in (-1, 0, 1):
                 for b in (-1, 0, 1):
                     if a or b: V[x+a, 1, z+b] = 'smooth_quartz_slab[type=bottom]'
     for x in range(4406, 4456, 10):           # 街灯
         for z in (725, 739, 760, 799):
-            if far(x, z, 1) and not (z > 764 and z < 798) and all(math.dist((x, z), t) > 4.5 for t in TREES):
+            if far(x, z, 1) and not (z > 764 and z < 798) and all(math.dist((x, z), t) > 4.5 for t in TREES+YOUNG):
                 for y in range(1, 5): V[x, y, z] = 'andesite_wall'
                 V[x, 5, z] = 'sea_lantern'
     for x in (4418, 4420, 4422):              # 広場の案内板(文字なし)
@@ -175,7 +178,12 @@ def plazas(V, by, g, built, tree):
     # 筑紫口: 車道、植え込み、車
     lot = {(x, z) for x in range(4641, 4677) for z in range(698, 736) if kind(x, z) == C.LOT and far(x, z, 1)}
     for x, z in lot: V[x, 0, z] = 'white_concrete' if x in (4650, 4666) and z % 5 < 2 else 'gray_concrete'
-    green(V, {(x, z) for x, z in lot if 4655 <= x <= 4661 and 704 <= z <= 729}, tree, rnd, 7, taken)
+    hut = {c for c in lot if math.dist(c, (4661, 728)) <= 5}       # 八角の屋根の休憩所と、そのまわりの緑。位置は空中写真から
+    green(V, {c for c in lot if 5 < math.dist(c, (4661, 728)) <= 8 or 4655 <= c[0] <= 4668 and c[1] <= 701 or c[0] >= 4673 and 704 <= c[1] <= 722}, tree, rnd, 6, taken)
+    for x, z in hut:
+        r = math.dist((x, z), (4661, 728)); V[x, 0, z] = 'polished_andesite'; V[x, 4+(r < 3.4)+(r < 1.5), z] = 'white_concrete' if x == 4661 or z == 728 or abs(x-4661) == abs(z-728) else 'light_gray_stained_glass'
+        if (abs(x-4661), abs(z-728)) in ((4, 2), (2, 4)):
+            for y in (1, 2, 3): V[x, y, z] = 'andesite_wall'
     for x, z, c in ((4644, 704, 'black_concrete'), (4644, 711, 'white_concrete'), (4644, 718, 'black_concrete'), (4670, 709, 'light_gray_concrete')): car(V, x, z, c)
 
 def chikushi(V, by, sk):

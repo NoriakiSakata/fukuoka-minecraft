@@ -4,6 +4,10 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 from fukuoka.paths import ASSETS, D, FIGURES
 from fukuoka.render.iso import render, C as COL
+COL.update(dict(bamboo_fence=(205,175,70), barrel=(135,100,58), beetroots=(90,110,50), birch_planks=(192,175,121), birch_slab=(192,175,121), calcite=(223,224,220), carrots=(70,130,40), clay=(160,166,179),
+ coarse_dirt=(119,85,59), dark_oak_fence=(67,43,20), dark_oak_stairs=(67,43,20), farmland=(81,44,15), granite=(149,103,86), gravel=(131,127,126), lantern=(255,200,110), lime_stained_glass=(150,190,150),
+ mossy_cobblestone=(110,118,94), oak_planks=(162,130,78), polished_blackstone=(53,48,56), polished_blackstone_slab=(53,48,56), polished_blackstone_wall=(53,49,57), potatoes=(80,140,50), short_grass=(110,150,70), spruce_fence=(115,85,50),
+ spruce_pressure_plate=(114,84,48), spruce_stairs=(115,85,50), spruce_trapdoor=(103,79,47), stripped_bamboo_block=(193,173,80), waxed_exposed_copper_golem_statue=(161,125,103), waxed_weathered_copper=(108,153,110), wheat=(200,170,80)))      # 博多駅の屋上とKITTE博多
 COL.update(dict(lime_concrete=(94,168,24), red_terracotta=(143,61,47), prismarine=(99,156,151), glass=(200,225,235), sea_lantern=(235,245,230), smooth_quartz=(236,230,223), smooth_quartz_stairs=(225,215,205), andesite=(120,120,122), yellow_concrete=(240,175,21), red_concrete=(200,50,30), rail=(110,90,65), soul_sand=(80,60,50), magma_block=(140,60,20), bubble_column=(60,95,200),
  oak_wall_sign=(160,130,80), stone_brick_wall=(110,110,110), packed_mud=(145,110,80), mangrove_fence=(190,45,35), deepslate_tiles=(55,55,60), gold_block=(250,210,60), black_concrete=(10,10,12), andesite_wall=(100,100,102), oak_leaves=(70,120,45), birch_leaves=(110,150,75), spruce_leaves=(50,90,55),
  azalea_leaves=(120,160,60), cherry_leaves=(240,170,200), oak_log=(105,80,50), birch_log=(215,215,210), spruce_log=(60,40,25), cherry_log=(55,30,40), poppy=(220,40,30), dandelion=(250,220,60), azure_bluet=(230,235,220), oxeye_daisy=(235,235,225), allium=(180,120,220), blue_orchid=(45,170,240), cornflower=(70,110,230), fern=(90,140,60),

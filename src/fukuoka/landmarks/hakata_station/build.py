@@ -1,5 +1,5 @@
 """博多駅。駅ビル、ホーム、線路を作り、外装や内装などの部品を順に組み立てる"""
-import collections, json, random
+import collections, json
 from fukuoka.paths import D
 from fukuoka.city import build as C
 from fukuoka.landmarks.hakata_station import exterior as HX
@@ -8,11 +8,11 @@ from fukuoka.landmarks.hakata_station import around as HA
 from fukuoka.landmarks.hakata_station import atrium as AT
 from fukuoka.landmarks.hakata_station import deck as DK
 from fukuoka.landmarks.hakata_station import floormap as FM
+from fukuoka.landmarks.hakata_station import roof as RF
 from fukuoka.landmarks.meiji_park import build as meiji_park
 from fukuoka.landmarks.nishinippon_city_bank import build as nishinippon_city_bank
-from fukuoka.landmarks.common import NB4, V, col, dist, edge, plant, put, sign, tree
+from fukuoka.landmarks.common import NB4, V, col, edge, sign, slim
 from fukuoka.source.analyze import W, spans
-from fukuoka.subway.build import cells_of
 
 STREET = 3.4                                  # 駅前の地面の標高。ここをY=0とみなす
 sh = lambda z: round(-0.06*(z-700))           # 線路とホームは南へ行くほど西へ寄る。u = x-sh(z) で考える
@@ -136,31 +136,17 @@ def station(B, g):
     HI.platforms(V, sign, PLATS, SPL, sh, deck, sdeck, FM.HOLES)
     # --- 正面: 軒、大時計、大屋根(LOD2の曲面)と、駅前の広場
     HX.front(V, jr, roofs(L2['b0d92def']))
-    HX.plazas(V, by, g, {c for b in B for c in b['cells']}, tree)
+    HX.plazas(V, by, g, {c for b in B for c in b['cells']}, slim)
     label(west[773]-1, 3, 773, 'west', ['', '博多駅', 'Hakata', ''])
     for z in (716, 729, 742): wall(4401, 2, z, 'east', '', 'バスのりば', '博多駅前')
-    # --- 屋上の庭
-    e = edge(jr); d = dist(jr, e)
-    for c in jr:
-        V[c[0], 55, c[1]] = 'smooth_stone'; V[c[0], 56, c[1]] = 'white_concrete' if c in e else 'smooth_stone' if d[c] <= 4 or d[c] % 14 == 0 else 'grass_block'
-        if c in e: col(c, 57, 58, 'white_concrete' if (c[0]+c[1]) % 8 == 0 else 'glass')
-    loop = cells_of([(4478, 806), (4496, 806), (4496, 830), (4478, 830)]); n = len(loop)
-    put(4476, 56, 804, 4498, 56, 832, 'smooth_stone'); put(4480, 56, 808, 4494, 56, 828, 'grass_block')
-    nm = {(1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north'}
-    for i, (x, z) in enumerate(loop):
-        s = {nm[p[0]-x, p[1]-z] for p in (loop[i-1], loop[(i+1) % n])}
-        V[x, 57, z] = 'rail[shape='+('east_west' if s == {'east', 'west'} else 'north_south' if s == {'north', 'south'} else '_'.join(sorted(s, key=('north', 'south', 'east', 'west').index)))+']'
+    view_roof = RF.garden(jr)                  # 屋上の庭
     AT.lift(V, wall)
     kp = {c for b in B for c in b['cells'] if b['id'][5:13] not in ('37c2717e',)}
-    print('新しいビル', [len(s) for s in nishinippon_city_bank.bank(V, g, kp)]); print('公園の園路の長さ', round(meiji_park.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, tree)[1]))
+    print('新しいビル', [len(s) for s in nishinippon_city_bank.bank(V, g, kp)]); print('公園の園路の長さ', round(meiji_park.park(V, g, kp-{c for c in kp if 4244 <= c[0] <= 4290 and 846 <= c[1] <= 950}, slim)[1]))
     SB = [b[:3] for b in json.load(open(f'{D}/subway_expect.json'))['blocks']]
     HA.walls(V, by); DK.deck(V, jr, by, {(x, z) for x, y, z in SB if y >= -1}, wall); AT.glow(V, west, jr, {(x, z) for x, y, z in SB if y >= -1})
     cut = [V.pop(tuple(p)) for p in SB if tuple(p) in V]; print('地下鉄の入口にゆずった所', collections.Counter(cut))        # 大屋根の下の入口
                                # 広場を囲むビル
     for (x, y, z), b in list(V.items()):       # 台の下に隠れる芝生は、光が届かず土に変わるので、はじめから土にする
         if b == 'grass_block' and V.get((x, y+1, z), 'air').split('[')[0] in ('white_concrete', 'smooth_stone_slab', 'smooth_stone', 'polished_diorite', 'polished_diorite_slab'): V[x, y, z] = 'dirt'
-    rnd = random.Random(5); taken = {(x, z) for x in range(4466, 4500) for z in range(766, 834)}
-    plant([c for c in jr if V[c[0], 56, c[1]] == 'grass_block' and d[c] > 7 and c not in taken], 11, lambda c: 'small', rnd, 56, set())
-    for c in jr:
-        if V[c[0], 56, c[1]] == 'grass_block' and (c[0], 57, c[1]) not in V and rnd.random() < .06: V[c[0], 57, c[1]] = rnd.choice(('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))
-    return dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), roof=(4500, 57, 800, 90, 10), hall=(4494, 1, 783, 90, -8), floor2=(4464, 10, 783, 90, 0), deck2=(4459, 10, 700, 180, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
+    return view_roof | dict(front=(4405, 24, 782, -90, -2), platform=(4535+sh(705), 7, 705, 180, 5), shinkansen=(4598+sh(850), 14, 850, 180, 5), hall=(4494, 1, 783, 90, -8), floor2=(4464, 10, 783, 90, 0), deck2=(4459, 10, 700, 180, 0), hall3=(4480, 14, 762, 180, 0), gate=(4542, 1, 776, 180, 0), gate_c=(4518, 1, 788, 0, 0), passage=(4502, 1, 808, -90, 0), shinkansen2=(4595, 7, 808, 0, 0), around=(4425, 45, 700, 150, 15), chikushi=(4652, 1, 735, -60, -12), meiji=(4268, 6, 935, 180, 0), hakata=(4330, 95, 1010, -135, 25))
