@@ -9,8 +9,6 @@ https://github.com/user-attachments/assets/73180c01-76c6-4f69-a500-7bf9556c4535
 
 ![博多駅から大濠公園までの街の地図](assets/board.png)
 
-博多駅前の案内板と同じ絵です。地図は、できあがった街のブロックを読んで描いています。ゲーム画面ではありません。
-
 ## 遊び方
 
 1. [**配布マップ(ZIP)をダウンロード**](https://github.com/NoriakiSakata/fukuoka-minecraft/releases/latest/download/fukuoka-1block-1m.zip)して展開します。
