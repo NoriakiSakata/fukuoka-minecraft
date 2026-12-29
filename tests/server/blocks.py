@@ -1,4 +1,4 @@
-"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori> <ポート>"""
+"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori|canal> <ポート>"""
 import json, random, sys, time
 from common import finish, start, tests
 from fukuoka.paths import D
@@ -8,13 +8,14 @@ read = lambda n: {tuple(b[:3]): b[3] for b in json.load(open(f'{D}/{n}_expect.js
 R = read('street'); E = [(*p, b) for p, b in (R | read('landmark')).items()]      # 重なる所は、あとから作るランドマークが勝つ
 if kind == 'inner': A = [b for b in E if 4460 <= b[0] <= 4626 and 700 <= b[2] <= 895 and 0 <= b[1] <= 25]; areas = ['4448 688 4639 911']
 elif kind == 'ohori': A = [b for b in E if 150 <= b[0] <= 800 and 690 <= b[2] <= 1600]; areas = [f'{x} {z} {min(x+127, 815)} {z+127}' for x in range(144, 816, 128) for z in range(688, 1600, 128)]
+elif kind == 'canal': A = [b for b in E if 3570 <= b[0] <= 3770 and 600 <= b[2] <= 970 and b[:3] not in R]; areas = [f'3568 {z} 3775 {z+127}' for z in range(592, 976, 128)]
 elif kind == 'street':
     wall = lambda x, z: abs(x-board.X) <= 1 and board.Z0-1 <= z <= board.Z0+board.COLS      # 案内板の足元は、あとから変わる
-    A = [b for b in E if b[:3] in R and not wall(b[0], b[2])]; areas = [f'{x} 528 {x+111} 927' for x in (4192, 4304)]+['2496 528 2703 719']      # 博多駅前と、天神
+    A = [b for b in E if b[:3] in R and not wall(b[0], b[2])]; areas = [f'{x} 528 {x+111} 927' for x in (4192, 4304)]+['3264 624 3535 815', '2496 528 2703 719']      # 博多駅前と、春吉橋と中洲の屋台街と、天神
 else:
     A = [b for b in E if 4205 <= b[0] <= 4790 and 520 <= b[2] <= 1000 and 0 <= b[1] <= 65 and not (4440 <= b[0] <= 4630 and 600 <= b[2] <= 890)]
     areas = [f'{x} 512 {min(x+127, 4799)} 1007' for x in range(4192, 4800, 128)]
-frag = [b for b in A if any(k in b[3] for k in ('sign', 'carpet', 'slab', 'potted', 'stairs', 'bars', 'rail'))]; random.seed(3)      # 壊れやすい物を多めに見る
+frag = [b for b in A if any(k in b[3] for k in ('sign', 'carpet', 'slab', 'potted', 'stairs', 'bars', 'rail', 'lantern', 'pane', 'candle', 'flower_pot'))]; random.seed(3)      # 壊れやすい物を多めに見る
 q = random.sample(frag, min(2500, len(frag)))+random.sample([b for b in A if b[3] != 'air'], 5000-min(2500, len(frag))); s = start(kind, port); ok = False
 try:
     for a in areas: s.cmd('forceload add '+a)

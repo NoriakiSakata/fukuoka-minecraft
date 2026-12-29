@@ -1,23 +1,29 @@
 """通りのデータパックをマイクラなしで検査する。使い方: python3 main.py check
-文法と上限、ブロックの状態、地下鉄や建物との重なり、横断歩道を渡って駅やワンビルから歩けるかを確かめる。"""
+文法と上限、ブロックの状態、地下鉄や建物との重なり、横断歩道を渡って駅やワンビルから歩けるか、橋から屋台へ歩けるかを確かめる。"""
 import json, sys
 from pack import simulate
 from fukuoka.city import build as C
 from fukuoka.paths import D
+from fukuoka.landmarks.common import edge
 from fukuoka.source.analyze import W
+from fukuoka.streets.haruyoshi_bridge import build as haruyoshi
+from fukuoka.streets.nakasu_yatai import hotels
 from fukuoka.world import board
 E, V, err, busy = simulate('street', sys.argv[2])
 SB = {tuple(b[:3]) for b in json.load(open(f'{D}/subway_expect.json'))['blocks']}; LM = {tuple(b[:3]): b[3] for b in json.load(open(f'{D}/landmark_expect.json'))['blocks']}
 g, _ = C.ground_raster(); city = {c: b['h'] for b in C.load_buildings(g) for c in b['cells']}
 if SB & V.keys(): err.append(('地下鉄と重なる', sorted(SB & V.keys())[:3]))
-bad = [p for p in V if 0 <= p[1] <= city.get((p[0], p[2]), -1)]
+skin = {c for b in C.load_buildings(g) if b['id'].startswith((hotels.BLUE, hotels.GOLD)) for c in edge(b['cells'])}      # 外壁を作り直したホテル
+bad = [p for p in V if 0 <= p[1] <= city.get((p[0], p[2]), -1) and not ((p[0], p[2]) in skin and p[1] > 0)]
 if bad: err.append(('建物と重なる', len(bad), bad[:3]))
-off = [p for p in V if p[1] == 0 and g[p[2]*W+p[0]] != C.ROAD]
-if off: err.append(('道路の外', len(off), off[:3]))
+bridge = lambda p: haruyoshi.NORTH <= haruyoshi.across((p[0], p[2])) < haruyoshi.END+1 and p[0] < 3392      # 春吉橋と橋上広場
+yatai = lambda p: 3000 < p[0] < 4000                 # 中洲の屋台街。ほかは博多駅前の道路
+off = [p for p in V if p[1] == 0 and not bridge(p) and (g[p[2]*W+p[0]] == C.ROAD) == yatai(p)]
+if off: err.append(('道路の外か、屋台街が道路の上', len(off), off[:3]))
 hit = [p for p in V if p[1] > 0 and LM.get(p, V[p]) != V[p]]; print('ランドマークが勝つ所', len(hit), hit[:4])
 wall = {(board.X+a, y, z) for a in (-1, 0, 1) for y in range(1, 17) for z in range(board.Z0-1, board.Z0+board.COLS+1)}
 if wall & V.keys(): err.append(('案内板と重なる', sorted(wall & V.keys())[:3]))
-SOFT = {'air', 'light', 'poppy', 'dandelion', 'allium', 'oxeye_daisy', 'azure_bluet', 'oak_wall_sign'}
+SOFT = {'air', 'light', 'poppy', 'dandelion', 'allium', 'oxeye_daisy', 'azure_bluet', 'oak_wall_sign'} | {f'{c}_wall_banner' for c in ('red', 'blue', 'orange', 'black', 'green', 'brown', 'white')}
 def free(p):
     b = LM.get(p, V.get(p)); return p not in wall and (b.split('[')[0] in SOFT if b else p[1] > city.get((p[0], p[2]), 0))
 def reach(a, box):
@@ -36,4 +42,17 @@ for n, a, b, box in (('北の横断歩道', (4398, 772), (4362, 772), (4360, 769
     if not ok: err.append((n, '行けない'))
 for x0, z0, x1, z1 in ((4370, 670, 4398, 677), (4366, 769, 4394, 776), (4365, 803, 4390, 811)):      # しまがそろっている
     if any(((x, z) in white) != (x % 2 == 0) for x in range(x0, x1) for z in range(z0, z1)): err.append(((x0, z0), '横断歩道のしま'))
+stalls = sorted(p for p, b in V.items() if b.startswith('smoker')); go = reach((3352, 684), (3340, 670, 3520, 812)); lost = [p for p in stalls if (p[0], p[2]+5) not in go]
+print('屋台', len(stalls), '橋から歩いて行けない屋台', len(lost), '清流公園の先まで', '歩ける' if (3506, 806) in go else '行けない')
+if len(stalls) != 18 or lost or (3506, 806) not in go: err.append(('屋台', len(stalls), lost))
+gap = min(sum(V.get((x, 0, z), '') == 'bricks' and all(free((x, y, z)) for y in (1, 2)) for z in range(s[2]+5, s[2]+20)) for s in stalls for x in (s[0]-1, s[0], s[0]+1)); print('屋台の前の通路', gap, 'マス以上')
+if gap < 2: err.append(('屋台の前がせまい', gap))
+deck = {(p[0], p[2]) for p in V if p[1] == 0 and bridge(p)}; across = reach((3352, 687), (3270, 620, 3400, 720))      # 橋の上を、天神の側から中洲の側まで
+for n, a in (('天神の側の広場のはし', (3318, 696)), ('北の歩道', (3310, 657)), ('中洲の側', (3372, 672))):
+    ok = any((a[0]+i, a[1]+j) in across for i in (-1, 0, 1) for j in (-1, 0, 1)); print('春吉橋', n, '歩ける' if ok else '行けない')
+    if not ok: err.append(('春吉橋', n, '行けない'))
+fall = [(x, z) for x, z in across & deck for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x+a, z+b) not in deck and g[(z+b)*W+x+a] == C.WATER and (x+a, 1, z+b) not in V]
+if fall: err.append(('高欄が切れて川へ落ちる', len(fall), fall[:4]))
+hole = [c for c in deck if g[c[1]*W+c[0]] == C.WATER and V.get((*c[:1], -2, c[1])) not in ('water', 'smooth_stone')]
+if hole: err.append(('橋の下に水がない', hole[:3]))
 print('1ティックの最大コマンド', busy, 'エラー', len(err), err[:6]); sys.exit(bool(err))
