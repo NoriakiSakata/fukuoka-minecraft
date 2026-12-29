@@ -38,7 +38,7 @@
 | `/function fukuoka:city/view/all` | 街の全体。`tenjin` `nakasu` `hakata` `ohori` もある |
 | `/function fukuoka:subway/view/ohori` | 地下鉄のホーム。`tenjin` `nakasu` `hakata` もある |
 | `/function fukuoka:landmark/view/front` | 博多駅の正面。`hall` `gate` `hall3` `platform` `shinkansen` `roof` もある |
-| `/function fukuoka:landmark/view/ukimido` | 大濠公園の浮見堂。`ohori` `path` `jogging` もある |
+| `/function fukuoka:landmark/view/ukimido` | 大濠公園の浮見堂。`ohori` `boathouse` `cafe` `museum` `garden` `kujira` `path` `jogging` もある |
 
 案内板と馬は配布マップだけのもので、データパックでは出ません。配布マップでは、このページの `/function` のコマンドは使えません。
 
@@ -128,7 +128,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 ## 実際の街と違うところ
 
 - 地面は平らです。坂や、都市高速などの高架はありません。
-- 建物は、博多駅の一部を除いて外側だけです。壁や窓の色は、博多駅の周りの20棟ほどを除いて、実在のビルの色ではありません。企業のロゴや看板は作っていません。
+- 建物は、博多駅の一部と大濠公園の主な建物を除いて、外側だけです。壁や窓の色は、博多駅の周りの20棟ほどを除いて、実在のビルの色ではありません。企業のロゴや看板は作っていません。
 - 地下鉄の線路は縦横の直線をつないだ形で、実際より長くなっています。出口の位置と駅の造りは、博多口の入口のほかは創作です。
 - 木や花、博多駅の細かな寸法などは創作や推定です。
 - データは2024年度(駅と線路は2022年度)のものです。天神などの再開発で、今の街とは違う所があります。博多駅前の西日本シティビルと明治公園、天神のワンビルは、公開資料から足しました。
