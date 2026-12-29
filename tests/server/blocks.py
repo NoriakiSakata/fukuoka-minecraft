@@ -1,4 +1,4 @@
-"""駅の中、周り、通りで、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street> <ポート>"""
+"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori> <ポート>"""
 import json, random, sys, time
 from common import finish, start, tests
 from fukuoka.paths import D
@@ -7,6 +7,7 @@ kind, port = sys.argv[1], int(sys.argv[2])
 read = lambda n: {tuple(b[:3]): b[3] for b in json.load(open(f'{D}/{n}_expect.json'))['blocks']}
 R = read('street'); E = [(*p, b) for p, b in (R | read('landmark')).items()]      # 重なる所は、あとから作るランドマークが勝つ
 if kind == 'inner': A = [b for b in E if 4460 <= b[0] <= 4626 and 630 <= b[2] <= 895 and (b[1] >= 50 or 700 <= b[2] and 0 <= b[1] <= 25)]; areas = ['4448 624 4639 911']
+elif kind == 'ohori': A = [b for b in E if 150 <= b[0] <= 800 and 690 <= b[2] <= 1600]; areas = [f'{x} {z} {min(x+127, 815)} {z+127}' for x in range(144, 816, 128) for z in range(688, 1600, 128)]
 elif kind == 'street':
     wall = lambda x, z: abs(x-board.X) <= 1 and board.Z0-1 <= z <= board.Z0+board.COLS      # 案内板の足元は、あとから変わる
     A = [b for b in E if b[:3] in R and not wall(b[0], b[2])]; areas = [f'{x} 528 {x+111} 927' for x in (4192, 4304)]
