@@ -18,7 +18,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 <h1>福岡マイクラ 設計地図</h1>
 <p>1ブロック=1m。左上がX=0, Z=0で、右が東(+X)、下が南(+Z)。ドラッグで移動、ホイールか＋−で拡大します。建物に触れると高さが出ます。</p>
 <div class="row" id="layers"></div>
-<div class="row"><button data-v="all">全体</button><button data-v="pilot">試作範囲</button><button data-v="0">博多駅</button><button data-v="1">大濠公園</button><button data-z="1.5" aria-label="拡大">＋</button><button data-z="0.667" aria-label="縮小">−</button></div>
+<div class="row"><button data-v="all">全体</button><button data-v="0">博多駅</button><button data-v="1">大濠公園</button><button data-z="1.5" aria-label="拡大">＋</button><button data-z="0.667" aria-label="縮小">−</button></div>
 <div id="wrap"><canvas id="c" tabindex="0" aria-label="建物、線路、駅、作り込みエリアの地図"></canvas><div id="tip"></div><div id="pos"></div></div>
 <div class="row" id="legend"></div>
 <h2>作り込みエリアと位置の確かさ</h2><div class="scroll"><table id="ta"><thead><tr><th>場所</th><th>予定</th><th>範囲(X / Z)</th><th>確かさ</th><th>根拠</th></tr></thead><tbody></tbody></table></div>
@@ -28,9 +28,9 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 const BLD=/*BLD*/null,RAIL=/*RAIL*/null,A=/*AREAS*/null,HIST=/*HIST*/null,W=4880,H=1760;
 const bins=[5,10,20,31,45,60,1e9],names=['5m未満','5〜10m','10〜20m','20〜31m','31〜45m','45〜60m','60m以上'];
 const mq=matchMedia('(prefers-color-scheme:dark)');
-const T={light:{ramp:['#f0a36c','#e2843f','#cc6a22','#ab5414','#873f0c','#632c07','#401b03'],g:['#f4f1ec','#d9d6d0','#a9cdee','#cfe3c4'],ink:'#1d1c1a',halo:'#fff',sub:'#c0237a',other:'#8b8780',jr:'#55524d',area:'#1757ac',pilot:'#c4161c'},
-dark:{ramp:['#7a3d12','#99501b','#b96527','#d67d3a','#ea9a5c','#f6b985','#fdd9b8'],g:['#242321','#3c3a37','#1d4569','#2c4227'],ink:'#fff',halo:'#111',sub:'#ff7dbd',other:'#8f8b84',jr:'#c9c5bd',area:'#84b9f3',pilot:'#ff7b78'}};
-const L={base:['道路・水面・公園',1],bld:['建物',1],sub:['地下鉄空港線',1],other:['ほかの鉄道',1],st:['駅',1],area:['作り込みエリア',1],pilot:['試作範囲',1]};
+const T={light:{ramp:['#f0a36c','#e2843f','#cc6a22','#ab5414','#873f0c','#632c07','#401b03'],g:['#f4f1ec','#d9d6d0','#a9cdee','#cfe3c4'],ink:'#1d1c1a',halo:'#fff',sub:'#c0237a',other:'#8b8780',jr:'#55524d',area:'#1757ac'},
+dark:{ramp:['#7a3d12','#99501b','#b96527','#d67d3a','#ea9a5c','#f6b985','#fdd9b8'],g:['#242321','#3c3a37','#1d4569','#2c4227'],ink:'#fff',halo:'#111',sub:'#ff7dbd',other:'#8f8b84',jr:'#c9c5bd',area:'#84b9f3'}};
+const L={base:['道路・水面・公園',1],bld:['建物',1],sub:['地下鉄空港線',1],other:['ほかの鉄道',1],st:['駅',1],area:['作り込みエリア',1]};
 const c=document.getElementById('c'),x=c.getContext('2d'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip');
 let s=.3,ox=0,oy=0,base,th,cw,ch;
 const paths=BLD.map(b=>{const p=new Path2D();let a=1e9,d=1e9,e=-1e9,f=-1e9;for(const r of b[4]){for(let i=0;i<r.length;i+=2){i?p.lineTo(r[i],r[i+1]):p.moveTo(r[i],r[i+1]);a=Math.min(a,r[i]);e=Math.max(e,r[i]);d=Math.min(d,r[i+1]);f=Math.max(f,r[i+1])}p.closePath()}return{p,a,d,e,f,k:bins.findIndex(v=>b[0]<v)}});
@@ -38,7 +38,7 @@ const img=new Image();img.onload=()=>{theme();size();fit('all')};img.src='data:i
 function theme(){th=T[mq.matches?'dark':'light'];base=document.createElement('canvas');base.width=W;base.height=H;const g=base.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,W,H),q=d.data,cs=th.g.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));for(let i=0;i<q.length;i+=4){const k=cs[Math.round(q[i]/80)];q[i]=k[0];q[i+1]=k[1];q[i+2]=k[2]}g.putImageData(d,0,0);
 document.getElementById('legend').innerHTML='<b style="font-size:13px">建物の高さ</b>'+names.map((n,i)=>`<span class="k"><i style="background:${th.ramp[i]}"></i>${n}</span>`).join('')+[['道路',1],['水面',2],['公園・緑地',3]].map(a=>`<span class="k"><i style="background:${th.g[a[1]]}"></i>${a[0]}</span>`).join('')}
 function size(){const r=devicePixelRatio||1;cw=wrap.clientWidth;ch=wrap.clientHeight;c.width=cw*r;c.height=ch*r}
-function fit(v){let b=v==='all'?[0,0,W,H]:v==='pilot'?A.pilot:A.areas[+v].box;const m=v==='all'?1:1.35,w=(b[2]-b[0])*m,h=(b[3]-b[1])*m;s=Math.min(cw/w,ch/h);ox=cw/2-(b[0]+b[2])/2*s;oy=ch/2-(b[1]+b[3])/2*s;draw()}
+function fit(v){let b=v==='all'?[0,0,W,H]:A.areas[+v].box;const m=v==='all'?1:1.35,w=(b[2]-b[0])*m,h=(b[3]-b[1])*m;s=Math.min(cw/w,ch/h);ox=cw/2-(b[0]+b[2])/2*s;oy=ch/2-(b[1]+b[3])/2*s;draw()}
 let q=0;function draw(){if(!q)q=requestAnimationFrame(()=>{q=0;paint()})}
 function text(t,X,Y,col,al='left'){x.textAlign=al;x.lineWidth=4;x.lineJoin='round';x.strokeStyle=th.halo;x.fillStyle=col;x.strokeText(t,X,Y);x.fillText(t,X,Y)}
 function paint(){const r=devicePixelRatio||1;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,cw,ch);x.setTransform(r*s,0,0,r*s,r*ox,r*oy);
@@ -52,7 +52,7 @@ box([0,0,W,H],th.jr,[],1);
 const used=[];const put=(t,X,Y,col,al)=>{const w=x.measureText(t).width,a=al==='center'?X-w/2:X;for(const dy of[0,-17,17,-34,34,51,-51]){const R=[a,Y+dy-13,a+w,Y+dy+3];if(R[1]<0||R[3]>ch||used.some(u=>R[0]<u[2]&&R[2]>u[0]&&R[1]<u[3]&&R[3]>u[1]))continue;used.push(R);text(t,X,Y+dy,col,al);return}};
 if(L.st[1])for(const[n,a,b,stop]of A.stations){const X=a*s+ox,Y=b*s+oy;x.beginPath();x.arc(X,Y,stop?7:4,0,7);x.fillStyle=stop?th.sub:th.halo;x.strokeStyle=stop?th.halo:th.sub;x.lineWidth=2;x.fill();x.stroke();if(stop||s>.5)put(n+(stop?'駅':'駅(通過)'),X+11,Y-9,th.ink)}
 if(L.area[1])for(const a of A.areas){box(a.box,th.area,a.p==1?[]:[6,4],2);if(a.p==1||s>.45)put(a.n+(a.p==1?'(第1弾)':'(第2弾)'),(a.box[0]+a.box[2])/2*s+ox,a.box[3]*s+oy+16,th.area,'center')}
-if(L.pilot[1]){box(A.pilot,th.pilot,[],3);put('試作範囲 208m四方',(A.pilot[0]+A.pilot[2])/2*s+ox,A.pilot[1]*s+oy-8,th.pilot,'center')}}
+}
 function zoom(f,X=cw/2,Y=ch/2){const n=Math.max(.08,Math.min(12,s*f));ox=X-(X-ox)*n/s;oy=Y-(Y-oy)*n/s;s=n;draw()}
 const pt=new Map();let pd=0;
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);pd=0;tip.style.display='none'};
