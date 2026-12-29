@@ -6,7 +6,7 @@ from PIL import Image
 from fukuoka.city import build as BC
 from fukuoka.render.landmark import COL, GR
 X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 70; WX, WZ = X1-X0, Z1-Z0; SKY = (150, 190, 235)
-CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass'}; GLOW = {'sea_lantern', 'ochre_froglight'}
+CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass'}; GLOW = {'sea_lantern', 'ochre_froglight', 'pearlescent_froglight'}
 VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358, -27), 'meiji_photo': (4275.5, 19.7, 885.5, 206, -30), 'meiji_steps': (4276.5, 9.7, 888.5, 243, -22), 'meiji_deck': (4267.5, 7.7, 935.5, 0, 4), 'meiji_lawn': (4266.5, 2.7, 924.5, 0, 8),
         'west': (4437.5, 14, 784.5, 285, 8), 'kitte': (4372.5, 6, 772.5, 146, 14), 'bus': (4420.5, 12, 818.5, 350, 8), 'bronze': (4424.5, 38, 640.5, 262, -8), 'chikushi_n': (4655.5, 2.7, 745.5, 12, 14), 'chikushi_s': (4656.5, 2.7, 690.5, 165, 14), 'chikushi_e': (4648.5, 2.7, 722.5, 88, 14),
         'entrance': (4429.5, 3.7, 779.5, 72, -4), 'entrance_e': (4462.5, 2.7, 769.5, 232, -8), 'deck': (4452.5, 13, 728.5, 160, 12), 'deck_n': (4456.5, 13.5, 668.5, 18, 8), 'deck_s': (4456.5, 11.7, 818.5, 178, 4),
@@ -14,7 +14,11 @@ VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358,
         'hall3': (4480.5, 15.7, 764.5, 352, 8), 'platform': (4529.5, 8.7, 745.5, 165, 2), 'shinkansen': (4591.5, 15.7, 840.5, 8, 0),
         'plaza': (4402.5, 2.7, 782.5, 90, 10), 'air': (4363.5, 62, 738.5, 90, -23), 'pool': (4398.5, 20, 716.5, 48, -24), 'busterm': (4400.5, 12, 655.5, 32, 12), 'busterm_w': (4405.5, 66, 535.5, 128, -30), 'kitte_n': (4384.5, 12, 812.5, 142, 14), 'clock': (4428.5, 2.7, 722.5, 80, 30), 'north': (4436.5, 34, 618.5, 172, -14), 'taxi': (4440.5, 2.7, 698.5, 20, 6), 'rotary': (4392.5, 30, 636.5, 125, -18),
         'cross': (4412.5, 16, 797.5, 262, -16), 'cross_n': (4384.5, 26, 838.5, 356, -20), 'cross_w': (4392.5, 2.7, 772.5, 262, 2), 'taihaku': (4384.5, 30, 690.5, 335, -24), 'ekimae_w': (4240.5, 14, 779.5, 90, -10), 'east': (4690.5, 2.7, 716.5, 270, 14), 'east_high': (4692.5, 30, 736.5, 290, -14), 'south': (4392.5, 36, 832.5, 52, -16)}      # x, y, z, 方位(0=北 90=東), 仰角
+OHORI = (130, 690, 810, 1610)                 # 大濠公園の予想図で使う範囲。名前は ohori_ で始める
+VIEW |= {'ohori_ukimido': (394.5, 4.7, 985.5, 312, -4), 'ohori_kangetsu': (343.5, 5, 838.5, 140, -6), 'ohori_shogetsu': (418.5, 4, 1049.5, 165, -8), 'ohori_chason': (410.5, 5, 1284.5, 60, -8), 'ohori_satsuki': (300.5, 6, 1422.5, 45, -12), 'ohori_boathouse': (404.5, 6, 848.5, 40, -6), 'ohori_boathouse_in': (424.5, 2.7, 815.5, 95, 0), 'ohori_restaurant': (424.5, 6.7, 815.5, 100, 0), 'ohori_swan': (389.5, 4, 842.5, 340, -10), 'ohori_cafe': (603.5, 3, 1086.5, 22, 0), 'ohori_cafe_in': (614.5, 2.7, 1064.5, 165, 0), 'ohori_terrace': (485.5, 3, 1510.5, 140, 0), 'ohori_terrace_in': (492.5, 2.7, 1525.5, 85, 0), 'ohori_takaratei': (652.5, 3, 1241.5, 125, 2), 'ohori_kiosk': (342.5, 3, 838.5, 300, 0), 'ohori_museum_s': (736.5, 5, 1474.5, 0, 4), 'ohori_museum_n': (712.5, 6, 1326.5, 172, 4), 'ohori_museum_in': (736.5, 2.7, 1428.5, 0, 0), 'ohori_noh': (308.5, 3, 788.5, 275, 4), 'ohori_noh_in': (258.5, 3.5, 772.5, 270, 0), 'ohori_garden': (657.5, 2.7, 1466.5, 180, 2), 'ohori_garden_air': (650.5, 34, 1590.5, 5, -40), 'ohori_kujira': (588.5, 14, 936.5, 0, -16), 'ohori_donguri': (244.5, 5, 1110.5, 118, -6), 'ohori_jogging': (684.5, 2.7, 1235.5, 355, 0), 'ohori_air': (430.5, 40, 1010.5, 350, -22)}
 A = None
+def region(r):
+    global X0, Z0, X1, Z1, WX, WZ; X0, Z0, X1, Z1 = r; WX, WZ = X1-X0, Z1-Z0
 def world():
     names = ['air']; ids = {'air': 0}; v = bytearray(WX*WZ*YM)
     def n(b):
@@ -32,8 +36,8 @@ def world():
     for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+json.load(open(f'{BC.D}/street_expect.json'))['blocks']+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
         if X0 <= x < X1 and Z0 <= z < Z1 and 0 <= y < YM: v[(y*WZ+z-Z0)*WX+x-X0] = 0 if b.startswith('light[') else n(b)
     return bytes(v), names
-def init(v, names):
-    global A; A = v, [COL.get(n, (255, 0, 255)) for n in names], [n in CLEAR for n in names], [n in GLOW for n in names]
+def init(v, names, r):
+    global A; region(r); A = v, [COL.get(n, (255, 0, 255)) for n in names], [n in CLEAR for n in names], [n in GLOW for n in names]
 def ray(o, d):
     v, col, clear, glow = A; p = [int(math.floor(a)) for a in (o[0]-X0, o[1], o[2]-Z0)]; f = (o[0]-X0, o[1], o[2]-Z0); s = [1 if a > 0 else -1 for a in d]; T = [abs(1/a) if a else 1e9 for a in d]
     t = [((c+1-q) if a > 0 else (q-c))*k for c, q, a, k in zip(p, f, d, T)]; ax = 0; acc = [0, 0, 0]; k = 1.0; last = 0; dist = 0; R = (WX, YM, WZ)
@@ -56,7 +60,10 @@ def row(a):
         o.append(ray((x, y, z), (f*math.sin(yw)+u*math.cos(yw), up, -f*math.cos(yw)+u*math.sin(yw))))
     return b''.join(o)
 if __name__ == '__main__':
-    out = sys.argv[1]; names = sys.argv[2:] or list(VIEW); w, h = 960, 600; v, nm = world()
-    print('色のないブロック', [n for n in nm if n not in COL and n != 'air'])
-    with ProcessPoolExecutor(4, initializer=init, initargs=(v, nm)) as ex:
-        for n in names: Image.frombytes('RGB', (w, h), b''.join(ex.map(row, [(j, w, h, VIEW[n]) for j in range(h)], chunksize=20))).save(f'{out}/look_{n}.png')
+    out = sys.argv[1]; names = sys.argv[2:] or list(VIEW); w, h = 960, 600
+    for r, head in (((X0, Z0, X1, Z1), ''), (OHORI, 'ohori')):
+        group = [n for n in names if (n.startswith(head) if head else not n.startswith('ohori'))]
+        if not group: continue
+        region(r); v, nm = world(); print('色のないブロック', [n for n in nm if n not in COL and n != 'air'])
+        with ProcessPoolExecutor(4, initializer=init, initargs=(v, nm, r)) as ex:
+            for n in group: Image.frombytes('RGB', (w, h), b''.join(ex.map(row, [(j, w, h, VIEW[n]) for j in range(h)], chunksize=20))).save(f'{out}/look_{n}.png')
