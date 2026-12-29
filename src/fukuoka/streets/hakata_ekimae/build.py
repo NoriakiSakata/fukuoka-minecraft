@@ -3,7 +3,7 @@
 街路樹の間隔、照明と信号機の位置、車の並びは推定。"""
 import math, random
 from fukuoka.city import build as C
-from fukuoka.landmarks.common import V, car, edge, tree
+from fukuoka.landmarks.common import V, car, edge, slim
 from fukuoka.source.analyze import W
 from fukuoka.streets.common import area, bus, curve, lamp, signal, stroke, table
 WHITE, CURB, GUIDE = 'white_concrete', 'smooth_stone', 'yellow_terracotta'
@@ -118,7 +118,7 @@ def ekimae(B, g):
     spots += [p for x in range(4228, 4338, 13) if not 4289 < x < 4308 for p in ((x, ZN(x)+WN-2), (x, ZS(x)-WS+2))]
     for p in spots:
         x, z = map(math.floor, p)
-        if (x, z) in walk and (x, z) not in rim and clear(x, z, 2): tree(x, z, 'broad', rnd); planted += 1
+        if (x, z) in walk and (x, z) not in rim and clear(x, z, 2): slim(x, z, 'broad', rnd); planted += 1
     for x, z, dx, dz in ((4363, 767, 1, 0), (4396, 806, -1, 0), (4361, 812, 1, 0), (4367, 700, 1, 0), (4366, 745, 1, 0), (4391, 840, -1, 0), (4391, 872, -1, 0), (4359, 848, 1, 0), (4399, 664, -1, 0), (4318, 775, 0, 1), (4276, 772, 0, 1), (4240, 770, 0, 1), (4330, 789, 0, -1), (4254, 785, 0, -1)):
         if (x, z) in walk and (x, 1, z) not in V: lamp(x, z, dx, dz)
     for x, z, dx, dz in ((4364, 777, 0, 1), (4395, 802, -1, 0), (4363, 799, 1, 0), (4395, 777, -1, 0), (4401, 668, -1, 0), (4368, 678, 1, 0), (4391, 893, -1, 0), (4359, 901, 1, 0)):

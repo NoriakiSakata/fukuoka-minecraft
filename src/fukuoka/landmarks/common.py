@@ -56,6 +56,26 @@ def tree(x, z, kind, rnd, y0=0):
     for a, y, b in L: V.setdefault((x+a, y0+y, z+b), lf)
     V[x, y0, z] = 'dirt'
     for y in range(1, h+1): V[x, y0+y, z] = lg
+SIDE = dict(east=(1, 0), north=(0, -1), south=(0, 1), west=(-1, 0))
+def fence(name, on): return name+'['+','.join(f"{d}={'true' if d in on else 'false'}" for d in SIDE)+']'      # /fill strictは隣を見ないので、つながりは自分で決める
+def slim(x, z, kind, rnd, y0=0, small=False):
+    """原木は1m角で太すぎるので、幹と枝を柵で細く作る木。引数はtreeと同じ。葉は、もう何かある所には置かない"""
+    leaf, wood, h, r = {'broad': ('oak_leaves', 'dark_oak_fence', 8, 3), 'small': ('birch_leaves', 'spruce_fence', 6, 2), 'pine': ('spruce_leaves', 'spruce_fence', 8, 2), 'willow': ('azalea_leaves', 'dark_oak_fence', 7, 3),
+                        'cherry': ('cherry_leaves', 'dark_oak_fence', 6, 3), 'maple': ('flowering_azalea_leaves', 'dark_oak_fence', 6, 2)}[kind]
+    if small: h, r = h-1-(h > 6), 2
+    h += rnd.randrange(2); fork = max(3, round(h*.4)); T = {(x, y0+y, z): set() for y in range(1, h)}
+    for i, (d, (a, b)) in enumerate(rnd.sample(list(SIDE.items()), 4 if r > 2 else 2)):
+        y = y0+min(h-2, fork+i % 2); T[x, y, z].add(d); T.setdefault((x+a, y, z+b), set()).add({'east': 'west', 'west': 'east', 'north': 'south', 'south': 'north'}[d])
+        for t in range(y+1, min(y+3, y0+h)): T.setdefault((x+a, t, z+b), set())
+    low = fork+1; mid = low+(h-low)*.5
+    for p, on in T.items():
+        if p[0] == x and p[2] == z or V.get(p, 'air') == 'air': V[p] = fence(wood, on)
+    for a in range(-r, r+1):
+        for b in range(-r, r+1):
+            for y in range(low, h+2):
+                w = 1.15-(y-low)/(h+1.5-low) if kind == 'pine' else 1
+                if math.hypot(math.hypot(a, b)/(r*w+.3), (y-mid)/((h+1-low)*.55+.4) if kind != 'pine' else 0) <= 1-.16*rnd.random(): V.setdefault((x+a, y0+y, z+b), leaf+'[persistent=true]')
+    V[x, y0, z] = 'dirt'
 def plant(cells, gap, kind, rnd, y0, bad):
     """cellsの中から、互いにgapマス以上離して木を植える。badの上には枝もかけない"""
     cs = sorted(cells); rnd.shuffle(cs); grid = collections.defaultdict(list); n = 0

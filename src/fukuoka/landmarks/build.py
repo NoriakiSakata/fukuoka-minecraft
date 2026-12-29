@@ -1,4 +1,4 @@
-"""ランドマーク(博多駅、大濠公園、ワンビル、キャナルシティ)のデータパックを作る。使い方: python3 main.py build landmark
+"""ランドマーク(博多駅、KITTE博多、大濠公園、ワンビル、キャナルシティ)のデータパックを作る。使い方: python3 main.py build landmark
 先に source/lod2.py と city/build.py を実行しておく。出来上がりは dist/datapacks/fukuoka_landmark.zip。全域が完成したワールドで使う。"""
 import json
 from concurrent.futures import ProcessPoolExecutor
@@ -7,10 +7,11 @@ from fukuoka.city import build as C
 from fukuoka.landmarks.common import NBT, V
 from fukuoka.landmarks.canal_city import build as canal_city
 from fukuoka.landmarks.hakata_station import build as hakata_station
+from fukuoka.landmarks.kitte_hakata import build as kitte_hakata
 from fukuoka.landmarks.ohori_park import build as ohori_park
 from fukuoka.landmarks.one_fukuoka_bldg import build as one_fukuoka_bldg
 from fukuoka.world.datapack import write
-PARTS = {'park': ohori_park.park, 'station': hakata_station.station, 'one': one_fukuoka_bldg.one_fukuoka, 'canal': canal_city.canal}      # 新しい場所を足すときは、ここに加える
+PARTS = {'kitte': kitte_hakata.kitte, 'park': ohori_park.park, 'station': hakata_station.station, 'one': one_fukuoka_bldg.one_fukuoka, 'canal': canal_city.canal}      # 新しい場所を足すときは、ここに加える
 
 def part(name):
     V.clear(); NBT.clear()                    # 同じプロセスで続けて作ることがある
@@ -18,6 +19,8 @@ def part(name):
 def main():
     with ProcessPoolExecutor(4) as ex: R = list(ex.map(part, PARTS))     # 場所どうしは離れているので別々に作る
     view = {}
+    kitte, station = (R[list(PARTS).index(n)][0] for n in ('kitte', 'station'))
+    for p in kitte.keys() & station.keys(): del kitte[p]      # 駅前の広場と2階デッキに重なる所は、駅にゆずる
     for v, n, w in R: assert not V.keys() & v.keys(); V.update(v); NBT.update(n); view |= w
     for k in [k for k in NBT if not V.get(k, '').startswith('oak_wall_sign')]: del NBT[k]
     X = {f'view/{k}': [f'tp @s {x} {y} {z} {r} {p}'] for k, (x, y, z, r, p) in view.items()}

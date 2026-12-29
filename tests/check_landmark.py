@@ -11,18 +11,18 @@ from fukuoka.city import build as C
 g = open(f'{D}/ground_city.bin', 'rb').read(); city = {}
 for b in C.load_buildings(bytearray(g)):
     for c in b['cells']: city[c] = b['h']
-SOFT = {'air', 'light', 'oak_wall_sign', 'rail', 'fern', 'poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy', 'allium', 'blue_orchid', 'cornflower'}
+SOFT = {'air', 'light', 'oak_wall_sign', 'rail', 'fern', 'poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy', 'allium', 'blue_orchid', 'cornflower', 'short_grass', 'wheat', 'carrots', 'potatoes', 'beetroots'}
 def b(p):
     if p in V: return V[p].split('[')[0]
     if p in SB: return SB[p]
     x, y, z = p
     if y == 0: return {C.WATER: 'water', C.PARK: 'grass_block'}.get(g[z*W+x], 'stone')
     return 'stone' if y < 0 or y <= city.get((x, z), 0) else 'air'
-soft = lambda p: b(p) in SOFT; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
-def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in {'mangrove_fence', 'stone_brick_wall', 'andesite_wall', 'iron_bars'}
+soft = lambda p: b(p) in SOFT; FENCE = {'mangrove_fence', 'spruce_fence', 'dark_oak_fence', 'bamboo_fence', 'stone_brick_wall', 'andesite_wall', 'polished_blackstone_wall', 'iron_bars'}; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
+def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in FENCE
 for p, v in V.items():
     if v.startswith('rail') and soft((p[0], p[1]-1, p[2])): err.append((p, '線路が浮いている'))
-    if v.split('[')[0] in SOFT-{'air', 'light', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in ('grass_block', 'dirt'): err.append((p, v, '草花の足元'))
+    if v.split('[')[0] in SOFT-{'air', 'light', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in (('farmland',) if v.split('[')[0] in ('wheat', 'carrots', 'potatoes', 'beetroots') else ('grass_block', 'dirt')): err.append((p, v, '草花の足元'))
 def reach(start, box):
     seen = {start}; st = [start]
     if not stand(*start): err.append((start, '出発点に立てない'))
@@ -42,8 +42,9 @@ q = reach((353, 1, 815), (150, 740, 800, 1600))
 u = {'浮見堂の中': (374, 1, 969), '南岸の園路': (296, 1, 1424), 'ボートハウスのカフェ': (450, 1, 815), 'ボートハウスの売店': (415, 1, 812), 'ボートハウスのテラス': (440, 1, 824), 'ボートハウスの2階のレストラン': (435, 5, 815), '桟橋': (396, 1, 830), '東のカフェ': (614, 1, 1066), '南の茶店': (495, 1, 1525), '宝亭': (664, 1, 1251), '東のパーゴラ': (628, 1, 1095), '南のあずまや': (546, 1, 1487),
      '美術館の1階': (736, 1, 1425), '美術館の2階': (742, 5, 1410), '美術館の北の広場': (716, 5, 1355), '能楽堂の客席': (258, 1, 771), '日本庭園の池の南': (660, 1, 1560), '日本庭園の西': (602, 1, 1512), 'くじら公園の砂場': (588, 1, 903), 'どんぐり公園': (246, 1, 1122)}
 m = reach((4270, 1, 888), (4240, 845, 4292, 952)); w = {'明治公園の空中の園路': (4266, 6, 936), '明治公園の大階段の上': (4251, 9, 893), '明治公園の踊り場': (4263, 5, 894), '明治公園の大階段の下': (4270, 2, 893), '明治公園の低い園路': (4258, 6, 914), '明治公園の南西の階段': (4252, 4, 941), '明治公園の店舗棟の屋上': (4280, 17, 876)}
+f = reach((4467, 57, 783), (4455, 700, 4530, 815)); top = {'屋上の鉄道神社': (4497, 57, 716), '屋上の表参道': (4497, 57, 760), '屋上の天空の広場': (4498, 57, 793), '屋上の休憩所': (4486, 57, 795), '屋上の列車展望スペース': (4520, 57, 779), '屋上の展望テラス': (4477, 62, 800), '展望テラスの木の段の上': (4474, 64, 784)}
 o = reach((2585, 1, 585), (2560, 575, 2690, 710)); one = {'ワンビルの北西の入口': (2589, 1, 598), 'ワンビルの西の入口': (2599, 1, 657), 'ワンビルの北の歩道': (2616, 1, 577), 'ワンビルの南の歩道': (2633, 1, 683), 'ピクセル・ツリーの前': (2604, 1, 692), 'ピクセル・ツリーの裏': (2608, 1, 685)}
-for t, s in ((T, r), (u, q), (w, m), (one, o)):
+for t, s in ((T, r), (u, q), (w, m), (one, o), (top, f)):
     for k, p in t.items():
         hit = any((p[0]+a, p[1], p[2]+c) in s for a in (-1, 0, 1) for c in (-1, 0, 1)); print(k, '歩ける' if hit else '行けない')
         if not hit: err.append((k, p, '行けない'))
