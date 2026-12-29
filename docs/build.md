@@ -39,6 +39,8 @@
 | `/function fukuoka:subway/view/ohori` | 地下鉄のホーム。`tenjin` `nakasu` `hakata` もある |
 | `/function fukuoka:landmark/view/front` | 博多駅の正面。`hall` `gate` `hall3` `platform` `shinkansen` `roof` もある |
 | `/function fukuoka:landmark/view/ukimido` | 大濠公園の浮見堂。`ohori` `boathouse` `cafe` `museum` `garden` `kujira` `path` `jogging` もある |
+| `/function fukuoka:landmark/view/canal` | キャナルシティの川側。`one` でワンビルにも行ける |
+| `/function fukuoka:street/view/yatai` | 春吉橋から見た屋台街。`yatai_path` `yatai_plaza` `yatai_canal` `haruyoshi` `ekimae` `taihaku` `tenjin` `tenjin_cross` もある |
 
 案内板と馬は配布マップだけのもので、データパックでは出ません。配布マップでは、このページの `/function` のコマンドは使えません。
 
@@ -100,7 +102,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | `src/fukuoka/source/` | 元データを読み、座標を変えて集計する |
 | `src/fukuoka/city/` | 街全体の道路、川、一般のビル。`pilot.py` は最初に作った天神の試作 |
 | `src/fukuoka/subway/` | 地下鉄の経路、駅、線路 |
-| `src/fukuoka/streets/` | 作り込んだ通り。通りごとに1フォルダで、入口は `build.py`。今は博多駅前(`hakata_ekimae/`)だけ |
+| `src/fukuoka/streets/` | 作り込んだ通り。通りごとに1フォルダで、入口は `build.py`。今は博多駅前(`hakata_ekimae/`)、天神(`tenjin/`)、中洲の屋台街(`nakasu_yatai/`)、春吉橋(`haruyoshi_bridge/`) |
 | `src/fukuoka/landmarks/` | 作り込んだ場所。1棟(公園は1か所)ごとに1フォルダで、入口は `build.py` |
 | `src/fukuoka/world/` | データパックの書き出し、ワールド作り、案内板、馬、配布ZIP |
 | `src/fukuoka/render/` | 図と地図 |
@@ -132,7 +134,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 - 建物は、博多駅の一部と大濠公園の主な建物を除いて、外側だけです。壁や窓の色は、博多駅の周りの20棟ほどを除いて、実在のビルの色ではありません。企業のロゴや看板は作っていません。
 - 地下鉄の線路は縦横の直線をつないだ形で、実際より長くなっています。出口の位置と駅の造りは、博多口の入口のほかは創作です。
 - 木や花、博多駅の細かな寸法などは創作や推定です。
-- データは2024年度(駅と線路は2022年度)のものです。天神などの再開発で、今の街とは違う所があります。博多駅前の西日本シティビルと明治公園だけは、公開資料から足しました。
+- データは2024年度(駅と線路は2022年度)のものです。天神などの再開発で、今の街とは違う所があります。博多駅前の西日本シティビルと明治公園、天神のワンビルは、公開資料から足しました。
 
 ## 配布マップの版の決め方
 
