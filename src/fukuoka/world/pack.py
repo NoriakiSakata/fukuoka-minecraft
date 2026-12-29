@@ -26,7 +26,7 @@ def enc(t, v):
     if t == 9: return struct.pack('>bi', v[0], len(v[1]))+b''.join(enc(v[0], x) for x in v[1])
     return b''.join(struct.pack('>b', k)+st(n.encode())+enc(k, x) for n, (k, x) in v.items())+b'\0'
 
-TEXT = """福岡の街 1ブロック=1m(Minecraft Java版の配布マップ v1.1.0)
+TEXT = """福岡の街 1ブロック=1m(Minecraft Java版の配布マップ v1.0.0)
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 Minecraft公式の製品ではありません。MojangおよびMicrosoftの承認を受けておらず、関係もありません。
@@ -50,11 +50,6 @@ Minecraft公式の製品ではありません。MojangおよびMicrosoftの承�
 街のブロックを真上から見た、マイクラの地図です。建物を変えても、絵は自動では変わりません。
 変えたあとの街で描き直す方法は、次のページにあります。
 https://github.com/NoriakiSakata/fukuoka-minecraft/blob/main/docs/build.md
-
-■ 地下鉄
-ホームの壁にある緑のブロックの上のボタンでトロッコを呼びます。
-乗ったら、金のブロックの上のボタンで出発します。次の駅で自動で止まります。
-駅は、博多、中洲川端、天神、大濠公園の4つです。
 
 ■ エレベーター
 博多駅の博多口にあります。「上り」か「下り」の看板がある入口から水の柱に入ると、水の流れで運ばれます。

@@ -5,9 +5,13 @@
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 > Minecraft公式の製品ではありません。MojangおよびMicrosoftの承認を受けておらず、関係もありません。
 
-![博多駅の正面](assets/landmark_hakata_front.png)
+https://github.com/user-attachments/assets/73180c01-76c6-4f69-a500-7bf9556c4535
 
-画像は、置くブロックの計画から描いた立体図です。ゲーム画面ではありません。
+動画は、影や水をきれいに見せるMOD(IrisとComplementary Reimagined)を入れて、ゲームの中で撮りました。
+
+![博多駅から大濠公園までの街の地図](assets/board.png)
+
+博多駅前の案内板と同じ絵です。地図は、できあがった街のブロックを読んで描いています。ゲーム画面ではありません。
 
 ## 遊び方
 
@@ -18,8 +22,6 @@
 3. Java版 **26.4.1** のシングルプレイで「福岡の街 1ブロック=1m」を開きます。
 
 コマンドは要りません。博多駅の正面から始まります。統合版(スマホやSwitchなど)では、このままでは開けません。
-
-**地下鉄:** ホームの壁の、緑のブロックの上のボタンでトロッコを呼び、金のブロックの上のボタンで出発します。次の駅で自動で止まります。
 
 地面は平らで、建物はほとんどが外側だけです。創作や推定の部分もあります。
 

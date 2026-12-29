@@ -15,19 +15,21 @@
    minecraft:bedrock,60*minecraft:stone,3*minecraft:dirt,minecraft:grass_block;minecraft:plains
    ```
 
-3. [Releases](https://github.com/NoriakiSakata/fukuoka-minecraft/releases/latest)から次の3つのZIPをダウンロードし、データパックの画面で入れます。
+3. [Releases](https://github.com/NoriakiSakata/fukuoka-minecraft/releases/latest)から次の4つのZIPをダウンロードし、データパックの画面で入れます。
    - `fukuoka_city.zip`(街。必須)
    - `fukuoka_subway.zip`(地下鉄)
-   - `fukuoka_landmark.zip`(博多駅と大濠公園)
+   - `fukuoka_street.zip`(博多駅前と天神の道路、春吉橋、中洲の屋台街)
+   - `fukuoka_landmark.zip`(博多駅、KITTE博多、キャナルシティ、ワンビル、大濠公園)
 4. ワールドに入り、次の順に実行します。前のものが完成してから、次に進んでください。地層が違うワールドでは始まらず、何も変更しません。
 
    ```mcfunction
    /function fukuoka:city/start
    /function fukuoka:subway/start
+   /function fukuoka:street/start
    /function fukuoka:landmark/start
    ```
 
-街は約2〜3分、地下鉄と作り込みはそれぞれ10秒ほどで完成しました(Apple製チップのMacで実測)。完成後のワールドは約300MBです。
+街は約2〜3分、地下鉄、道路、作り込みはそれぞれ10秒ほどで完成しました(Apple製チップのMacで実測)。完成後のワールドは約300MBです。
 
 止まってしまったときは、`start` を `resume` に変えて実行すると続きから作ります。更地に戻す機能はありません。
 
@@ -138,7 +140,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 
 ## 配布マップの版の決め方
 
-公開する版は `v1.1.0` のように3つの数字で表す。
+公開する版は `v1.0.0` のように3つの数字で表す。
 
 | 上げる数字 | どんなとき | 例 |
 |---|---|---|
