@@ -1,4 +1,4 @@
-"""何もない環境(クラウドなど)で、街を作るのに要るものを公式の配布元からそろえる。使い方: python3 cloud/prepare.py
+"""何もない環境で、街を作るのに要るものを公式の配布元からそろえる。使い方: python3 weekly/prepare.py
 data/ に元データ(PLATEAU)、data/server/ にマイクラのサーバーとJava(Mojang)を置く。すでにあるものは取り直さない。
 サーバーを動かすので、MinecraftのEULA(https://www.minecraft.net/eula)への同意が必要。"""
 import hashlib, json, os, platform, subprocess, sys, urllib.request
@@ -19,7 +19,7 @@ def save(url, out, sha1=None):
     for n in range(3):
         try: b = get(url); break
         except OSError as e:
-            if n == 2: raise SystemExit(f'取れません: {url}\n{e}\nクラウドなら、環境のネットワーク設定でこのドメインを許可してください。')
+            if n == 2: raise SystemExit(f'取れません: {url}\n{e}\nネットワークの接続を確かめてください。')
     if sha1 and hashlib.sha1(b).hexdigest() != sha1: raise SystemExit(f'中身が壊れています: {url}')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out+'.part', 'wb') as f: f.write(b)
