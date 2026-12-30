@@ -7,6 +7,7 @@
   python3 main.py check server         配布ZIPをサーバーで開いて検査する
   python3 main.py render               立体図、間取り図、地図を描く
   python3 main.py view <フォルダ> [名前…]   人の目の高さなどから見た予想図を描く
+  python3 main.py progress             どこまで作り込んだかの地図を assets/progress.png に描く
   python3 main.py map <ワールド>         案内板の地図を、今の街に合わせて描き直す
 """
 import os, shutil, subprocess, sys, time
@@ -76,6 +77,7 @@ def main(a):
     elif c == 'check': check(a)
     elif c == 'pack' and not a: pack()
     elif c == 'render' and not a: render()
+    elif c == 'progress' and not a: run(*module('render.progress'))
     elif c == 'view' and a: os.makedirs(a[0], exist_ok=True); run(*module('render.look'), os.path.abspath(a[0]), *a[1:])
     elif c == 'map' and len(a) == 1: run(*module('world.update_map'), os.path.abspath(a[0]))
     else: raise SystemExit(__doc__)

@@ -9,6 +9,14 @@ https://github.com/user-attachments/assets/73180c01-76c6-4f69-a500-7bf9556c4535
 
 ![博多駅から大濠公園までの街の地図](assets/board.png)
 
+## どこまで作り込んだか
+
+建物の形と高さは、どれも国のデータから作っています。そのうえで、手を入れた建物を色で分けました。
+
+![どこまで作り込んだかの地図](assets/progress.png)
+
+博多駅や大濠公園の施設は、内装もありますが、まだ途中で、広さや位置に推定が多く残っています。オレンジの建物は、写真が足りないので、色や窓の並びが実物と違います。
+
 ## 遊び方
 
 1. [**配布マップ(ZIP)をダウンロード**](https://github.com/NoriakiSakata/fukuoka-minecraft/releases/latest/download/fukuoka-1block-1m.zip)して展開します。
