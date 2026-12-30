@@ -6,7 +6,7 @@ from PIL import Image
 from fukuoka.city import build as BC
 from fukuoka.render.landmark import COL, GR
 from fukuoka.render.shapes import hit, shape
-X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 70; LOW = 4      # 地面より下も4マス描く
+X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 96; LOW = 4      # 地面より下も4マス描く
 WX, WZ = X1-X0, Z1-Z0; SKY = (150, 190, 235)
 CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass_pane', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass', 'white_stained_glass_pane'}; GLOW = {'sea_lantern', 'ochre_froglight', 'lantern', 'pearlescent_froglight', 'shroomlight'}
 VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358, -27), 'meiji_photo': (4275.5, 19.7, 885.5, 206, -30), 'meiji_steps': (4276.5, 9.7, 888.5, 243, -22), 'meiji_deck': (4267.5, 7.7, 935.5, 0, 4), 'meiji_lawn': (4266.5, 2.7, 924.5, 0, 8),
@@ -24,8 +24,9 @@ OHORI = (130, 690, 810, 1610)                 # 大濠公園の予想図で使�
 VIEW |= {'ohori_ukimido': (394.5, 4.7, 985.5, 312, -4), 'ohori_kangetsu': (343.5, 5, 838.5, 140, -6), 'ohori_shogetsu': (418.5, 4, 1049.5, 165, -8), 'ohori_chason': (410.5, 5, 1284.5, 60, -8), 'ohori_satsuki': (300.5, 6, 1422.5, 45, -12), 'ohori_boathouse': (404.5, 6, 848.5, 40, -6), 'ohori_boathouse_in': (424.5, 2.7, 815.5, 95, 0), 'ohori_restaurant': (424.5, 6.7, 815.5, 100, 0), 'ohori_swan': (389.5, 4, 842.5, 340, -10), 'ohori_cafe': (603.5, 3, 1086.5, 22, 0), 'ohori_cafe_in': (614.5, 2.7, 1064.5, 165, 0), 'ohori_terrace': (485.5, 3, 1510.5, 140, 0), 'ohori_terrace_in': (492.5, 2.7, 1525.5, 85, 0), 'ohori_takaratei': (652.5, 3, 1241.5, 125, 2), 'ohori_kiosk': (342.5, 3, 838.5, 300, 0), 'ohori_museum_s': (736.5, 5, 1474.5, 0, 4), 'ohori_museum_n': (712.5, 6, 1326.5, 172, 4), 'ohori_museum_in': (736.5, 2.7, 1428.5, 0, 0), 'ohori_noh': (308.5, 3, 788.5, 275, 4), 'ohori_noh_in': (258.5, 3.5, 772.5, 270, 0), 'ohori_garden': (657.5, 2.7, 1466.5, 180, 2), 'ohori_garden_air': (650.5, 34, 1590.5, 5, -40), 'ohori_kujira': (588.5, 14, 936.5, 0, -16), 'ohori_donguri': (244.5, 5, 1110.5, 118, -6), 'ohori_jogging': (684.5, 2.7, 1235.5, 355, 0), 'ohori_air': (430.5, 40, 1010.5, 350, -22)}
 VIEW |= {'roof_shrine': (4497.5, 58.7, 738.5, 0, 0), 'roof_path': (4498.5, 58.7, 782.5, 355, 4), 'roof_plaza': (4504.5, 58.7, 802.5, 300, 3), 'roof_terrace': (4478.5, 63.7, 808.5, 345, -6), 'roof_air': (4522.5, 69, 812.5, 315, -22), 'roof_trains': (4520.5, 58.7, 785.5, 0, -6), 'front_trees': (4400.5, 9, 768.5, 35, -4)}
 VIEW |= {'kitte_photo': (4374.5, 5, 802.5, 137, 20), 'kitte_plaza': (4424.5, 2.7, 802.5, 178, 26), 'kitte_low': (4388.5, 2.7, 834.5, 118, 8), 'kitte_air': (4350.5, 66, 806.5, 122, -20)}
-AKA = (2740, 280, 2910, 460)                  # 赤煉瓦文化館の予想図で使う範囲。名前は aka_ で始める
+AKA = (2300, 60, 3250, 760)                  # 赤煉瓦文化館と周りの街並みの予想図で使う範囲。名前は aka_ で始める
 VIEW |= {'aka_front': (2834.5, 4, 367.5, 226, 17), 'aka_door': (2843.5, 5, 385.5, 257, 13), 'aka_north': (2811.5, 4, 361.5, 168, 14), 'aka_nw': (2799.5, 3, 368.5, 145, 18), 'aka_signal': (2823.5, 2.7, 379.5, 335, 14), 'aka_signal2': (2777.5, 2.7, 349.5, 62, 12), 'aka_torii': (2801.5, 2.7, 366.5, 175, 8), 'aka_air': (2838.5, 27, 366.5, 228, -30), 'aka_back': (2801.5, 24, 411.5, 38, -28), 'aka_yard': (2838.5, 7, 408.5, 292, -2), 'aka_cross': (2838.5, 44, 392.5, 330, -42),
+         'aka_town': (2862, 27, 338, 224, -14), 'aka_town_bridge': (2814, 39, 388, 46, -25), 'aka_town_west': (2660, 24, 440, 55, -16), 'aka_town_dome': (2834, 23, 371, 225, -8),
          'aka_genkan': (2823.5, 4.7, 387.5, 255, 0), 'aka_office': (2826.5, 4.7, 397.5, 330, -4), 'aka_cafe': (2813.5, 4.7, 385.5, 330, 0), 'aka_hall': (2818.5, 4.7, 390.2, 290, 14), 'aka_hall2': (2817.5, 10.7, 391.5, 325, 5), 'aka_meeting': (2826.5, 10.7, 397.5, 320, -3), 'aka_basement': (2826.5, .7, 396.5, 320, -3), 'aka_tower': (2818.8, 16.6, 384.8, 60, 0)}
 A = None
 def region(r):
