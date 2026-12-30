@@ -1,6 +1,6 @@
 """博多駅の間取りの平面図を、置くブロックの計画から描く。使い方: python3 main.py render
 構内図と見比べやすいように、上を西(博多口)、右を北にする。改札をふさいだとき、中へ入れる抜け道がないかも調べる。"""
-import json, sys
+import os, json, sys
 from PIL import Image, ImageDraw, ImageFont
 from fukuoka.paths import D
 V = {tuple(b[:3]): b[3].split('[')[0] for b in json.load(open(f'{D}/landmark_expect.json'))['blocks']}
@@ -28,7 +28,8 @@ paid = {'中央通路': (4530, 1, 808), '北通路': (4540, 1, 757), '新幹線�
 near = lambda s, p: any((p[0]+a, p[1], p[2]+c) in s for a in (-1, 0, 1) for c in (-1, 0, 1))
 bad = [k for k, p in paid.items() if not near(r0, p) or near(r1, p)]
 print('改札を通れば行けて、ふさぐと行けない', len(paid)-len(bad), '/', len(paid), bad)
-F = lambda n: ImageFont.truetype('/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc', n)
+FONT = '/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc'
+F = lambda n: ImageFont.truetype(FONT, n) if os.path.exists(FONT) else ImageFont.load_default(n)      # macOS以外では図の日本語が四角になるが、検査はできる
 def panel(y, x0, x1, z0, z1, title, labels):
     w, h = (z1-z0+1)*K, (x1-x0+1)*K; im = Image.new('RGB', (w, h+34), 'white'); d = ImageDraw.Draw(im); d.text((6, 6), title, 'black', F(18))
     for x in range(x0, x1+1):

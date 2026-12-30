@@ -19,6 +19,12 @@
 
 ## 2. 準備
 
+最初に、GitHubへ書き込めるかを確かめます。失敗したら、何も作らずに、GitHubの接続を直す必要があると報告して終わります。
+
+```bash
+git push --dry-run origin HEAD:refs/heads/claude/push-test
+```
+
 ```bash
 pip install -r requirements.txt
 python3 cloud/prepare.py
@@ -33,6 +39,8 @@ python3 main.py build street & python3 main.py build landmark & wait
 
 ## 3. 作る
 
+- 作る前に、イシューの参考ページとWikimedia Commonsで外観の写真を探し、`/tmp` に取って自分で開いて見ます。窓の数、色、玄関、屋根の形を、写真と比べて決めます。
+- 写真を1枚も見られなかったら、PRの本文の一番上に「写真と比べていない」と書き、開けなかったドメインを挙げます。
 - 先に `docs/build.md` の「フォルダの分け方」と、近い大きさの建物(`landmarks/kitte_hakata/`、`landmarks/one_fukuoka_bldg/`)の書き方を読みます。
 - `src/fukuoka/landmarks/建物の名前/build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。ゲームで見に行く場所(`view`)も1つ以上決めます。
 - 予想図の見る場所は、`src/fukuoka/render/look.py` の `VIEW` に足します。博多駅から離れた場所は、`OHORI` のように範囲も決めます。
@@ -55,7 +63,7 @@ python3 main.py check & python3 main.py pack & wait
 - `check` と `pack` は数分かかるので、バックグラウンドで動かして終わるのを待ちます。
 
 - `view` でできた予想図を自分で開いて見て、参考の写真と違う所を直します。
-- `check` の「すべて合格」と、`pack` の「エラーの記録 0」を確かめます。検査をゆるめたり、消したりして通しません。
+- `check` の「すべて合格」と、`pack` の「エラーの記録 0」を確かめます。`pack` のエラーが、`discovery.minecraftservices.com` に届かないという記録だけなら、クラウドの通信制限によるものなので合格とします。件数をPRに書きます。検査をゆるめたり、消したりして通しません。
 
 ## 5. 下書きのPRを出す
 
