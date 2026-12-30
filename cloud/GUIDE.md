@@ -68,6 +68,12 @@ python3 main.py check & python3 main.py pack & wait
 ## 5. 下書きのPRを出す
 
 - ブランチは `claude/landmark-建物の名前` にします。mainには直接pushしません。
+- クラウドでは `gh pr` と `gh issue` が使えないことがあります。PRは次の形で出します。
+
+  ```bash
+  gh api repos/NoriakiSakata/fukuoka-minecraft/pulls -f title='題名' -f head=ブランチ名 -f base=main -F draft=true -F body=@本文のファイル
+  ```
+
 - 下書き(draft)のPRを出します。マージ、リリース、イシューの手動での操作はしません。
 - `data/` と `dist/` はコミットしません。`pack` が描き直す `assets/board.png` は `git restore assets/board.png` で戻します。
 - 建物の予想図を本文に載せます。正面、斜め上から見た全体、特徴のある所の3〜5枚を `view` で描き、自分で開いて確かめてから、次で画像を置きます。出てきたMarkdownを本文に貼ります。
