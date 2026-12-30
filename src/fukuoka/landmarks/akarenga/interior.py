@@ -35,16 +35,25 @@ def floors():
         if k == 'genkan': V[x, 2, z] = 'polished_diorite' if (x+z) % 2 else 'polished_blackstone'
         elif k in FLOOR1: V[x, 2, z] = FLOOR1[k]
         if L2.get(c) in FLOOR2: V[x, 8, z] = FLOOR2[L2[c]]
-def panel(L, y, used, low, high, rooms):
-    """外の壁の内側は煉瓦が見えるので、薄い板を貼る。下は腰板、上は白い板"""
+def plaster(L, S, y, used):
+    """広い部屋の外側の壁に、白い漆喰の壁を内側へ1マス足す。窓の前は空けて、深いくぼみにする"""
+    rim = edge(S); done = set()
+    for c in room(L, 'office'):
+        q = [step(c, d) for d in NB4 if step(c, d) in rim]
+        if not q or any((w, y) in used for w in q): continue
+        glass = any('pane' in V.get((w[0], y+1, w[1]), '') for w in q)
+        for t in range(y, y+(1 if glass else 4)):
+            if free(c, t): V[c[0], t, c[1]] = 'smooth_quartz'
+        if not glass and V.get((c[0], y, c[1])) == 'smooth_quartz': done.add(c)
+    return done
+def dado(L, y, used, wood, rooms, lined):
+    """壁の下のほうに貼る木の腰板"""
     for c, k in L.items():
-        if k not in rooms: continue
-        for d in sorted(NB4, key=lambda d: sum(L.get((c[0]+d[1]*t, c[1]+d[0]*t), 'wall') == 'wall' or L.get((c[0]+d[1]*t+d[0], c[1]+d[0]*t+d[1])) != 'wall' for t in (-1, 1))):      # まっすぐ続く壁を先に選ぶ
+        if k not in rooms or c in lined: continue
+        for d in sorted(NB4, key=lambda d: sum(L.get((c[0]+d[1]*t, c[1]+d[0]*t), 'wall') == 'wall' for t in (-1, 1))):      # まっすぐ続く壁を先に選ぶ
             q = step(c, d)
-            if L.get(q) != 'wall' or (q, y) in used or 'pane' in V.get((q[0], y+1, q[1]), '') or 'door' in V.get((q[0], y, q[1]), ''): continue
-            outer = V[q[0], y+1, q[1]] not in ('smooth_quartz',)
-            for t in range(y, y+(4 if outer else 1)):
-                if free(c, t): V[c[0], t, c[1]] = flap(low if t == y else high, neg(d))
+            if L.get(q) != 'wall' and q not in lined or (q, y) in used or 'pane' in V.get((q[0], y+1, q[1]), '') or 'door' in V.get((q[0], y, q[1]), ''): continue
+            if free(c, y): V[c[0], y, c[1]] = flap(wood, neg(d))
             break
 def lamps():
     """花の形の灯りが下がるシャンデリア"""
@@ -122,9 +131,8 @@ def build(door):
     floors(); used = doorways(); used |= {(c, 3) for c in opening(L1, (695, 1040), 'genkan', 'office')}
     main_stairs(); counter()
     fireplace((160, 630), 3, L1, 'cafe'); fireplace((640, 1525), 3, L1, 'office'); fireplace((350, 1500), 3, L1, 'manager'); fireplace((160, 630), 9, L2, 'cafe'); fireplace((640, 1525), 9, L2, 'office')
-    basement(); furnish(); lamps()
-    panel(L1, 3, used, 'dark_oak', 'pale_oak', ('cafe', 'talk', 'office', 'manager')); panel(L1, 3, used, 'pale_oak', 'pale_oak', ('genkan', 'back', 'hall'))
-    panel(L2, 9, used, 'warped', 'pale_oak', ('cafe', 'talk', 'genkan', 'office', 'hall'))
+    basement(); w1, w2 = plaster(L1, S1, 3, used), plaster(L2, S2, 9, used); furnish(); lamps()
+    dado(L1, 3, used, 'dark_oak', ('cafe', 'talk', 'office', 'manager'), w1); dado(L2, 9, used, 'warped', ('cafe', 'talk', 'genkan', 'office'), w2)
     x, z = door                                                      # 玄関の赤いじゅうたん
     for a in range(1, 5):
         if L1.get((x-a, z)) == 'genkan' and free((x-a, z), 3): V[x-a, 3, z] = 'red_carpet'

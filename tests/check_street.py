@@ -8,6 +8,7 @@ from fukuoka.landmarks.common import edge
 from fukuoka.source.analyze import W
 from fukuoka.streets.haruyoshi_bridge import build as haruyoshi
 from fukuoka.streets.nakasu_yatai import hotels
+from fukuoka.streets.signals import BOX
 from fukuoka.world import board
 E, V, err, busy = simulate('street', sys.argv[2])
 SB = {tuple(b[:3]) for b in json.load(open(f'{D}/subway_expect.json'))['blocks']}; LM = {tuple(b[:3]): b[3] for b in json.load(open(f'{D}/landmark_expect.json'))['blocks']}
@@ -20,9 +21,9 @@ bridge = lambda p: haruyoshi.NORTH <= haruyoshi.across((p[0], p[2])) < haruyoshi
 yatai = lambda p: 3000 < p[0] < 4000                 # 中洲の屋台街。ほかは博多駅前の道路
 naka = lambda p: 2795 <= p[0] <= 2895 and p[2] < 365 and g[p[2]*W+p[0]] == C.BRIDGE      # 赤煉瓦文化館の前の西中島橋
 off = [p for p in V if p[1] == 0 and not bridge(p) and not naka(p) and (g[p[2]*W+p[0]] == C.ROAD) == yatai(p)]
-BACK = {2: (0, 1), 3: (0, -1), 4: (1, 0), 5: (-1, 0)}      # 額縁の向きと、貼りつく箱のある側
+BACK = {2: (0, 1), 3: (0, -1), 4: (1, 0), 5: (-1, 0)}      # 灯りの向きと、箱のある側
 for x, y, z, f, b in E['frames']:
-    if (x, y, z) in V or (x, y, z) in LM or V.get((x+BACK[f][0], y, z+BACK[f][1])) != 'gray_concrete': err.append(((x, y, z), '信号機の灯りの場所'))
+    if (x, y, z) in V or (x, y, z) in LM or V.get((x+BACK[f][0], y, z+BACK[f][1])) != BOX: err.append(((x, y, z), '信号機の灯りの場所'))
 print('信号機の灯り', len(E['frames']))
 if off: err.append(('道路の外か、屋台街が道路の上', len(off), off[:3]))
 hit = [p for p in V if p[1] > 0 and LM.get(p, V[p]) != V[p]]; print('ランドマークが勝つ所', len(hit), hit[:4])

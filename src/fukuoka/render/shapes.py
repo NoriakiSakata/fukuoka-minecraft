@@ -4,7 +4,7 @@ def state(b):
     n, _, s = b.partition('['); return n, dict(kv.split('=') for kv in s.rstrip(']').split(',') if kv)
 def shape(b):
     n, s = state(b)
-    if n.startswith('lens_'): a, c, d, e = {'4': (.75, .25, 1, .75), '5': (0, .25, .25, .75), '2': (.25, .75, .75, 1), '3': (.25, 0, .75, .25)}[s['face']]; return ((a, .25, c, d, .75, e),)      # 信号機の灯り
+    if n.startswith('lens_'): a, c, d, e = {'4': (.95, .22, 1, .78), '5': (0, .22, .05, .78), '2': (.22, .95, .78, 1), '3': (.22, 0, .78, .05)}[s['face']]; i, j = (0, .1) if s['face'] in '45' else (.1, 0); return ((a, .22, c, d, .78, e), (a-i, .32, c-j, d+i, .68, e+j), (a+i, .12, c+j, d-i, .88, e-j))      # 信号機の灯り
     if n.endswith('_slab') and s.get('type') != 'double': return ((0, .5, 0, 1, 1, 1),) if s.get('type') == 'top' else ((0, 0, 0, 1, .5, 1),)
     if n.endswith('_stairs') and 'facing' in s:
         a, c, d, e = SIDES[s['facing']]; top = s.get('half') == 'top'
