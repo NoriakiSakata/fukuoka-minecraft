@@ -83,7 +83,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 
 ### まとめて準備する
 
-`python3 cloud/prepare.py` を実行すると、上の元データ、マイクラのサーバー、Javaを公式の配布元から取り、`data/` に置きます(約830MB)。macOSとLinuxで使えます。サーバーを動かすので、[MinecraftのEULA](https://www.minecraft.net/eula)への同意が必要です。クラウドでランドマークを作る手順は [cloud/GUIDE.md](../cloud/GUIDE.md) にあります。
+`python3 weekly/prepare.py` を実行すると、上の元データ、マイクラのサーバー、Javaを公式の配布元から取り、`data/` に置きます(約830MB)。macOSとLinuxで使えます。サーバーを動かすので、[MinecraftのEULA](https://www.minecraft.net/eula)への同意が必要です。ランドマークを週に1つ作る手順は [weekly/GUIDE.md](../weekly/GUIDE.md) にあります。
 
 ## フォルダの分け方
 
@@ -98,7 +98,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | `src/fukuoka/world/` | データパックの書き出し、ワールド作り、案内板、馬、配布ZIP |
 | `src/fukuoka/render/` | 図と地図 |
 | `assets/` | 案内板の絵、駅の絵、地図の色、範囲の設定 |
-| `cloud/` | 何もない環境で準備するプログラムと、クラウドで作るときの手順書 |
+| `weekly/` | ランドマークを週に1つ作るときの手順書と、準備、予想図、確認用のワールドのプログラム |
 | `tests/` | 検査。`server/` は配布ZIPをサーバーで開いて調べるもの |
 
 新しい建物を足すときは、`landmarks/` に建物の名前のフォルダ(英小文字と `_`)と `build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。大きくなったら、同じフォルダの中で外装や内装に分けます。隣と敷地をゆずり合う建物は、隣の `build.py` から呼び出します。

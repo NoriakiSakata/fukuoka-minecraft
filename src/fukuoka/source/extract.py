@@ -12,7 +12,7 @@ def take(z, name, out):
         while c := a.read(1 << 22): b.write(c)
 if __name__ == '__main__':
     if all(os.path.exists(f'{D}/extracted/{f}') for f in [*(f'citygml/udx/{w}' for w in WANT), 'related/40130_fukuoka-shi_city_2022_railway.geojson']):
-        print('取り出しずみ'); raise SystemExit      # cloud/prepare.py は、ZIPを使わずにここへ直接置く
+        print('取り出しずみ'); raise SystemExit      # weekly/prepare.py は、ZIPを使わずにここへ直接置く
     with zipfile.ZipFile(f'{D}/{CITY}') as z:
         names = {n.split('udx/', 1)[1]: n for n in z.namelist() if 'udx/' in n}
         for w in WANT: take(z, names[w], f'{D}/extracted/citygml/udx/{w}')

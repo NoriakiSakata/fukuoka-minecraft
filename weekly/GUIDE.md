@@ -1,4 +1,4 @@
-# クラウドでランドマークを1つ作る手順
+# ランドマークを週に1つ作る手順
 
 無人で動くClaude向けの手順書です。1回の実行で、ランドマークを1つ作り、下書きのPRを1つ出します。
 
@@ -26,20 +26,23 @@ git push --dry-run origin HEAD:refs/heads/claude/push-test
 ```
 
 ```bash
-pip install -r requirements.txt
-python3 cloud/prepare.py
+df -h .
+python3 weekly/prepare.py
 python3 main.py build source
 python3 main.py build city
 python3 main.py build subway
 python3 main.py build street & python3 main.py build landmark & wait
 ```
 
-`board` は作りません。macOSの書体を使うためです。できあがりは `assets/` に入っています。
-`prepare.py` がネットワークの制限で止まったら、別の入手先を探さず、止まったドメインを報告して終わります。
+- 空き容量が5GBを切っていたら、何も作らずに報告して終わります。ファイルを消して空けることはしません。
+- 前の回の `data/` があれば、`prepare.py` は取り直しません。`source` も、`data/lod2_landmarks.json` などができていれば飛ばせます。`source/lod2.py` の範囲を変えたときは、もう一度動かします。
+- `board` は作りません。できあがりは `assets/` に入っています。
+- 1つのコマンドが10分を超えそうなときは、バックグラウンドで動かして終わるのを待ちます。
+- 一時的なファイルは、リポジトリの `data/work/` に置きます。
 
 ## 3. 作る
 
-- 作る前に、イシューの参考ページとWikimedia Commonsで外観の写真を探し、`/tmp` に取って自分で開いて見ます。窓の数、色、玄関、屋根の形を、写真と比べて決めます。
+- 作る前に、イシューの参考ページとWikimedia Commonsで外観の写真を探し、`data/work/` に取って自分で開いて見ます。窓の数、色、玄関、屋根の形を、写真と比べて決めます。
 - 写真を1枚も見られなかったら、PRの本文の一番上に「写真と比べていない」と書き、開けなかったドメインを挙げます。
 - 先に `docs/build.md` の「フォルダの分け方」と、近い大きさの建物(`landmarks/kitte_hakata/`、`landmarks/one_fukuoka_bldg/`)の書き方を読みます。
 - `src/fukuoka/landmarks/建物の名前/build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。ゲームで見に行く場所(`view`)も1つ以上決めます。
@@ -56,30 +59,24 @@ python3 main.py build street & python3 main.py build landmark & wait
 
 ```bash
 python3 main.py build landmark
-python3 main.py view /tmp/view 見る場所の名前
+python3 main.py view data/work/view 見る場所の名前
 python3 main.py check & python3 main.py pack & wait
 ```
 
 - `check` と `pack` は数分かかるので、バックグラウンドで動かして終わるのを待ちます。
 
 - `view` でできた予想図を自分で開いて見て、参考の写真と違う所を直します。
-- `check` の「すべて合格」と、`pack` の「エラーの記録 0」を確かめます。`pack` のエラーが、`discovery.minecraftservices.com` に届かないという記録だけなら、クラウドの通信制限によるものなので合格とします。件数をPRに書きます。検査をゆるめたり、消したりして通しません。
+- `check` の「すべて合格」と、`pack` の「エラーの記録 0」を確かめます。検査をゆるめたり、消したりして通しません。
 
 ## 5. 下書きのPRを出す
 
 - ブランチは `claude/landmark-建物の名前` にします。mainには直接pushしません。
-- クラウドでは `gh pr` と `gh issue` が使えないことがあります。PRは次の形で出します。
-
-  ```bash
-  gh api repos/NoriakiSakata/fukuoka-minecraft/pulls -f title='題名' -f head=ブランチ名 -f base=main -F draft=true -F body=@本文のファイル
-  ```
-
-- 下書き(draft)のPRを出します。マージ、リリース、イシューの手動での操作はしません。
+- `gh pr create --draft` で、下書きのPRを出します。マージ、リリース、イシューの手動での操作はしません。
 - `data/` と `dist/` はコミットしません。`pack` が描き直す `assets/board.png` は `git restore assets/board.png` で戻します。
 - 建物の予想図を本文に載せます。正面、斜め上から見た全体、特徴のある所の3〜5枚を `view` で描き、自分で開いて確かめてから、次で画像を置きます。出てきたMarkdownを本文に貼ります。
 
   ```bash
-  python3 cloud/pr_images.py 建物の名前 /tmp/view/look_場所1.png /tmp/view/look_場所2.png
+  python3 weekly/pr_images.py 建物の名前 data/work/view/look_場所1.png data/work/view/look_場所2.png
   ```
 
 - 画像には「完成データから描いた予想図で、ゲーム画面ではない」と書き添えます。参考にした写真は載せません。
@@ -88,10 +85,20 @@ python3 main.py check & python3 main.py pack & wait
   - 作ったもの
   - 予想図
   - ゲームで見てほしい場所の座標(`/tp X Y Z` の形)
+  - 確認用のワールドの名前
   - 「推定」で作った所の一覧
   - 検査の結果(実行したコマンドと合否。できなかったものは、できなかったと書く)
   - 参考にしたページのURL
   - 次にできること
   - `Closes #番号`
+
+## 6. ゲームで見られるようにする
+
+```bash
+python3 weekly/install_world.py 建物の名前
+```
+
+出てきたフォルダ名が、マイクラのワールド一覧に `check-…` として出ます。PRの本文と最後の報告に書きます。
+saves の中のほかのワールドは、開いたり、変えたり、消したりしません。古い `check-…` が3つ以上あれば、消してよいかを報告で聞きます。
 
 PRを出せなかったら、ブランチをpushした所までで止め、理由を報告します。
