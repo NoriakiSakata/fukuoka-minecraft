@@ -17,7 +17,7 @@ BUILD = {'source': ('source.extract', 'source.citygml', 'source.lod2', 'source.a
          'subway': ('subway.plan', 'subway.build'), 'street': ('streets.build',), 'landmark': ('landmarks.build',), 'board': ('render.board_labels',)}
 REPORTS = [f'{SERVER}/commands.json', f'{SERVER}/blocks.json']
 CHECK = {'街': ['city', *REPORTS, f'{D}/city_points.json'], '地下鉄': ['subway', *REPORTS], '通り': ['street', *REPORTS], 'ランドマーク': ['landmark', *REPORTS]}
-SERVER_CHECK = {'駅の中': ['blocks', 'inner', '25753'], '駅の周り': ['blocks', 'around', '25754'], '通り': ['blocks', 'street', '25756'], '大濠公園': ['blocks', 'ohori', '25757'], 'キャナルシティ': ['blocks', 'canal', '25758'], 'エレベーター': ['elevator', '25755'], '馬': ['horses', '25752'],
+SERVER_CHECK = {'駅の中': ['blocks', 'inner', '25753'], '駅の周り': ['blocks', 'around', '25754'], '通り': ['blocks', 'street', '25756'], '大濠公園': ['blocks', 'ohori', '25757'], 'キャナルシティ': ['blocks', 'canal', '25758'], '赤煉瓦文化館': ['blocks', 'akarenga', '25759'], 'エレベーター': ['elevator', '25755'], '馬': ['horses', '25752'],
                 '地下鉄(前半)': ['subway_ride', '25781', '0', '4'], '地下鉄(後半)': ['subway_ride', '25782', '4', '8']}
 
 def command(a): return [sys.executable, *a]

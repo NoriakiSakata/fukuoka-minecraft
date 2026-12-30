@@ -18,6 +18,8 @@ COL.update(dict(lime_concrete=(94,168,24), red_terracotta=(143,61,47), prismarin
 COL.update(dict(black_wool=(21,21,26), black_wool_slab=(21,21,26), blue_ice=(116,168,253), blue_wool=(53,57,157), blue_wool_slab=(53,57,157), brown_stained_glass=(102,76,51), candle=(235,200,150), composter=(120,80,40), dark_prismarine_slab=(51,92,75),
  flower_pot=(125,70,55), granite=(149,103,86), gray_wool=(63,68,72), gray_wool_slab=(63,68,72), honeycomb_block=(230,149,30), lantern=(255,200,110), lapis_block=(31,67,140), light_blue_terracotta=(113,109,138), polished_blackstone_slab=(53,48,56),
  polished_deepslate_wall=(72,72,74), polished_granite=(154,107,89), raw_gold_block=(222,170,47), red_wool_slab=(161,39,34), shroomlight=(241,147,71), smoker=(85,80,75), smooth_sandstone_slab=(223,214,170), water_cauldron=(70,72,75), white_stained_glass_pane=(235,240,245)))      # 中洲の屋台街、春吉橋、キャナルシティ
+COL.update(dict(waxed_oxidized_copper=(82,163,133), waxed_oxidized_cut_copper_slab=(80,153,126), waxed_oxidized_cut_copper_stairs=(80,153,126), waxed_oxidized_copper_bars=(82,155,128), waxed_oxidized_copper_door=(83,150,125), waxed_oxidized_lightning_rod=(82,163,133),
+ chiseled_quartz_block=(232,227,218), deepslate_tile_stairs=(55,55,60), polished_diorite_stairs=(196,196,198), polished_andesite_stairs=(132,135,134)))      # 赤煉瓦文化館
 GR = {0: 'smooth_stone', 1: 'gray_concrete', 2: 'water', 3: 'grass_block', 4: 'gray_concrete'}
 def job(a):
     kind, box, out, S = a; x0, z0, x1, z1, y0, y1 = box; w, h = x1-x0, z1-z0
