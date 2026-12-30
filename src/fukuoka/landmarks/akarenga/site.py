@@ -2,7 +2,7 @@
 並びは福岡市の平面図、見た目は写真から。塀の高さ、門の細かい形、植木の数は推定。"""
 import math, random
 from fukuoka.city import build as C
-from fukuoka.landmarks.akarenga.parts import BASE, CUT, RED, STONE, bars, col, flap, linked, neg, slab, stairs, step
+from fukuoka.landmarks.akarenga.parts import BASE, CUT, RED, STONE, bars, col, flap, linked, neg, post, slab, stairs, step
 from fukuoka.landmarks.akarenga.plan import S1, at, back, cells, edge
 from fukuoka.landmarks.common import NB4, V, fence
 from fukuoka.source.analyze import W
@@ -22,7 +22,8 @@ def line(*p):
     return list(dict.fromkeys(o))
 def build(g, other, door):
     lot = {(x, z) for x in range(2790, 2842) for z in range(370, 414) if g[z*W+x] == C.LOT and (x, z) not in other}; keep = {(p[0], p[2]) for p in V if p[1] >= 1}
-    own = SITE-S1-other; paved = {c for c in lot if c not in SITE and 2803 <= c[0] <= 2836 and c[1] < 407 and back(c)[0] > -30}
+    # 道路の向かい側(東)は、akarenga_town/riverside.py が受け持つ
+    own = SITE-S1-other; paved = {c for c in lot if c not in SITE and 2803 <= c[0] <= 2836 and c[1] < 407 and not (c[0] > 2828 and c[1] < 389) and back(c)[0] > -30}
     for c in paved-S1: V.setdefault((c[0], 0, c[1]), PAVE)
     for c in own: V.setdefault((c[0], 0, c[1]), 'polished_andesite')
     rail = [c for c in line((190, 240), (218, 162), (362, 212), (498, 257), (650, 310), (790, 452), (932, 596), (932, 755)) if c not in S1]
@@ -40,6 +41,8 @@ def build(g, other, door):
     for c in [c for c in pit & south if c[0] == run[0][0]+1]: V[c[0], -1, c[1]] = stairs(BASE, (-1, 0))
     dock = min((c for c in edge(S1) if any(step(c, d) in pit & south for d in NB4) and c[0] > run[0][0]+1), key=lambda c: c[0]); col(dock, -1, 0, 'air')      # 地下の入口
     inner = next((step(dock, d) for d in NB4 if step(dock, d) in S1-edge(S1)), step(dock, (0, -1))); col(inner, -1, 0, 'air')
+    way = next(n for n, d in dict(east=(1, 0), west=(-1, 0), north=(0, -1), south=(0, 1)).items() if step(dock, d) == inner)
+    for y, h in ((-1, 'lower'), (0, 'upper')): V[inner[0], y, inner[1]] = f'spruce_door[facing={way},half={h},hinge=left,open=false]'      # 地下の扉
     lip = {(c[0]+a, c[1]+b) for c in pit & south for a in (-1, 0, 1) for b in (-1, 0, 1)}-pit-S1-other
     for c in lip:
         if c[0] > run[0][0]: V[c[0], 1, c[1]] = linked('waxed_oxidized_copper_bars', c, lip)
@@ -57,7 +60,8 @@ def build(g, other, door):
         if c in edge(walk) and back(c)[0] > 110 and c[1] % 3 == 0: col(c, 1, 3, 'dark_oak_fence[east=false,north=false,south=false,west=false]')
     # --- 裏玄関の石段
     side = min((c for c in edge(S1) if any(step(c, d) in own for d in NB4)), key=lambda c: math.dist((c[0]+.5, c[1]+.5), at(200, 1125))); q = step(side, (-1, 0))
-    col(side, 3, 5, 'air'); V[side[0], 3, side[1]] = 'spruce_door[facing=east,half=lower,hinge=left,open=false]'; V[side[0], 4, side[1]] = 'spruce_door[facing=east,half=upper,hinge=left,open=false]'; V[side[0], 5, side[1]] = bars('light_gray_stained_glass_pane', (1, 0))
+    col(side, 3, 5, 'air'); leaf = step(side, (1, 0))                  # 壁の角なので、扉は1m奥に付ける。手前だと、板の横を通り抜けられる
+    V[leaf[0], 3, leaf[1]] = 'spruce_door[facing=east,half=lower,hinge=left,open=false]'; V[leaf[0], 4, leaf[1]] = 'spruce_door[facing=east,half=upper,hinge=left,open=false]'; V[leaf[0], 5, leaf[1]] = bars('light_gray_stained_glass_pane', (1, 0))
     if q in own: col(q, 0, 2, BASE); a, b = step(q, (0, 1)), step(q, (0, 1), 2); V[a[0], 1, a[1]] = BASE; V[a[0], 2, a[1]] = stairs(BASE, (0, -1)); V[b[0], 1, b[1]] = stairs(BASE, (0, -1))
     # --- 便所。煉瓦の小さな平屋と、換気の小屋根
     shed = SHED-other; rim = edge(shed)
@@ -74,7 +78,27 @@ def build(g, other, door):
         py = back(c)[1]; V[c[0], 0, c[1]] = BASE
         if 1665 < py < 1920: V[c[0], 1, c[1]] = V[c[0], 2, c[1]] = linked('waxed_oxidized_copper_bars', c, on)
         else: col(c, 1, 2, RED); V[c[0], 3, c[1]] = slab(STONE)
+    front(set(rail), S1, steps, other)
     torii(other, set(rail) | S1 | set(wall), g)
+def front(rail, S1, steps, other):
+    """玄関の両わき。南は石の車止めと鎖、案内の柱。北は石碑と標識。柵の外に黒い車止め"""
+    put = lambda c, y, b: (c[0], y, c[1]) not in V and c not in steps and c not in other and V.__setitem__((c[0], y, c[1]), b)
+    z1 = max(z for x, z in steps); line_ = [(max(x for x, k in S1 | SITE if k == z)+1, z) for z in range(z1+3, z1+13) if any(k == z for x, k in S1)]
+    for i, c in enumerate(line_):
+        run = 0 < i < len(line_)-1 and line_[i-1][0] == c[0] == line_[i+1][0] and i % 2
+        put(c, 1, 'iron_chain[axis=z]' if run else post('andesite'))
+    pole = (max(x for x, z in steps if z == z1)+1, z1+1)
+    for y in (1, 2): put(pole, y, post('polished_deepslate'))                                       # 案内の柱
+    z0 = min(z for x, z in steps); stone = (max(x for x, z in rail | S1 if z == z0-3)+1, z0-3)
+    put(stone, 1, post('granite')); put(stone, 2, 'waxed_weathered_cut_copper_slab[type=bottom]')    # 石碑
+    sign = (max(x for x, z in rail | S1 if z == z0-1)+2, z0-1)
+    for y in (1, 2, 3): put(sign, y, post('diorite'))
+    put(sign, 4, 'heavy_core')                                                                       # 丸い標識
+    for i, c in enumerate(sorted(rail)):
+        if i % 4 == 1:
+            for d in ((0, -1), (1, 0)):
+                q = step(c, d)
+                if q not in rail | S1 | SITE and c[1] < z0-3: put(q, 1, post('polished_blackstone')); break
 def torii(other, busy, g):
     """参道の入口の石の鳥居(明治35年)と、奥の石柱と灯籠、両わきの植木。柱の間は約4m、高さは約5.5m"""
     z = 379; a, b = 2800, 2805; G = 'andesite'

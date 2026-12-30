@@ -4,6 +4,7 @@
 ほかのビルは、用途と高さから選んだ色と窓の型で、実物の色ではない(推定)。店の名前、ロゴ、看板は作らない。"""
 import json, math, random
 from fukuoka.city import build as C
+from fukuoka.landmarks.akarenga_town import riverside
 from fukuoka.landmarks.common import NB4, V, edge
 from fukuoka.paths import D
 from fukuoka.source.analyze import W, conv
@@ -126,13 +127,11 @@ def town(B, g):
     foot = {b['id']: conv(b['foot'][0])[0] for b in json.load(open(f'{D}/bldg.json')) if b['foot']}; n = {}; rnd = random.Random(1984)
     for b, kind in targets(B):
         S = b['cells']; r = random.Random(b['id']); st = STYLE[kind] if kind else r.choice(HOME if str(b['u']) in ('411', '412', '413', '414', '415') else OFFICE); fl = b['fl'] if 3 <= b['h']/b['fl'] <= 5.5 else max(1, round(b['h']/3.6)); fl = min(fl, max(1, b['h']//3))
-        skin(S, b['h'], fl, st, axis([tuple(p) for p in foot[b['id']]]), r); n[kind or st[3]] = n.get(kind or st[3], 0)+1
+        t = axis([tuple(p) for p in foot[b['id']]]); n[kind or st[3]] = n.get(kind or st[3], 0)+1
+        if kind == 'hotel': riverside.hotel(S, b['h'], fl, st, t, r, skin); continue
+        skin(S, b['h'], fl, st, t, r)
         if kind == 'white': setback(S, b['h'])
-        elif kind == 'hotel':                                      # 屋上の、南北に長い白い塔屋
-            core = S
-            for _ in range(7): core = core-edge(core)
-            for x, z in core:
-                for y in range(b['h']+1, b['h']+5): V[x, y, z] = 'white_concrete'
         else: rooftop(S, b['h'], r, st)
+    riverside.corner(B, g)
     print('赤煉瓦の周り', n, 'ブリッククロス', brick_cross(g, rnd), 'ブロック', len(V))
     return dict(town=(2840, 34, 352, 30, 22))
