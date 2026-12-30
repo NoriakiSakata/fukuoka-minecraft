@@ -11,7 +11,7 @@ from fukuoka.source.analyze import W
 from fukuoka.streets.common import area, lamp, stroke, table
 from fukuoka.streets.signals import signal
 WHITE, CURB, TILE, BAND, DECK, SEAM, GUIDE = 'white_concrete', 'smooth_stone', 'polished_granite', 'smooth_sandstone', 'polished_diorite', 'smooth_quartz', 'yellow_terracotta'
-GRIT, BLUE = 'packed_mud', 'light_blue_concrete'      # 橋の歩道の車道側の茶色い舗装と、自転車の通る向きの矢印
+GRIT, BLUE = 'packed_mud', 'light_blue_concrete'      # 橋の歩道の車道側の茶色い舗装と、自転車の通る所の印
 # --- 車道の縁。昭和通りはXごとのZ、県道はZごとのX
 NORTH, SOUTH = table({2590: 433, 2740: 361.7, 2787: 342}), table({2590: 470, 2660: 436, 2700: 414, 2755: 388, 2797: 369})
 MEDIAN = table({2590: 451, 2660: 416, 2740: 381.3, 2793: 357})
@@ -73,15 +73,14 @@ def showa_dori(B, g):
     for x, z, d in ((2840, 308, 1), (2866, 295, 1), (2850, 341, -1), (2874, 329, -1), (2762, 351, 1), (2768, 384, -1), (2690, 384, 1), (2650, 402, 1), (2742, 396, -1), (2690, 421, -1), (2645, 446, -1)): lamp(*spot(x, z), 0, d)
     # 信号機。昭和通りが青、県道が赤のとき。(場所, 腕の向き, 歩行者用を付ける側, 昭和通りか)
     for x, z, arm, near, go in ((2786, 341, (0, 1), (1, 0), True), (2808, 362, (0, -1), (-1, 0), True), (2816, 321, (0, 1), (1, 0), True), (2838, 347, (0, -1), (-1, 0), True), (2817, 371, (1, 0), (0, -1), False), (2831, 366, (-1, 0), (0, -1), False)): signal(*spot(x, z), arm, near, go)
-    # --- 橋の歩道の、花の鉢とベンチ。車道には自転車の矢印
+    # --- 橋の歩道の、花の鉢とベンチ。車道には自転車の通る所の青い印
     for x in range(2822, 2890, 8):
         for z, k in ((DECK_N(x)-2.2, 1), (DECK_S(x)+2.2, -1)):
             for a in (0, 1):
                 c = (x+a, math.floor(z))
                 if free(c) and kind(*c) == C.BRIDGE and c not in rim: V[c[0], 1, c[1]] = 'mud'; V[c[0], 2, c[1]] = rnd.choice(('pink_tulip', 'red_tulip', 'pink_tulip', 'white_tulip'))
-            q = (DECK_N(x)+1, 1) if k == 1 else (DECK_S(x)-1, -1); u, v = (.89*k, -.45*k), (.45*k, .89*k)
-            head = area([(x+.5+u[0]*i+v[0]*j, q[0]+.5+u[1]*i+v[1]*j) for i, j in ((1.4, 0), (3, 1.4), (1.4, 2.8), (-.2, 2.8), (1.4, 1.4), (-.2, 0))])
-            if x > 2838 and head <= plain: paint(head, BLUE, lane)
+    for x in range(2841, 2890, 5):                             # 実物の矢印は幅1m足らずなので、1ブロックで表す
+        for z in (DECK_N(x)+1.6, DECK_S(x)-1.6): paint({(x, math.floor(z))}, BLUE, plain)
     for x in (2846, 2862, 2878):
         for y in (min(z for a, z in walk if a == x and near_bridge(a, z))+3, max(z for a, z in walk if a == x and near_bridge(a, z))-3):
             for c in ((x+a, y-round(a*.45)) for a in range(3)):
