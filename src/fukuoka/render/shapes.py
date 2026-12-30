@@ -4,6 +4,7 @@ def state(b):
     n, _, s = b.partition('['); return n, dict(kv.split('=') for kv in s.rstrip(']').split(',') if kv)
 def shape(b):
     n, s = state(b)
+    if n.startswith('lens_'): a, c, d, e = {'4': (.75, .25, 1, .75), '5': (0, .25, .25, .75), '2': (.25, .75, .75, 1), '3': (.25, 0, .75, .25)}[s['face']]; return ((a, .25, c, d, .75, e),)      # 信号機の灯り
     if n.endswith('_slab') and s.get('type') != 'double': return ((0, .5, 0, 1, 1, 1),) if s.get('type') == 'top' else ((0, 0, 0, 1, .5, 1),)
     if n.endswith('_stairs') and 'facing' in s:
         a, c, d, e = SIDES[s['facing']]; top = s.get('half') == 'top'

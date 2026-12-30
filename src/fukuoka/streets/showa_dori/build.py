@@ -7,7 +7,8 @@ from fukuoka.landmarks.akarenga.parts import linked, post
 from fukuoka.landmarks.common import NB4, V, car
 from fukuoka.landmarks.one_fukuoka_bldg.trees import street_tree
 from fukuoka.source.analyze import W
-from fukuoka.streets.common import area, lamp, signal, stroke, table
+from fukuoka.streets.common import area, lamp, stroke, table
+from fukuoka.streets.signals import signal
 WHITE, CURB, TILE, BAND, DECK, SEAM, GUIDE = 'white_concrete', 'smooth_stone', 'polished_granite', 'smooth_sandstone', 'smooth_sandstone', 'white_terracotta', 'yellow_terracotta'
 # --- 車道の縁。昭和通りはXごとのZ、県道はZごとのX
 NORTH, SOUTH = table({2740: 361.7, 2787: 342}), table({2740: 395, 2755: 388, 2797: 369})
@@ -65,7 +66,8 @@ def showa_dori(B, g):
     free = lambda c: c in walk and (c[0], 1, c[1]) not in V and V[c[0], 0, c[1]] != GUIDE
     spot = lambda x, z: min(filter(free, walk), key=lambda c: (math.dist(c, (x, z)), c))
     for x, z, d in ((2840, 308, 1), (2866, 295, 1), (2850, 341, -1), (2874, 329, -1), (2762, 351, 1), (2768, 384, -1)): lamp(*spot(x, z), 0, d)
-    for x, z, a, b in ((2786, 341, 0, 1), (2808, 362, 0, -1), (2816, 321, 0, 1), (2838, 347, 0, -1), (2817, 371, 1, 0), (2831, 366, -1, 0)): signal(*spot(x, z), a, b)
+    # 信号機。昭和通りが青、県道が赤のとき。(場所, 腕の向き, 歩行者用を付ける側, 昭和通りか)
+    for x, z, arm, near, go in ((2786, 341, (0, 1), (1, 0), True), (2808, 362, (0, -1), (-1, 0), True), (2816, 321, (0, 1), (1, 0), True), (2838, 347, (0, -1), (-1, 0), True), (2817, 371, (1, 0), (0, -1), False), (2831, 366, (-1, 0), (0, -1), False)): signal(*spot(x, z), arm, near, go)
     # --- 赤煉瓦文化館の前の、黒い車止めと鎖
     for z in range(374, 406, 3):
         c = (math.floor(WEST(z))-1, z)

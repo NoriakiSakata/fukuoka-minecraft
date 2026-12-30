@@ -25,7 +25,7 @@ VIEW |= {'ohori_ukimido': (394.5, 4.7, 985.5, 312, -4), 'ohori_kangetsu': (343.5
 VIEW |= {'roof_shrine': (4497.5, 58.7, 738.5, 0, 0), 'roof_path': (4498.5, 58.7, 782.5, 355, 4), 'roof_plaza': (4504.5, 58.7, 802.5, 300, 3), 'roof_terrace': (4478.5, 63.7, 808.5, 345, -6), 'roof_air': (4522.5, 69, 812.5, 315, -22), 'roof_trains': (4520.5, 58.7, 785.5, 0, -6), 'front_trees': (4400.5, 9, 768.5, 35, -4)}
 VIEW |= {'kitte_photo': (4374.5, 5, 802.5, 137, 20), 'kitte_plaza': (4424.5, 2.7, 802.5, 178, 26), 'kitte_low': (4388.5, 2.7, 834.5, 118, 8), 'kitte_air': (4350.5, 66, 806.5, 122, -20)}
 AKA = (2740, 280, 2910, 460)                  # 赤煉瓦文化館の予想図で使う範囲。名前は aka_ で始める
-VIEW |= {'aka_front': (2834.5, 4, 367.5, 226, 17), 'aka_door': (2843.5, 5, 385.5, 257, 13), 'aka_north': (2811.5, 4, 361.5, 168, 14), 'aka_nw': (2799.5, 3, 368.5, 145, 18), 'aka_torii': (2801.5, 2.7, 366.5, 175, 8), 'aka_air': (2838.5, 27, 366.5, 228, -30), 'aka_back': (2801.5, 24, 411.5, 38, -28), 'aka_yard': (2838.5, 7, 408.5, 292, -2), 'aka_cross': (2838.5, 44, 392.5, 330, -42),
+VIEW |= {'aka_front': (2834.5, 4, 367.5, 226, 17), 'aka_door': (2843.5, 5, 385.5, 257, 13), 'aka_north': (2811.5, 4, 361.5, 168, 14), 'aka_nw': (2799.5, 3, 368.5, 145, 18), 'aka_signal': (2823.5, 2.7, 379.5, 335, 14), 'aka_signal2': (2777.5, 2.7, 349.5, 62, 12), 'aka_torii': (2801.5, 2.7, 366.5, 175, 8), 'aka_air': (2838.5, 27, 366.5, 228, -30), 'aka_back': (2801.5, 24, 411.5, 38, -28), 'aka_yard': (2838.5, 7, 408.5, 292, -2), 'aka_cross': (2838.5, 44, 392.5, 330, -42),
          'aka_genkan': (2823.5, 4.7, 387.5, 255, 0), 'aka_office': (2826.5, 4.7, 397.5, 330, -4), 'aka_cafe': (2813.5, 4.7, 385.5, 330, 0), 'aka_hall': (2818.5, 4.7, 390.2, 290, 14), 'aka_hall2': (2817.5, 10.7, 391.5, 325, 5), 'aka_meeting': (2826.5, 10.7, 397.5, 320, -3), 'aka_basement': (2826.5, .7, 396.5, 320, -3), 'aka_tower': (2818.8, 16.6, 384.8, 60, 0)}
 A = None
 def region(r):
@@ -46,11 +46,12 @@ def world():
         for x, z in b['cells']:
             if X0 <= x < X1 and Z0 <= z < Z1:
                 for y in range(1, min(b['h'], YM-1-LOW)+1): v[((y+LOW)*WZ+z-Z0)*WX+x-X0] = r if y == b['h'] else f if y % 4 in (2, 3) and (x+z) % 5 else w
-    for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+json.load(open(f'{BC.D}/street_expect.json'))['blocks']+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
+    street = json.load(open(f'{BC.D}/street_expect.json')); lens = [[x, y, z, f'lens_{b}[face={f}]'] for x, y, z, f, b in street.get('frames', [])]
+    for x, y, z, b in json.load(open(f'{BC.D}/subway_expect.json'))['blocks']+street['blocks']+lens+json.load(open(f'{BC.D}/landmark_expect.json'))['blocks']:
         if X0 <= x < X1 and Z0 <= z < Z1 and 0 <= y+LOW < YM: v[((y+LOW)*WZ+z-Z0)*WX+x-X0] = 0 if b.startswith('light[') else n(b)
     return bytes(v), names
 def init(v, names, r):
-    global A; region(r); base = [n.split('[')[0] for n in names]; A = v, [COL.get(n, (255, 0, 255)) for n in base], [n in CLEAR and not n.endswith('_bars') for n in base], [n in GLOW or n.endswith('lantern') for n in base], [shape(n) for n in names]
+    global A; region(r); base = [n.split('[')[0] for n in names]; A = v, [COL.get(n, (255, 0, 255)) for n in base], [n in CLEAR and not n.endswith('_bars') for n in base], [n in GLOW or n.endswith('lantern') or n.startswith('lens_') for n in base], [shape(n) for n in names]
 def ray(o, d):
     v, col, clear, glow, form = A; p = [int(math.floor(a)) for a in (o[0]-X0, o[1]+LOW, o[2]-Z0)]; f = (o[0]-X0, o[1]+LOW, o[2]-Z0); s = [1 if a > 0 else -1 for a in d]; T = [abs(1/a) if a else 1e9 for a in d]
     t = [((c+1-q) if a > 0 else (q-c))*k for c, q, a, k in zip(p, f, d, T)]; ax = 0; acc = [0, 0, 0]; k = 1.0; last = 0; dist = 0; R = (WX, YM, WZ)

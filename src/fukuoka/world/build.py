@@ -23,7 +23,7 @@ def main(d, java, cpfile):
             print(p, '完成 %.0f秒' % (time.time()-T), s.cmd('forceload query', 'orce loaded'), flush=True)
         # 遊び始めの状態を整える。敵も動物も自然には湧かない
         for c in ('gamerule spawn_monsters false', 'gamerule spawn_mobs false', 'gamerule spawn_patrols false', 'gamerule spawn_phantoms false', 'gamerule spawn_wandering_traders false', 'gamerule respawn_radius 0',
-                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 78 -10', 'kill @e[type=!player]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in ORDER)):
+                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 78 -10', 'kill @e[type=!player,tag=!fukuoka_signal]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in ORDER)):
             print(c, '→', s.cmd(c, r'INFO\]', 15), flush=True)
         s.cmd('forceload add '+board.AREA); time.sleep(3)
         for c in board.commands(): s.cmd(c)
