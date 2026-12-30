@@ -6,13 +6,14 @@ from fukuoka.paths import D
 from fukuoka.city import build as C
 from fukuoka.landmarks.common import NBT, V
 from fukuoka.landmarks.akarenga import build as akarenga
+from fukuoka.landmarks.akarenga_town import build as akarenga_town
 from fukuoka.landmarks.canal_city import build as canal_city
 from fukuoka.landmarks.hakata_station import build as hakata_station
 from fukuoka.landmarks.kitte_hakata import build as kitte_hakata
 from fukuoka.landmarks.ohori_park import build as ohori_park
 from fukuoka.landmarks.one_fukuoka_bldg import build as one_fukuoka_bldg
 from fukuoka.world.datapack import write
-PARTS = {'kitte': kitte_hakata.kitte, 'park': ohori_park.park, 'station': hakata_station.station, 'one': one_fukuoka_bldg.one_fukuoka, 'canal': canal_city.canal, 'akarenga': akarenga.akarenga}      # 新しい場所を足すときは、ここに加える
+PARTS = {'kitte': kitte_hakata.kitte, 'park': ohori_park.park, 'station': hakata_station.station, 'one': one_fukuoka_bldg.one_fukuoka, 'canal': canal_city.canal, 'akarenga': akarenga.akarenga, 'town': akarenga_town.town}      # 新しい場所を足すときは、ここに加える
 
 def part(name):
     V.clear(); NBT.clear()                    # 同じプロセスで続けて作ることがある

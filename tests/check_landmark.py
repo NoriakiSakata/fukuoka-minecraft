@@ -23,7 +23,12 @@ def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1,
 for p, v in V.items():
     if v.startswith('rail') and soft((p[0], p[1]-1, p[2])): err.append((p, '線路が浮いている'))
     if v.split('[')[0] in SOFT-{'air', 'light', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in (('farmland',) if v.split('[')[0] in ('wheat', 'carrots', 'potatoes', 'beetroots') else ('grass_block', 'dirt')): err.append((p, v, '草花の足元'))
-def reach(start, box):
+AWAY = dict(east=(1, 0), west=(-1, 0), north=(0, -1), south=(0, 1))
+def shut(p, q):
+    """pから隣のqへ行くとき、閉じた扉の板が間にあるか。板は、facingの反対側の端にある"""
+    way = lambda c: AWAY[V[c].split('facing=')[1].split(',')[0]] if '_door[' in V.get(c, '') and 'open=false' in V[c] else None
+    d = q[0]-p[0], q[2]-p[2]; return way(p) == (-d[0], -d[1]) or way((p[0]+d[0], q[1], p[2]+d[1])) == d
+def reach(start, box, lock=False):
     seen = {start}; st = [start]
     if not stand(*start): err.append((start, '出発点に立てない'))
     while st:
@@ -32,6 +37,7 @@ def reach(start, box):
             for dy in (0, 1, -1):
                 n = (x+dx, y+dy, z+dz)
                 if n in seen or not (box[0] <= n[0] < box[2] and box[1] <= n[2] < box[3]) or not stand(*n): continue
+                if lock and shut((x, y, z), n): continue
                 if dy == 1 and not soft((x, y+2, z)) or dy == -1 and not soft((n[0], n[1]+2, n[2])): continue
                 seen.add(n); st.append(n)
     return seen
@@ -46,7 +52,7 @@ f = reach((4467, 57, 783), (4455, 700, 4530, 815)); top = {'屋上の鉄道神�
 o = reach((2585, 1, 585), (2560, 575, 2690, 710)); one = {'ワンビルの北西の入口': (2589, 1, 598), 'ワンビルの西の入口': (2599, 1, 657), 'ワンビルの北の歩道': (2616, 1, 577), 'ワンビルの南の歩道': (2633, 1, 683), 'ピクセル・ツリーの前': (2604, 1, 692), 'ピクセル・ツリーの裏': (2608, 1, 685)}
 a = reach((2836, 1, 371), (2792, 366, 2850, 412)); aka = {'赤煉瓦文化館の玄関の前': (2825, 3, 387), '赤煉瓦文化館の西の参道': (2809, 1, 398), '石の鳥居の下': (2803, 1, 379)}
 _soft = soft; soft = lambda p: _soft(p) or V.get(p, '').endswith('_carpet') or 'open=true' in V.get(p, '') or '_door[' in V.get(p, '')      # 赤煉瓦文化館の中は、扉と、壁に貼った薄い板と、じゅうたんを通れる
-i = reach((2836, 1, 371), (2792, 366, 2850, 412)); soft = _soft
+i = reach((2836, 1, 371), (2792, 366, 2850, 412)); shy = reach((2836, 1, 371), (2792, 366, 2850, 412), True); soft = _soft      # shyは、扉を1つも開けずに行ける所
 rooms = {'赤煉瓦文化館の玄関': (2822, 3, 387), '赤煉瓦文化館の階段室': (2817, 3, 389), '赤煉瓦文化館の事務室': (2824, 3, 394), '赤煉瓦文化館のカフェ': (2812, 3, 384), '赤煉瓦文化館の談話室': (2818, 3, 385), '赤煉瓦文化館の裏玄関': (2816, 3, 394), '赤煉瓦文化館の支店長室': (2818, 3, 398),
          '赤煉瓦文化館の2階の階段室': (2817, 9, 388), '赤煉瓦文化館の医員室': (2811, 9, 384), '赤煉瓦文化館の診査室': (2818, 9, 385), '赤煉瓦文化館の会議室': (2823, 9, 393), '赤煉瓦文化館の屋根裏': (2814, 14, 388), '赤煉瓦文化館の塔屋': (2818, 15, 385),
          '赤煉瓦文化館の地下の事務室の下': (2824, -1, 395), '赤煉瓦文化館の地下の応接室の下': (2812, -1, 384)}
@@ -54,6 +60,8 @@ for t, s in ((T, r), (u, q), (w, m), (one, o), (aka, a), (rooms, i), (top, f)):
     for k, p in t.items():
         hit = any((p[0]+a, p[1], p[2]+c) in s for a in (-1, 0, 1) for c in (-1, 0, 1)); print(k, '歩ける' if hit else '行けない')
         if not hit: err.append((k, p, '行けない'))
+leak = [k for k, p in rooms.items() if any((p[0]+a, p[1], p[2]+c) in shy for a in (-1, 0, 1) for c in (-1, 0, 1))]; print('赤煉瓦文化館で、扉を使わずに入れる部屋', leak)
+if leak: err.append(('扉を使わずに入れる', leak))
 # エレベーターの2階と屋上の扉は、床から3マス空いていて、外に立てる
 for z in (778, 779, 781, 782, 784, 785, 787, 788):
     for y in (10, 57):
