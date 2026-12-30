@@ -1,5 +1,5 @@
 """赤煉瓦文化館の中。部屋の並び、階段とらせん階段の位置、受付の窓口、暖炉は平面図と写真から。家具の数と置き方、地下は推定。
-1階: 玄関(白黒の大理石)、階段室、応接室(カフェ)、談話室、事務室(エンジニアカフェ)、支店長室、裏玄関。2階: 医員室、診査室、会議室。"""
+1階: 玄関(白い大理石)、階段室、応接室(カフェ)、談話室、事務室(エンジニアカフェ)、支店長室、裏玄関。2階: 医員室、診査室、会議室。"""
 from fukuoka.landmarks.akarenga.parts import BOARD, bars, col, flap, neg, slab, stairs, step
 from fukuoka.landmarks.akarenga.plan import L1, L2, S1, S2, at, edge, opening
 from fukuoka.landmarks.common import NB4, V
@@ -32,7 +32,7 @@ def floors():
             for c in opening(L, p, a, b): V[c[0], y, c[1]] = 'polished_andesite' if y == 2 else 'smooth_sandstone'
     for c, k in L1.items():
         x, z = c
-        if k == 'genkan': V[x, 2, z] = 'polished_diorite' if (x+z) % 2 else 'polished_blackstone'
+        if k == 'genkan': V[x, 2, z] = 'polished_diorite'      # 本物は白い大理石。壁ぎわの灰色のふちは1mより細いので省く
         elif k in FLOOR1: V[x, 2, z] = FLOOR1[k]
         if L2.get(c) in FLOOR2: V[x, 8, z] = FLOOR2[L2[c]]
 def plaster(L, S, y, used):
