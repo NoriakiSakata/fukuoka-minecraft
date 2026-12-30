@@ -20,7 +20,12 @@ OFFICE = (('light_gray_concrete', 'smooth_stone', GLASS, 'ribbon', 8), ('white_c
 HOME = (('white_terracotta', 'white_concrete', GLASS, 'balcony', 6), ('smooth_quartz', 'light_gray_concrete', GLASS, 'balcony', 5), ('light_gray_terracotta', 'white_concrete', GLASS, 'balcony', 6), ('terracotta', 'smooth_quartz', GLASS, 'balcony', 7), ('white_concrete', 'light_gray_concrete', GLASS, 'balcony', 5))
 KNOWN = {'bldg_3c770d1b': 'hotel', 'bldg_8ac09921': 'kaikan', 'bldg_0b02eb6e': 'white', 'bldg_11bbb01c': 'parking', 'bldg_19e33f4d': 'small', 'bldg_d0d42fe4': 'dark', 'bldg_a1de6094': 'river', 'bldg_ea4de5c0': 'post', 'bldg_1b353c75': 'sand'}
 # 天神ブリッククロス。北棟18階86m、南棟13階67m。敷地の形は道路の縁と空中写真から
-NORTH, SOUTH = area([(2703, 440), (2748, 415), (2755, 446), (2710, 459)]), area([(2747, 474), (2765, 468), (2776, 509), (2753, 515)])
+BC_NORTH, BC_SOUTH = ((2703, 440), (2748, 415), (2755, 446), (2710, 459)), ((2747, 474), (2765, 468), (2776, 509), (2753, 515))
+NORTH, SOUTH = area(BC_NORTH), area(BC_SOUTH)
+
+# 作り込みの地図の記録。KNOWN に足した建物は「写真に合わせた」、ほかに整えた建物は「写真が足りない」になる
+STATUS = [dict(name='天神ブリッククロス', level='photo', shape=BC_NORTH, move=(-108, -40)), dict(name='天神ブリッククロス南棟', level='photo', shape=BC_SOUTH, label=False),
+          dict(name='赤煉瓦の周りの写真を見たビル', level='photo', ids=tuple(i[5:] for i in KNOWN), label=False), dict(name='赤煉瓦の周りのそのほかのビル', level='guess', ids=lambda B: [b['id'][5:13] for b, kind in targets(B) if not kind], key=(CENTER, REACH, SKIP), label=False)]
 
 def axis(p):
     """いちばん長い辺の向き"""
@@ -112,12 +117,16 @@ def brick_cross(g, rnd):
         rooftop(S, h, rnd, st); out.append(len(S))
     return out
 
-def town(B, g):
-    foot = {b['id']: conv(b['foot'][0])[0] for b in json.load(open(f'{D}/bldg.json')) if b['foot']}; n = {}; rnd = random.Random(1984)
+def targets(B):
+    """整える建物と、写真を見て決めた型の名前(写真がなければNone)。作り込みの地図(render/progress.py)でも使う"""
     for b in B:
         S = b['cells']; m = sum(x for x, z in S)/len(S), sum(z for x, z in S)/len(S); i = b['id'][:13]
         if math.dist(m, CENTER) > REACH or i in SKIP or len(S) < 40 or b['h'] < 7 or not all(0 <= x < W for x, z in S): continue
-        r = random.Random(b['id']); kind = KNOWN.get(i); st = STYLE[kind] if kind else r.choice(HOME if str(b['u']) in ('411', '412', '413', '414', '415') else OFFICE); fl = b['fl'] if 3 <= b['h']/b['fl'] <= 5.5 else max(1, round(b['h']/3.6)); fl = min(fl, max(1, b['h']//3))
+        yield b, KNOWN.get(i)
+def town(B, g):
+    foot = {b['id']: conv(b['foot'][0])[0] for b in json.load(open(f'{D}/bldg.json')) if b['foot']}; n = {}; rnd = random.Random(1984)
+    for b, kind in targets(B):
+        S = b['cells']; r = random.Random(b['id']); st = STYLE[kind] if kind else r.choice(HOME if str(b['u']) in ('411', '412', '413', '414', '415') else OFFICE); fl = b['fl'] if 3 <= b['h']/b['fl'] <= 5.5 else max(1, round(b['h']/3.6)); fl = min(fl, max(1, b['h']//3))
         t = axis([tuple(p) for p in foot[b['id']]]); n[kind or st[3]] = n.get(kind or st[3], 0)+1
         if kind == 'hotel': riverside.hotel(S, b['h'], fl, st, t, r, skin); continue
         skin(S, b['h'], fl, st, t, r)

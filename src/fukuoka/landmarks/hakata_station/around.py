@@ -64,6 +64,8 @@ WALLS = {'7515afd3': bronze, '64c28f1e': bronze, 'da401c9a': brick, 'f8ecbf5e': 
          'a44785b0': pink, 'a52a1494': dark_glass, 'c3622f0a': cream, 'e273e261': cream, '784f7f5e': cream, '2e3947fe': pale,
          '8772fb9a': navy, 'e42c2e9b': charcoal, '015969d6': small, '9ef3282a': sand, 'bf01953b': tower}
 
+STATUS = [dict(name='博多駅の広場を囲むビル', level='photo', ids=tuple(WALLS), label=False)]      # 作り込みの地図の記録。WALLS に足すと地図にも出る
+
 def walls(V, by):
     """駅や広場で先に置いたブロックには重ねない"""
     n = 0

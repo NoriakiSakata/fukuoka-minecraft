@@ -3,6 +3,7 @@ import math, random
 from fukuoka.city import build as C
 from fukuoka.landmarks.common import NB4, V, col, dist, edge, put
 from fukuoka.landmarks.ohori_park.parts import floor, note
+STATUS = [dict(name='日本庭園の建物', level='guess', ids=('683d1b4a',), label=False)]      # 作り込みの地図(render/progress.py)の記録
 GATE = (657, 1477)
 
 def garden(G, build, walk):

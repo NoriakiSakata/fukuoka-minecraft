@@ -69,6 +69,7 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | `python3 main.py pack` | サーバーで街を建てて、配布ZIPを作る |
 | `python3 main.py check server` | 配布ZIPをサーバーで開いて検査する |
 | `python3 main.py render` | 立体図、間取り図、地図を `data/figures/` に描く |
+| `python3 main.py progress` | どこまで作り込んだかの地図(`assets/progress.png`)を描く。記録が変わったときは `build landmark` のあとに自動で描き直す |
 | `python3 main.py view 出力先 plaza` | 見る場所の名前を付けて、予想図を描く |
 
 ### 検査と配布ZIP作りの準備
@@ -101,4 +102,4 @@ Python 3 と Pillow が必要です。確認した環境は macOS、Python 3.14�
 | `weekly/` | ランドマークを週に1つ作るときの手順書と、準備、予想図、確認用のワールドのプログラム |
 | `tests/` | 検査。`server/` は配布ZIPをサーバーで開いて調べるもの |
 
-新しい建物を足すときは、`landmarks/` に建物の名前のフォルダ(英小文字と `_`)と `build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。大きくなったら、同じフォルダの中で外装や内装に分けます。隣と敷地をゆずり合う建物は、隣の `build.py` から呼び出します。
+新しい建物を足すときは、`landmarks/` に建物の名前のフォルダ(英小文字と `_`)と `build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。大きくなったら、同じフォルダの中で外装や内装に分けます。隣と敷地をゆずり合う建物は、隣の `build.py` から呼び出します。作った建物の番号と段階は、同じファイルの `STATUS` に書きます。`build landmark` を動かすと、READMEの作り込みの地図にも反映されます。書き方と段階は `src/fukuoka/render/progress.py` にあります。

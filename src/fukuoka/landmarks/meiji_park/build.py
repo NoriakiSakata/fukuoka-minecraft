@@ -3,6 +3,7 @@
 名前、ロゴ、店は作らない。"""
 import math, random
 from fukuoka.landmarks.common import NB4, col, edge, lot, shrink
+STATUS = [dict(name='明治公園', level='photo', ids=('37c2717e',), shape=((4263, 873), (4271, 852), (4292, 851), (4292, 878), (4284, 884), (4272, 884), (4263, 881)), move=(10, 30))]      # 作り込みの地図(render/progress.py)の記録
 LG = 'light_gray_stained_glass'
 PARK = (4265, 910)                            # 敷地の中の1点
 

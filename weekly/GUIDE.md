@@ -48,6 +48,7 @@ python3 main.py build street & python3 main.py build landmark & wait
 - `src/fukuoka/landmarks/建物の名前/build.py` を作り、`landmarks/build.py` の `PARTS` に加えます。ゲームで見に行く場所(`view`)も1つ以上決めます。
 - 予想図の見る場所は、`src/fukuoka/render/look.py` の `VIEW` に足します。博多駅から離れた場所は、`OHORI` のように範囲も決めます。
 - 位置は、PLATEAUの建物の輪郭と `assets/areas.json` で確かめます。座標の変換は `src/fukuoka/source/geo.py` を使います。
+- 建物の番号と段階を、同じファイルの `STATUS` に書きます(書き方は `src/fukuoka/render/progress.py`)。写真に合わせたら `photo`、写真が足りなければ `guess`、内装も作ったら `partial` か `inside` です。`build landmark` で `assets/progress.png` が描き直されるので、一緒にコミットします。
 - **作るのは外側だけ**です。内装や細かい装飾は、PRに「次にできること」として書きます。
 - 輪郭と高さは、データがある所はPLATEAUに合わせます。
 - 企業のロゴ、店名、美術作品は再現しません。

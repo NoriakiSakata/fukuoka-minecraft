@@ -4,6 +4,7 @@ import math
 from fukuoka.city import build as C
 from fukuoka.landmarks.common import V, edge
 from fukuoka.source.analyze import W
+STATUS = [dict(name='中洲の川ぞいのホテル', level='photo', ids=('26174dc9', '45afc2f4',), label=False)]      # 作り込みの地図(render/progress.py)の記録
 BLUE, GOLD = 'bldg_26174dc9', 'bldg_45afc2f4'
 ALONG, RIVER = (.73, .68), (-.68, .73)         # 川にそう向きと、川を向く向き
 

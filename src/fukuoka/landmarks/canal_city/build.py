@@ -5,6 +5,7 @@
 import math
 from fukuoka.city import build as C
 from fukuoka.landmarks.common import NB4, V, col, edge
+STATUS = [dict(name='キャナルシティ', level='photo', ids=('facadebf', '6ea15d36',))]      # 作り込みの地図(render/progress.py)の記録
 MALL, HOTEL = 'bldg_facadebf', 'bldg_6ea15d36'
 DRUM = (3612.5, 858.5)                         # 円筒の中心
 BOXH = 47                                      # PLATEAUの箱の高さ

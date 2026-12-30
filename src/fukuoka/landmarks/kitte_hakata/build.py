@@ -4,6 +4,7 @@ s=北西の角からの長さ、d=ガラス面からの深さ で考える。北
 import json
 from fukuoka.landmarks.common import NB4, V, edge, sign
 from fukuoka.paths import D
+STATUS = [dict(name='KITTE博多', level='photo', ids=('96db5ba4',))]      # 作り込みの地図(render/progress.py)の記録
 ID, STATION = 'bldg_96db5ba4', 'bldg_46d02246'
 LOW, TOP, CROWN = 13, 53, 57                   # 上の軒の高さ、屋根、角のガラスの上端
 PITCH, ROOM, BACK = 5, 7, 3                    # 階の高さ、見える部屋の奥行き、低い階が引っ込む深さ

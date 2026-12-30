@@ -7,6 +7,8 @@ from fukuoka.landmarks.akarenga import interior, site
 from fukuoka.landmarks.akarenga.parts import BASE, BOARD, CU, CUT, DARK, RED, SLATE, STONE, bars, col, linked, neg, post, slab, stairs, step
 from fukuoka.landmarks.akarenga.plan import DOME, L1, S1, S2, TOWER, TURRET, edge, rim_at
 from fukuoka.landmarks.common import NB4, V
+STATUS = [dict(name='赤煉瓦文化館', level='inside', ids=('f375a460',), move=(112, -22)),
+          dict(name='赤煉瓦文化館の便所', level='guess', ids=('63fd62e1',), label=False)]      # 作り込みの地図(render/progress.py)の記録
 ID, SHED = 'bldg_f375a460', 'bldg_63fd62e1'   # 本館と、南の便所
 EAVE = 14                                     # 軒の高さ(PLATEAUで13.6m)
 BANDS = (3, 7, 9)                             # 白い石の帯
