@@ -4,8 +4,8 @@ from fukuoka.paths import D, PACKS
 from fukuoka.city import build as C
 from fukuoka.city.blocks import fill, merge, to_rows
 
-def write(V, NBT, name, flag, title, describe, extra, done, tall=False):
-    """name=関数の置き場所 flag=進み具合を覚える名前 extra=追加の関数 tall=同じ形が縦に続くとき、1つの箱にまとめる"""
+def write(V, NBT, name, flag, title, describe, extra, done, tall=False, entities={}):
+    """name=関数の置き場所 flag=進み具合を覚える名前 extra=追加の関数 tall=同じ形が縦に続くとき、1つの箱にまとめる entities=ブロックのあとに置く額縁など。{場所: コマンドの並び}"""
     C.P = P = f'fukuoka:{name}'; OUT = f'{D}/build/fukuoka_{name}'
     # ---- 160m区画ごとの関数にする
     T = C.T; by = collections.defaultdict(lambda: collections.defaultdict(list)); direct = collections.defaultdict(list)
@@ -13,6 +13,8 @@ def write(V, NBT, name, flag, title, describe, extra, done, tall=False):
         k = (x//T, z//T)
         if (x, yy, z) in NBT: direct[k].append(f'setblock {x} {yy} {z} {b}{NBT[x, yy, z]} strict')
         else: by[k][yy, b].append((x, z))
+    things = collections.defaultdict(set)
+    for (x, _, z), cs in entities.items(): direct[x//T, z//T] += cs; things[x//T, z//T].add((x//16, z//16)); by[x//T, z//T]
     order = sorted(by, key=lambda k: (k[0], k[1])); secs = []
     for k in order:
         L = []; R = collections.defaultdict(list)
@@ -25,7 +27,7 @@ def write(V, NBT, name, flag, title, describe, extra, done, tall=False):
             for q in ys[1:]+[None]:
                 if q != p+1: L += fill(r[0], y0, r[1], r[2], p, r[3], b); y0 = q
                 p = q
-        secs.append((L, direct[k], {(x//16, z//16) for g in by[k].values() for x, z in g}))
+        secs.append((L, direct[k], {(x//16, z//16) for g in by[k].values() for x, z in g} | things[k]))
     F = {}; say = C.say; N = len(secs); total = sum(len(a)+len(b) for a, b, _ in secs)
     names = [f't{k:03}/{q}' for k in range(N) for q in ('w', 'p')]
     F['start'] = ['scoreboard objectives add fukuoka dummy', 'execute unless score #city fukuoka matches 1 run return run '+say('先に /function fukuoka:city/start で街を作ってください', 'red'),

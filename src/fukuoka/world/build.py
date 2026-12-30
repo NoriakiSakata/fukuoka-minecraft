@@ -23,7 +23,7 @@ def main(d, java, cpfile):
             print(p, '完成 %.0f秒' % (time.time()-T), s.cmd('forceload query', 'orce loaded'), flush=True)
         # 遊び始めの状態を整える。敵も動物も自然には湧かない
         for c in ('gamerule spawn_monsters false', 'gamerule spawn_mobs false', 'gamerule spawn_patrols false', 'gamerule spawn_phantoms false', 'gamerule spawn_wandering_traders false', 'gamerule respawn_radius 0',
-                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 78 -10', 'kill @e[type=!player]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in ORDER)):
+                  'time set 1000', 'weather clear', f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} 78 -10', 'kill @e[type=!player,tag=!fukuoka_signal]', 'scoreboard objectives remove fukuoka', *(f'datapack disable "file/fukuoka_{p}.zip"' for p in ORDER)):
             print(c, '→', s.cmd(c, r'INFO\]', 15), flush=True)
         s.cmd('forceload add '+board.AREA); time.sleep(3)
         for c in board.commands(): s.cmd(c)
@@ -32,7 +32,7 @@ def main(d, java, cpfile):
         for c in horses.commands(): s.cmd(c)
         print('馬', s.cmd('execute if entity @e[tag=fukuoka_horse]', 'Test '), flush=True)
         print('案内板の額縁', s.cmd('execute if entity @e[tag=fukuoka_board]', 'Test '), flush=True); s.cmd('forceload remove all')
-        s.cmd('save-all flush', 'Saved the game', 120); bad = [l for l in s.log if re.search('ERROR|Exception|Incorrect|Unknown|<--', l)]; print('エラーの記録', len(bad), bad[:3])
+        s.cmd('save-all flush', 'Saved the game', 120); bad = [l for l in s.log if re.search('ERROR|Exception|Incorrect|Unknown|Serialization|<--', l)]; print('エラーの記録', len(bad), bad[:3])
     finally: s.stop()
     im, _ = update_map.draw(f'{d}/world'); im.save(f'{ASSETS}/board.png'); board.write_maps(f'{d}/world', im)      # できた街を読んで地図を描く
     print('%.0f秒' % (time.time()-T), subprocess.run(['du', '-sm', f'{d}/world'], capture_output=True, text=True).stdout.split()[0], 'MB')
