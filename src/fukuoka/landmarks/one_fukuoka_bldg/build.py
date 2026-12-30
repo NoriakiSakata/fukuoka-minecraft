@@ -7,6 +7,7 @@ from fukuoka.city import build as C
 from fukuoka.landmarks.common import NB4, V, col, edge
 from fukuoka.landmarks.one_fukuoka_bldg.trees import ART, pixel_tree, street_tree
 from fukuoka.source.analyze import W
+STATUS = [dict(name='ワンビル', level='photo', ids=('d0925b64',), shape=((2580.4, 593.4), (2642.8, 575.2), (2669.7, 667.4), (2607.3, 685.6)))]      # 作り込みの地図(render/progress.py)の記録
 SEED = (2620, 655)                            # 敷地の中の1点
 O, DIR = (2580.4, 593.4), (7, 24)             # 北西の角と、西の壁が延びる向き(南へ)
 LEN, WID, BAY, OUT = 96, 65, 8, 3             # 塔の南北と東西、柱の間隔、低層部の張り出し

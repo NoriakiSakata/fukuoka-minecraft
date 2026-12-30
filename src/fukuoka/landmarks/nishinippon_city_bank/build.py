@@ -3,6 +3,7 @@
 名前、ロゴ、置かれた美術作品は作らない。"""
 import math
 from fukuoka.landmarks.common import NB4, col, edge, lot, rounded, shrink
+STATUS = [dict(name='西日本シティビル', level='photo', shape=((4298, 871), (4299, 851), (4303, 800), (4310, 795), (4323, 795), (4349, 797), (4357, 805), (4356, 836), (4353, 876), (4345, 884), (4312, 883), (4303, 881)), move=(0, -6))]      # 作り込みの地図(render/progress.py)の記録
 GG = 'gray_stained_glass'
 LB = 'light_blue_stained_glass'
 LG = 'light_gray_stained_glass'

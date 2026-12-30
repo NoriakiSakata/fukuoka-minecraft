@@ -19,7 +19,12 @@ OFFICE = (('light_gray_concrete', 'smooth_stone', GLASS, 'ribbon', 8), ('white_c
 HOME = (('white_terracotta', 'white_concrete', GLASS, 'balcony', 6), ('smooth_quartz', 'light_gray_concrete', GLASS, 'balcony', 5), ('light_gray_terracotta', 'white_concrete', GLASS, 'balcony', 6), ('terracotta', 'smooth_quartz', GLASS, 'balcony', 7), ('white_concrete', 'light_gray_concrete', GLASS, 'balcony', 5))
 KNOWN = {'bldg_3c770d1b': 'hotel', 'bldg_8ac09921': 'kaikan', 'bldg_0b02eb6e': 'white', 'bldg_11bbb01c': 'parking', 'bldg_19e33f4d': 'small', 'bldg_d0d42fe4': 'dark', 'bldg_a1de6094': 'river', 'bldg_ea4de5c0': 'post', 'bldg_1b353c75': 'sand'}
 # 天神ブリッククロス。北棟18階86m、南棟13階67m。敷地の形は道路の縁と空中写真から
-NORTH, SOUTH = area([(2703, 440), (2748, 415), (2755, 446), (2710, 459)]), area([(2747, 474), (2765, 468), (2776, 509), (2753, 515)])
+BC_NORTH, BC_SOUTH = ((2703, 440), (2748, 415), (2755, 446), (2710, 459)), ((2747, 474), (2765, 468), (2776, 509), (2753, 515))
+NORTH, SOUTH = area(BC_NORTH), area(BC_SOUTH)
+
+# 作り込みの地図の記録。KNOWN に足した建物は「写真に合わせた」、ほかに整えた建物は「写真が足りない」になる
+STATUS = [dict(name='天神ブリッククロス', level='photo', shape=BC_NORTH, move=(-108, -40)), dict(name='天神ブリッククロス南棟', level='photo', shape=BC_SOUTH, label=False),
+          dict(name='赤煉瓦の周りの写真を見たビル', level='photo', ids=tuple(i[5:] for i in KNOWN), label=False), dict(name='赤煉瓦の周りのそのほかのビル', level='guess', ids=lambda B: [b['id'][5:13] for b, kind in targets(B) if not kind], key=(CENTER, REACH, SKIP), label=False)]
 
 def axis(p):
     """いちばん長い辺の向き"""

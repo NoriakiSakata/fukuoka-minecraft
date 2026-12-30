@@ -2,6 +2,8 @@
 import math
 from fukuoka.landmarks.common import NB4, V, col, dist, edge, put, shrink
 from fukuoka.landmarks.ohori_park.parts import clear, door, find, floor, grow, lamps, note, table, walls
+STATUS = [dict(name='福岡市美術館', level='partial', ids=('7d1619d9', '5bc244f3',), move=(-20, -58)),
+          dict(name='能楽堂', level='partial', ids=('84735da3',), move=(0, 42))]      # 作り込みの地図(render/progress.py)の記録
 TILE = lambda x, z: 'black_terracotta' if (x*7+z*3) % 11 == 0 else 'red_terracotta'
 
 def museum(B, lot):

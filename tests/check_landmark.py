@@ -60,11 +60,12 @@ for z in (778, 779, 781, 782, 784, 785, 787, 788):
         if not all(soft((4468, y+k, z)) for k in range(3)) or not stand(4467, y, z): err.append(((4468, y, z), 'エレベーターから出られない'))
 # 島づたいに歩いているか(園路を通らずに南岸へ着けるか)
 if not any(p[2] == 1120 and 380 < p[0] < 490 for p in q): err.append('島を歩けない')
-# 手を入れた建物が、作り込みの地図の記録(assets/progress.json)に入っているか
-from fukuoka.render.progress import levels
+# 手を入れた建物が、作り込みの地図の記録(各ファイルの STATUS)に入っているか
+from fukuoka.render.progress import fresh, levels
 G = bytearray(g); BS = C.load_buildings(G); at = {c: i for i, x in enumerate(BS) for c in x['cells']}; known = levels(BS)[0]; put = {}
 for (x, y, z), v in V.items():
     if y > 0 and v != 'air' and (x, z) in at: put[at[x, z]] = put.get(at[x, z], 0)+1
 lost = [BS[i]['id'][:13] for i, n in put.items() if n >= 500 and BS[i]['h'] >= 5 and i not in known]; print('作り込みの地図の記録', len(known), 'もれ', lost)
-if lost: err.append(('assets/progress.json に記録がない', lost))
+if lost: err.append(('STATUS に記録がない', lost))
+if not fresh(): err.append('assets/progress.png が古い。python3 main.py progress で描き直す')
 print('1ティックの最大コマンド', busy, 'エラー', len(err), err[:6]); sys.exit(bool(err))

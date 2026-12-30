@@ -13,6 +13,8 @@ from fukuoka.landmarks.meiji_park import build as meiji_park
 from fukuoka.landmarks.nishinippon_city_bank import build as nishinippon_city_bank
 from fukuoka.landmarks.common import NB4, V, col, edge, sign, slim
 from fukuoka.source.analyze import W, spans
+STATUS = [dict(name='博多駅', level='partial', ids=('46d02246', '8f439747', 'd6bc56eb', '661edde1', 'fff0b66d', 'acf2ba9c', '65d2a2d0', 'b0d92def', 'bb30ac84', '7c0c9b99', '7ab1e217',)),
+          dict(name='筑紫口の駅ビル', level='photo', ids=('d1b9df65', 'c9d31724',), label=False)]      # 作り込みの地図(render/progress.py)の記録
 
 STREET = 3.4                                  # 駅前の地面の標高。ここをY=0とみなす
 sh = lambda z: round(-0.06*(z-700))           # 線路とホームは南へ行くほど西へ寄る。u = x-sh(z) で考える

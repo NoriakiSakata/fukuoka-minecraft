@@ -7,7 +7,7 @@
   python3 main.py check server         配布ZIPをサーバーで開いて検査する
   python3 main.py render               立体図、間取り図、地図を描く
   python3 main.py view <フォルダ> [名前…]   人の目の高さなどから見た予想図を描く
-  python3 main.py progress             どこまで作り込んだかの地図を assets/progress.png に描く
+  python3 main.py progress             どこまで作り込んだかの地図を assets/progress.png に描く(build landmark のあとは自動)
   python3 main.py map <ワールド>         案内板の地図を、今の街に合わせて描き直す
 """
 import os, shutil, subprocess, sys, time
@@ -54,6 +54,7 @@ def build(names):
         names = ([] if ready else ['source'])+['city', 'subway', 'street', 'landmark', 'board']
     for n in names:
         for m in BUILD[n]: print('--', m, flush=True); run(*module(m))
+    if 'landmark' in names: run(*module('render.progress'), '--if-changed')      # 記録が変わったら、作り込みの地図も描き直す
 def check(a):
     if a not in ([], ['server']): raise SystemExit(__doc__)
     if a:

@@ -3,6 +3,8 @@
 import math, random
 from fukuoka.landmarks.common import NB4, V, col, edge, put, shrink
 from fukuoka.landmarks.ohori_park.parts import clear, disk, door, find, floor, grow, lamps, note, table, walls
+STATUS = [dict(name='ボートハウス', level='partial', ids=('6a215358',), move=(10, 34)),
+          dict(name='大濠公園の店', level='partial', ids=('50086646', '60369b1d', '59098c98',), label=False)]      # 作り込みの地図(render/progress.py)の記録
 
 def boathouse(B, pond):
     """ボートハウス: 1階にカフェと売店、2階にレストラン。池へ張り出したテラスがある"""
