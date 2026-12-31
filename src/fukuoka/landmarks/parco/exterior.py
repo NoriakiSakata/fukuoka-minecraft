@@ -6,7 +6,8 @@ from fukuoka.landmarks.parco.shape import ANNEX, BRIDGE, LEN, MAIN, NEW, NEW_E, 
 from fukuoka.streets.fukuokaeki_dori.build import paving
 WHITE, JOINT, MINT, PANE, DARK, GREY = 'white_concrete', 'smooth_quartz', 'sea_lantern', 'glass', 'gray_stained_glass', 'light_gray_concrete'
 WING, LOW = 56, 21                            # 東の壁の南の端で低くなる所と、その高さ
-panel = lambda t, y: WHITE if y % 4 == 0 or round(t) % 6 == 0 else JOINT
+NIGHT = 'pearlescent_froglight[axis=y]'          # 板の目地に点々と付いた灯り。昼は白い板に見える
+panel = lambda t, y: NIGHT if y % 8 == 4 and round(t) % 6 == 3 and y > 8 else WHITE if y % 4 == 0 or round(t) % 6 == 0 else JOINT
 
 def side(c):
     """本館のどの面か。Cは交差点の丸い塔"""

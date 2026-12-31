@@ -4,6 +4,7 @@ import math
 from fukuoka.landmarks.common import SIDE, V, col, edge
 from fukuoka.landmarks.inside import furnish as F
 from fukuoka.landmarks.inside.engine import Level, around, box, flight, lights, side, use
+from fukuoka.landmarks.parco import shops
 from fukuoka.landmarks.parco.exterior import skin
 from fukuoka.landmarks.parco.shape import ANNEX, BRIDGE, FLOORS, NEW_E, NEW_FLOORS, SPLIT, at, uv
 G, C, B, M, R, S = ('雑貨', 'goods'), ('洋服', 'clothes'), ('コスメ', 'beauty'), ('キャラクター/グッズ', 'character'), ('レコード', 'music'), ('スポーツ', 'sports')
@@ -20,13 +21,14 @@ def plan(y):
     s, k = SHOPS[y], 'parco' if y >= 0 else 'parco_b1'; link = y in (16, 24); T = []
     halls = [box(11, 10, 31, 57), box(17, 56, 25, 96), box(-1, 26, 12, 38)]
     N = [box(11, 0, 21, 10), box(21, 0, 31, 10)]; W = [box(0, 0, 11, 13), box(0, 13, 11, 26)]
-    if y == 0: N = [box(11, 0, 18, 10), box(24, 0, 31, 10)]; halls += [box(18, 0, 24, 12), box(30, 0, 44, 14.5), box(26, 32, 44, 37), box(-1, 32, 15, 37), box(-1, 57.5, 44, 63)]
+    if y == 0: N = [box(11, 0, 18, 10), box(24, 0, 31, 10)]; halls += [box(18, 0, 24, 12), box(30, 0, 44, 14.5), box(26, 32, 44, 37), box(-1, 32, 15, 37), box(-1, 57.5, 44, SPLIT)]
     if link: W = [box(0, 0, 11, 11.8), box(0, 18, 11, 26)]; halls.append(box(-1, 11.8, 12, 18))
     if y == -5: halls.append(box(-1, 32, 15, 37))
     E = [box(31, 14.5, 43, 27), box(31, 27, 43, 42), box(31, 42, 43, 57)]
     if y == 0: E = [box(31, 14.5, 43, 32), None, box(31, 37, 43, 57)]
-    isle = [box(15, 14, 21, 26), box(21, 14, 27, 26), box(15, 44, 21, 53), box(21, 44, 27, 53)]; south = [box(0, 57, 17, 67.7), box(25, 57, 43, 67.7)] if y else [box(0, 63, 17, 74), box(25, 63, 43, 74)]
-    ann = [box(0, 67.7, 17, 81), box(0, 81, 17, 95), box(25, 67.7, 43, 81), box(25, 81, 43, 95)] if y else [box(0, 74, 17, 84), box(0, 84, 17, 95), box(25, 74, 43, 84), box(25, 84, 43, 95)]
+    isle = [box(15, 14, 21, 26), box(21, 14, 27, 26), box(15, 44, 21, 53), box(21, 44, 27, 53)]; south = [box(0, 57, 17, 67.7), box(25, 57, 43, 67.7)] if y else [box(0, SPLIT, 17, 77), box(25, SPLIT, 43, 77)]
+    if y == 4: south = [None, None]                                        # 1階の広場の上
+    ann = [box(0, 67.7, 17, 81), box(0, 81, 17, 95), box(25, 67.7, 43, 81), box(25, 81, 43, 95)] if y else [box(0, 77, 17, 86), box(0, 86, 17, 95), box(25, 77, 43, 86), box(25, 86, 43, 95)]
     A = [('', h, k, None) for h in halls]+[('', box(4, 26.5, 11, 31.5), 'lift', None), ('トイレ', box(0, 38, 11, 45), 'wc', None), (G[0], box(0, 45, 11, 57), G[1] if y > -5 else 'sweets', None)]
     rooms = N+[box(31, 0, 44, 14.5) if y else None]+E+isle+W+south+ann
     return A+[(n[0], b, n[1], None) for n, b in zip(s, rooms) if n and b]
@@ -52,13 +54,14 @@ def interior(MA, N, ground):
     L, K = {}, {}
     for y in FLOORS:
         use_ = MA if y >= 8 else MA-e; use_ = {c for c in use_ if uv(c)[1] < SPLIT} if y >= 28 else use_
+        if y == 4: use_ = use_-court(use_)                                 # 1階の広場は、2階の高さまで空ける
         L[y] = Level(y, 3, plan(y), F.STYLES, use_, hole if y in (0, 8, 12, 20, 24, 28) else set())
     for c in hole:                                                         # 下から2階分、3階分、4階分に分ける
         for y0, y1 in ((-4, 3), (5, 15), (17, 31)): col(c, y0, y1, 'air')
     for i, y in enumerate(NEW_FLOORS):
         h = (NEW_FLOORS+(29,))[i+1]-y-1; use_ = N if y >= 11 else N-en
         if y == -10: use_ = {c for c in use_ if c[1] > 632 and uv(c)[1] > 20}      # 北側は地下鉄の駅の上なので、作らない
-        K[y] = Level(y, h, new_plan(y), F.STYLES, use_)
+        K[y] = Level(y, h, new_plan(y), F.STYLES, use_, {c for c in N if -29.5 <= uv(c)[0] < -24.5 and 14.5 <= uv(c)[1] < 20} if y == 20 else set())      # 新館の4階と5階のあいだは吹き抜け
     skin(MA, N)
     for S, l, ring in ((MA, L[0], edge(MA-e)), (N, K[0], edge(N-en))):       # 1階の入口。通りに面した通路の端をあける
         for c in ring:
@@ -70,13 +73,51 @@ def interior(MA, N, ground):
                     if n in e or n in en: col(n, 1, 3, 'air')
     tunnel(MA, N, L, K, ground)
     for i, y in enumerate(FLOORS[:-1]):                                    # 上りの階段を、階ごとに向きを変えて並べる
-        n = FLOORS[i+1]-y; a = (17, 29.5, 'south') if i % 2 == 0 else (20.5, 38, 'north'); flight(*a, n, y, 2)
+        n = FLOORS[i+1]-y; a = (17, 29.5, 'south') if i % 2 == 0 else (20.5, 38, 'north'); glass_rail(*flight(*a, n, y, 2, wall='white_concrete'), a[2], n, y)
     for i, y in enumerate(NEW_FLOORS[:-1]):
-        n = NEW_FLOORS[i+1]-y; a = (-31.5, 23, 'south') if i % 2 == 0 else (-26.5, 33, 'north'); flight(*a, n, y, 2)
-    pillars(L, K)
-    for l in (*L.values(), *K.values()): F.furnish(l)
+        n = NEW_FLOORS[i+1]-y; a = (-31.5, 23, 'south') if i % 2 == 0 else (-26.5, 33, 'north'); glass_rail(*flight(*a, n, y, 2, wall='moss_block' if y < 0 else 'white_concrete'), a[2], n, y)      # 新館の地下は、横が緑の壁
+    pillars(L, K); concourse(MA); chandelier(hole, L)
+    for c in N:                                                            # 新館の5階の吹き抜け
+        if -29.5 <= uv(c)[0] < -24.5 and 14.5 <= uv(c)[1] < 20: V[c[0], 20, c[1]] = 'air'
+    for l in (*L.values(), *K.values()): shops.furnish(l)
     braces(MA-e); lights()
     return L, K
+def court(S): return {c for c in S if 57.5 <= uv(c)[1] < SPLIT and not 17 <= uv(c)[0] < 25}
+def concourse(MA):
+    """1階の南の広場。駅へ抜ける通り道で、上に広がる白い柱と、ふちの光る天井がある(写真)"""
+    A = court(MA-edge(MA)); rim = edge(A)
+    for c in A:
+        u, v = uv(c); x, z = c; V[x, 7, z] = 'sea_lantern' if c not in rim and (abs(v-59.5) < .6 or abs(v-65.7) < .6) else 'white_concrete'
+        inside_ = c not in rim or uv(c)[0] < 1.8 or uv(c)[0] > 40.4
+        for y in range(1 if inside_ else 4, 7): V[x, y, z] = 'air' if inside_ else 'white_concrete' if y > 3 else V[x, y, z]
+        V[x, 0, z] = 'polished_diorite' if (math.floor(u)//2+math.floor(v)) % 2 else 'polished_andesite'
+    for c in MA:                                                           # 通りに面した口は、5mの高さにする
+        u, v = uv(c)
+        if 58.5 <= v < SPLIT-1 and (u < 2.6 or u > 39.6):
+            for y in range(1, 6): V[c[0], y, c[1]] = 'air'
+    for u in (5.5, 12, 30.5, 37):                                          # 上に広がる柱
+        x, z = at(u, 62.6)
+        for y, r in ((1, 0), (2, 0), (3, 0), (4, 1), (5, 1.5), (6, 2.3)):
+            for a in range(-2, 3):
+                for b in range(-2, 3):
+                    if math.hypot(a, b) <= r: V[x+a, y, z+b] = 'white_concrete' if y > 1 else 'smooth_quartz'
+def chandelier(hole, L):
+    """吹き抜けにつり下がる小さな灯りと、ふちの薄緑の光る板(写真)"""
+    for i, c in enumerate(sorted(hole, key=lambda c: uv(c)[1])):
+        for top, n in ((4, 6), (16, 9), (32, 13)):
+            if i % 3 == 0:
+                k = 2+(i*7+top) % n; k = min(k, dict([(4, 6), (16, 9), (32, 13)])[top])
+                for y in range(top-k, top): V[c[0], y, c[1]] = 'iron_chain[axis=y]'
+                V[c[0], top-k-1, c[1]] = 'lantern[hanging=true]'
+    for y in (0, 8, 12, 20, 24, 28):
+        for c in L[y].rail: V[c[0], y, c[1]] = 'sea_lantern'
+def glass_rail(low, high, d, n, y):
+    """階段の両わきのガラスの手すり"""
+    s = 1 if d == 'south' else -1; xs = [c[0] for c in low]; z0 = low[0][1]+s
+    for i in range(n):
+        for x in (min(xs)-1, max(xs)+1):
+            for t in (y+1+i, y+2+i):
+                if V.get((x, t, z0+s*i)) == 'air': V[x, t, z0+s*i] = 'glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]'
 def tunnel(MA, N, L, K, ground):
     """通りの下の地下通路。白い床と、光る天井の太い梁(写真)。本館と新館の地下1階をつなぐ"""
     T = {c for c in ground if NEW_E-.4 < uv(c)[0] < .4 and 6 <= uv(c)[1] < 58}-MA-N; rim = {c for c in edge(T) if uv(c)[1] < 7.5 or uv(c)[1] > 56.5 or any(n in MA or n in N for n in around(c))}
