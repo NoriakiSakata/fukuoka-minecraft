@@ -11,7 +11,7 @@ elif kind == 'ohori': A = [b for b in E if 150 <= b[0] <= 800 and 690 <= b[2] <=
 elif kind == 'canal': A = [b for b in E if 3570 <= b[0] <= 3770 and 600 <= b[2] <= 970 and b[:3] not in R]; areas = [f'3568 {z} 3775 {z+127}' for z in range(592, 976, 128)]
 elif kind == 'akarenga': A = [b for b in E if 2788 <= b[0] <= 2845 and 370 <= b[2] <= 415]; areas = ['2784 368 2847 415']
 elif kind == 'town': A = [b for b in E if 2550 <= b[0] <= 3090 and 110 <= b[2] <= 660 and -4 <= b[1] <= 90]; areas = [f'{x} {z} {min(x+127, 3103)} {min(z+127, 671)}' for x in range(2544, 3104, 128) for z in range(96, 672, 128)]
-elif kind == 'acros': A = [b for b in E if 2800 <= b[0] <= 3005 and 505 <= b[2] <= 795 and -5 <= b[1] <= 66]; areas = ['2800 496 2911 655', '2912 496 3023 655', '2800 656 2911 799', '2912 656 3023 799']      # 目の前の天神中央公園も
+elif kind == 'acros': A = [b for b in E if 2800 <= b[0] <= 3005 and 505 <= b[2] <= 795 and -12 <= b[1] <= 66]; areas = ['2800 496 2911 655', '2912 496 3023 655', '2800 656 2911 799', '2912 656 3023 799']      # 目の前の天神中央公園も
 elif kind == 'cityhall': A = [b for b in E if 2640 <= b[0] <= 3095 and 440 <= b[2] <= 885 and -5 <= b[1] <= 92 and not (2790 <= b[0] <= 3005 and 505 <= b[2] <= 770 and b[:3] not in R)]; areas = [f'{x} {z} {min(x+127, 3103)} {min(z+111, 895)}' for x in range(2640, 3104, 128) for z in range(432, 896, 112)]      # アクロス福岡と公園を囲む道路とビル
 elif kind == 'street':
     wall = lambda x, z: abs(x-board.X) <= 1 and board.Z0-1 <= z <= board.Z0+board.COLS      # 案内板の足元は、あとから変わる

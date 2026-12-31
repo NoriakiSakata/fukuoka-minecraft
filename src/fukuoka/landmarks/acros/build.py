@@ -1,14 +1,15 @@
-"""アクロス福岡の外側と、公園から明治通りへ抜ける1階の通り。南は階段状の庭(garden.py)、北と東西はガラスの壁。
+"""アクロス福岡。中(地下2階から7階、シンフォニーホール)は inside に分けてある。南は階段状の庭(garden.py)、北と東西はガラスの壁。
 段の高さと輪郭はPLATEAUのLOD2(shape.py)、壁の割り付け、入口、ガラスの筒は写真から決めた。
-筒の高さはLOD2(約51m)、北の壁のくぼみの位置と大きさは写真から計算した。1階の通りの幅、回廊の奥行、明かりは推定。店、名前、看板は作らない"""
+筒の高さはLOD2(約51m)、北の壁のくぼみの位置と大きさは写真から計算した。明かりは推定。店の名前と看板は作らない"""
 import math, random
 from fukuoka.city import build as C
 from fukuoka.landmarks.acros import garden
+from fukuoka.landmarks.acros.inside.floors import interior
 from fukuoka.landmarks.acros.shape import ID, STEPS, WING, at, load, uv
 from fukuoka.landmarks.common import NB4, SIDE, V, col, edge, fence
 from fukuoka.landmarks.tenjin_central_park.build import central_park
 from fukuoka.source.analyze import W
-STATUS = [dict(name='アクロス福岡', level='photo', ids=(ID, WING))]      # 作り込みの地図(render/progress.py)の記録
+STATUS = [dict(name='アクロス福岡', level='partial', ids=(ID, WING))]      # 作り込みの地図(render/progress.py)の記録
 GLASS, DARK, BAND, SLAB = 'light_blue_stained_glass', 'gray_stained_glass', 'gray_concrete', 'light_gray_concrete'
 WHITE, STONE, GREY = 'white_concrete', 'smooth_stone', 'andesite'
 LAMP = 'ochre_froglight'
@@ -177,10 +178,10 @@ def wing(b):
 def acros(B, g):
     by = {b['id'][5:13]: b for b in B}; S = set(by[ID]['cells']); H, T, G = load(S); rnd = random.Random(1995); free = {}
     taken = {c for b in B for c in b['cells']}; ground = lambda c: g[c[1]*W+c[0]] in (C.LOT, C.PARK) and c not in taken
-    shell(H, S, ground); roof(H, free); tube(T, H); mid = gate(G, S); hole(S); passage(T, G, S, mid)
+    shell(H, S, ground); roof(H, free); tube(T, H); mid = gate(G, S); hole(S); passage(T, G, S, mid); seats, _ = interior(S, H, T, G)
     garden.stairs(H, free); garden.cascade(H, free); garden.pond(H, free, ground); frontage(H, G, ground)
     n = garden.plants(H, free, rnd, T | G, ground); wing(by[WING])
     for c in S:
         for y in range(1, 63): V.setdefault((c[0], y, c[1]), 'air')
-    print('アクロス福岡の木', n); view = central_park(B, g)                 # 目の前の広場。池や生け垣と重ならないように、続けて作る
+    print('アクロス福岡の木', n, 'ホールの座席', seats); view = central_park(B, g)                 # 目の前の広場。池や生け垣と重ならないように、続けて作る
     return view | {'acros': (2895, 1, 690, 167, -14), 'acros_deck': (2851, 63, 540, 0, 20)}
