@@ -1,4 +1,4 @@
-"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori|canal|akarenga|town|acros> <ポート>"""
+"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori|canal|akarenga|town|acros|cityhall> <ポート>"""
 import json, random, sys, time
 from common import finish, start, tests
 from fukuoka.paths import D
@@ -12,6 +12,7 @@ elif kind == 'canal': A = [b for b in E if 3570 <= b[0] <= 3770 and 600 <= b[2] 
 elif kind == 'akarenga': A = [b for b in E if 2788 <= b[0] <= 2845 and 370 <= b[2] <= 415]; areas = ['2784 368 2847 415']
 elif kind == 'town': A = [b for b in E if 2550 <= b[0] <= 3090 and 110 <= b[2] <= 660 and -4 <= b[1] <= 90]; areas = [f'{x} {z} {min(x+127, 3103)} {min(z+127, 671)}' for x in range(2544, 3104, 128) for z in range(96, 672, 128)]
 elif kind == 'acros': A = [b for b in E if 2800 <= b[0] <= 3005 and 505 <= b[2] <= 795 and -5 <= b[1] <= 66]; areas = ['2800 496 2911 655', '2912 496 3023 655', '2800 656 2911 799', '2912 656 3023 799']      # 目の前の天神中央公園も
+elif kind == 'cityhall': A = [b for b in E if 2640 <= b[0] <= 3095 and 440 <= b[2] <= 885 and -5 <= b[1] <= 92 and not (2790 <= b[0] <= 3005 and 505 <= b[2] <= 770 and b[:3] not in R)]; areas = [f'{x} {z} {min(x+127, 3103)} {min(z+111, 895)}' for x in range(2640, 3104, 128) for z in range(432, 896, 112)]      # アクロス福岡と公園を囲む道路とビル
 elif kind == 'street':
     wall = lambda x, z: abs(x-board.X) <= 1 and board.Z0-1 <= z <= board.Z0+board.COLS      # 案内板の足元は、あとから変わる
     A = [b for b in E if b[:3] in R and not wall(b[0], b[2])]; areas = [f'{x} 528 {x+111} 927' for x in (4192, 4304)]+['3264 624 3535 815', '2496 528 2703 719', '2592 272 2735 495', '2736 272 2895 495']      # 博多駅前と、春吉橋と中洲の屋台街と、天神と、昭和通り
