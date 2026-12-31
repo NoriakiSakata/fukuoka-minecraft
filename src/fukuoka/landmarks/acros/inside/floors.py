@@ -61,7 +61,7 @@ def interior(S, H, T, G):
         x, z = c; top = min(13, H.get(c, 15)-2)
         for y in range(4, top+1):
             q = [side(c, d) for d in SIDE]; open_ = any(n in L[f].R for n in q for f in (5, 11) if f <= y <= f+3) or all(n in tall or n in T for n in q)
-            V[x, y, z] = 'air' if open_ else 'white_concrete' if y % 5 else 'smooth_quartz'
+            V[x, y, z] = 'air' if open_ else 'ochre_froglight' if y in (5, 10) and round(uv(c)[1]) % 4 == 0 else 'white_concrete' if y % 5 else 'smooth_quartz'
         V[x, top+1, z] = 'ochre_froglight' if round(uv(c)[0]) % 5 == 0 and round(uv(c)[1]) % 5 == 0 else 'smooth_quartz'
     A, seats = hall.auditorium(S); hall.lobby(S, H, A); hall.entrance(S)
     for c in whole:                                                        # 明治通りと公園の入口。内がわの壁をあける
@@ -84,7 +84,7 @@ def big_rooms(L, S):
     E = {c for c in S if 66 <= uv(c)[0] < 89 and 56 <= uv(c)[1] < 88}; rim = edge(E)
     for c in E:
         u, v = uv(c); x, z = c; stage = v < 62.5 and 69 < u < 86; V[x, -10, z] = 'oak_planks' if (math.floor(u)//2+math.floor(v)//2) % 2 else 'birch_planks'; V[x, -3, z] = 'ochre_froglight' if round(u) % 4 == 0 and round(v) % 4 == 0 else 'black_concrete'
-        for y in range(-9, -3): V[x, y, z] = ('stripped_oak_wood' if y < -6 else 'white_concrete') if c in rim else 'air'
+        for y in range(-9, -3): V[x, y, z] = ('ochre_froglight' if y == -7 and round(u if v < 58 or v > 86 else v) % 4 == 0 else 'stripped_oak_wood' if y < -6 else 'white_concrete') if c in rim else 'air'
         if c in rim: continue
         if stage: V[x, -9, z] = 'acacia_planks'
         elif v > 65 and v < 86 and z % 2 == 0 and abs(abs(u-77.5)-3.6) > .8 and 68 < u < 87: V[x, -9, z] = 'polished_blackstone_stairs[facing=south]'
@@ -101,7 +101,7 @@ def big_rooms(L, S):
     l = L[15]; C = l.cells(name='国際会議場'); W = {c for c in l.wall if any(side(c, d) in C for d in SIDE)} | {c for c in l.wall if box(5, 43, 26, 65)(*uv(c))}
     for c in C | W:                                                        # 5階ぶんまで吹き抜け。奥に傍聴席
         u, v = uv(c); x, z = c
-        for y in range(18, 23): V[x, y, z] = 'air' if c in C else 'white_concrete' if y > 19 else 'stripped_oak_wood'
+        for y in range(18, 23): V[x, y, z] = 'air' if c in C else 'ochre_froglight' if y == 20 and round(u+v) % 5 == 0 else 'white_concrete' if y > 19 else 'stripped_oak_wood'
         V[x, 23, z] = 'smooth_quartz' if round(u) % 4 == 0 or round(v) % 4 == 0 else 'ochre_froglight' if round(u) % 4 == 2 and round(v) % 4 == 2 else 'white_concrete'
         if c in C and v > 59.5:
             f = 19 if v < 61.5 else 20; col(c, 19, f, 'stripped_oak_wood'); front = v < 60.6

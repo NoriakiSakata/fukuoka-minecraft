@@ -13,6 +13,7 @@ MID = (U0+U1)/2
 def wall(c, y):
     """縦のひだのある赤茶の木の壁。2階と3階の高さに、灯りのともるくぼみ"""
     u, v = uv(c); t = round(u if v < BACK_V+1.5 or v > REAR-1.5 else v)
+    if t % 4 == 1 and y == (floor(v)+3 if v >= FRONT else 4): return 'ochre_froglight'      # 下の壁の小さな灯り
     if t % 5 in (1, 2) and (6 < y < 10 or 11 < y < 15) and v < REAR-1.5: return 'ochre_froglight' if t % 5 == 1 and y in (7, 8, 9, 12, 13, 14) and y not in (9, 14) else RIB
     return RIB if t % 3 == 0 else WOOD
 def seats(c, y, d): V[c[0], y, c[1]] = f'{SEAT}_stairs[facing={d}]'
@@ -25,9 +26,9 @@ def auditorium(S):
         for y in range(-2, TOP+2): V[x, y, z] = wall(c, y) if c in rim else 'air'
         col(c, -2, f, 'stone')
         if c in rim: continue
-        V[x, f, z] = DECK if v < FRONT else 'spruce_planks' if abs(abs(u-MID)-4.6) < .9 else 'mangrove_planks'
+        V[x, f, z] = 'ochre_froglight' if v > FRONT+2 and round(v) % 4 == 0 and abs(abs(u-MID)-4.6) < .6 or v < FRONT and (round(u) in (U0+2, U1-2)) and round(v) % 3 == 0 else DECK if v < FRONT else 'spruce_planks' if abs(abs(u-MID)-4.6) < .9 else 'mangrove_planks'      # 通路の足元の灯り
         cof = round(u) % 4 == 0 or round(v) % 4 == 0; V[x, TOP+1, z] = CEIL if cof else 'white_terracotta' if (round(u)//4+round(v)//4) % 2 else 'smooth_quartz'      # 格子の天井
-        if round(u) % 4 == 2 and round(v) % 4 == 2: V[x, TOP+1, z] = 'ochre_froglight'
+        if round(u) % 4 == 2 and round(v) % 4 == 2 or v < FRONT and round(u) % 2 == 0 and round(v) % 2 == 0: V[x, TOP+1, z] = 'ochre_froglight'      # 舞台の上は、照明を多く
         if v >= FRONT and floor(uv((x, z+1))[1]) > f and (x, z+1) in In: V[x, f+1, z] = 'mangrove_stairs[facing=south]'
         elif v >= FRONT+2 and v < REAR-3 and abs(abs(u-MID)-4.6) >= .9 and U0+2.2 < u < U1-2.2 and not 64 < v < 66: seats(c, f+1, 'south'); n += 1
     for c in In:                                                           # 舞台の前の立ち上がり
@@ -46,6 +47,7 @@ def auditorium(S):
         front = {c for c in B if B[c] == y0 and any(side(c, d) in In and side(c, d) not in B for d in SIDE)}; rail(front, y0+1)
         for c, f in B.items():
             u, v = uv(c); x, z = c
+            if f == y0 and c not in front and round(u) % 3 == 0 and round(v) % 4 == 0: V[x, f, z] = 'ochre_froglight'      # 席の裏がわから、下を照らす灯り
             if c in front: V[x, f, z] = RIB; continue
             if B.get((x, z+1), f) > f: V[x, f+1, z] = 'mangrove_stairs[facing=south]'
             elif v >= r0+1 and v < REAR-2 and abs(abs(u-MID)-4.6) >= .9 and U0+3 < u < U1-3: seats(c, f+1, 'south'); n += 1
@@ -79,7 +81,7 @@ def lobby(S, H, A):
     tops = {c: min(14, H[c]-2) for c in L}
     for c in L:
         u, v = uv(c); x, z = c; col(c, 0, 1, 'stone'); V[x, 2, z] = 'polished_granite' if (round(u)//3+round(v)//3) % 2 else 'smooth_quartz'; t = tops[c]
-        for y in range(3, t+1): V[x, y, z] = ('smooth_quartz' if y % 4 else 'white_concrete') if c in rim else 'air'
+        for y in range(3, t+1): V[x, y, z] = ('ochre_froglight' if y == 5 and round(u+v) % 6 == 0 else 'smooth_quartz' if y % 4 else 'white_concrete') if c in rim else 'air'
         V[x, t+1, z] = 'ochre_froglight' if c not in rim and round(u) % 5 == 0 and round(v) % 4 == 0 else 'white_concrete'
         for d in SIDE:                                                     # 天井の段差をふさぐ
             q = side(c, d)
