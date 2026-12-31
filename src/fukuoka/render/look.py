@@ -28,6 +28,10 @@ AKA = (2300, 60, 3250, 760)                  # 赤煉瓦文化館と周りの街
 VIEW |= {'aka_front': (2834.5, 4, 367.5, 226, 17), 'aka_door': (2843.5, 5, 385.5, 257, 13), 'aka_north': (2811.5, 4, 361.5, 168, 14), 'aka_nw': (2799.5, 3, 368.5, 145, 18), 'aka_signal': (2823.5, 2.7, 379.5, 335, 14), 'aka_signal2': (2777.5, 2.7, 349.5, 62, 12), 'aka_torii': (2801.5, 2.7, 366.5, 175, 8), 'aka_air': (2838.5, 27, 366.5, 228, -30), 'aka_back': (2801.5, 24, 411.5, 38, -28), 'aka_yard': (2838.5, 7, 408.5, 292, -2), 'aka_cross': (2838.5, 44, 392.5, 330, -42),
          'aka_town': (2862, 27, 338, 224, -14), 'aka_town_bridge': (2814, 39, 388, 46, -25), 'aka_town_west': (2660, 24, 440, 55, -16), 'aka_town_dome': (2834, 23, 371, 225, -8),
          'aka_genkan': (2823.5, 4.7, 387.5, 255, 0), 'aka_office': (2826.5, 4.7, 397.5, 330, -4), 'aka_cafe': (2813.5, 4.7, 385.5, 330, 0), 'aka_hall': (2818.5, 4.7, 390.2, 290, 14), 'aka_hall2': (2817.5, 10.7, 391.5, 325, 5), 'aka_meeting': (2826.5, 10.7, 397.5, 320, -3), 'aka_basement': (2826.5, .7, 396.5, 320, -3), 'aka_tower': (2818.8, 16.6, 384.8, 60, 0)}
+ACROS = (2740, 470, 3040, 830)                # アクロス福岡の予想図で使う範囲。名前は acros_ で始める
+VIEW |= {'acros_park': (2908.5, 3, 706.5, 341, 14), 'acros_garden': (2925.5, 30, 672.5, 325, 0), 'acros_ne': (2938.5, 14, 492.5, 236, 14), 'acros_nw': (2784.5, 3, 512.5, 122, 24), 'acros_sw': (2812.5, 3, 664.5, 25, 20), 'acros_se': (2962.5, 4, 632.5, 292, 18),
+         'acros_gate': (2895.5, 2.7, 640.5, 341, 14), 'acros_climb': (2897.5, 3, 624.5, 40, 8), 'acros_view': (2851.5, 63.7, 545.5, 172, -12), 'acros_atrium': (2873.5, 2.7, 579.5, 335, 24), 'acros_north': (2836.5, 3, 509.5, 160, 6), 'acros_deck': (2851.5, 66, 533.5, 165, -22), 'acros_stairs': (2872.5, 34, 636.5, 318, -4), 'acros_top': (2851.5, 90, 640.5, 5, -38),
+         'acros_lawn': (2911.5, 3, 712.5, 345, 10), 'acros_fountain': (2952.5, 3.2, 722.5, 170, 4), 'acros_fountain2': (2976.5, 5, 757.5, 312, 0), 'acros_plaza': (2944.5, 3, 622.5, 245, 2), 'acros_corner': (2833.5, 3, 643.5, 118, 2), 'acros_river': (2952.5, 3, 624.5, 160, 2), 'acros_west': (2846.5, 3, 712.5, 70, 2), 'acros_toilet': (2953.5, 3, 655.5, 115, 2), 'acros_ramp': (2915.5, 9, 768.5, 330, -18)}
 A = None
 def region(r):
     global X0, Z0, X1, Z1, WX, WZ; X0, Z0, X1, Z1 = r; WX, WZ = X1-X0, Z1-Z0
@@ -81,8 +85,8 @@ def row(a):
     return b''.join(o)
 if __name__ == '__main__':
     out = sys.argv[1]; names = sys.argv[2:] or list(VIEW); w, h = 960, 600
-    for r, head in (((X0, Z0, X1, Z1), ''), (NAKASU, 'yatai'), (KAWA, 'kawa'), (OHORI, 'ohori'), (AKA, 'aka')):
-        group = [n for n in names if (n.startswith(head) if head else not n.startswith(('yatai', 'kawa', 'ohori', 'aka')))]
+    for r, head in (((X0, Z0, X1, Z1), ''), (NAKASU, 'yatai'), (KAWA, 'kawa'), (OHORI, 'ohori'), (AKA, 'aka'), (ACROS, 'acros')):
+        group = [n for n in names if (n.startswith(head) if head else not n.startswith(('yatai', 'kawa', 'ohori', 'aka', 'acros')))]
         if not group: continue
         region(r); v, nm = world(); print('色のないブロック', sorted({n.split('[')[0] for n in nm}-{*COL, 'air'}))
         with ProcessPoolExecutor(4, initializer=init, initargs=(v, nm, r)) as ex:

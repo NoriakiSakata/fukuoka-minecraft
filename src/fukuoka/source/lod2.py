@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from fukuoka.paths import D
 from fukuoka.source.citygml import G, loc, rings
 from fukuoka.source.geo import to_mc
-BOX = [(4380, 480, 4730, 1110), (140, 680, 780, 1620)]      # 博多駅、大濠公園
+BOX = [(4380, 480, 4730, 1110), (140, 680, 780, 1620), (2790, 500, 2960, 650)]      # 博多駅、大濠公園、アクロス福岡
 
 def one(path):
     out = []
