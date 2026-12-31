@@ -91,6 +91,7 @@ def plants(H, free, rnd, keep, ground):
         V[x, h, z] = 'grass_block'
         for a, b in NB4:
             n = (x+a, z+b); low = H.get(n, 0 if ground(n) else None)
+            if n in keep: lip.add((x, z))
             if low is not None and low < h and n not in keep and (n in H or b == 1):
                 lip.add((x, z))
                 if n in free: continue

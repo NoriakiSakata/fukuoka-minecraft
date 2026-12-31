@@ -97,7 +97,7 @@ def tube(T, H):
         t = v if abs(flat(c)) < 60 else math.atan2(v-cv, u-cu)*15
         for y in range(1, TUBE+1):
             k = (y-BASE) % 4
-            if y > low: V[c[0], y, c[1]] = 'polished_diorite' if y == TUBE else 'white_stained_glass' if k == 0 or round(t) % 5 == 0 else GLASS
+            if y > low: V[c[0], y, c[1]] = 'polished_diorite' if y == TUBE else WHITE if k == 0 or round(t) % 4 == 0 else GLASS      # 白い鉄の枠
             else: V[c[0], y, c[1]] = WHITE if k in (0, 3) else LAMP if k == 2 and round(t) % 12 == 0 else 'light_gray_stained_glass' if y > 5 else STONE if round(t) % 6 == 0 else DARK
     for c in T-rim:
         u, v = uv(c); V[c[0], 0, c[1]] = 'polished_granite' if round(v) % 4 < 2 else 'smooth_quartz'
@@ -148,7 +148,7 @@ def hole(S):
                 inside = a <= u < b and y0 <= y <= y1
                 if inside: V[c[0], y, c[1]] = 'air' if v < 5.5 else BAND if (y-BASE) % 4 == 0 or round(u) % 4 == 0 else 'black_stained_glass'
                 elif v >= 1.4: V[c[0], y, c[1]] = BAND
-def frontage(H, free, ground, gateu):
+def frontage(H, G, free, ground, gateu):
     """庭のいちばん下の壁と、公園との境の石の柱、東西の生け垣"""
     for (x, z), h in H.items():
         for a, b in NB4:                                               # 段の壁
@@ -157,7 +157,9 @@ def frontage(H, free, ground, gateu):
                 for y in range(low, h):
                     glass = not low and 1 < y < 5 and round(uv((x, z))[0]) % 8 not in (0, 1)
                     V.setdefault((x, y, z), DARK if glass else STONE)
-        if h in STEPS: V.setdefault((x, h-1, z), 'dirt' if h > 5 else STONE); V.setdefault((x, h, z), 'grass_block')
+        if h in STEPS and any((x+a, z+b) in G for a, b in NB4):         # 入口の塊のうしろ。塊より庭が高い所の壁
+            for y in range(1, h): V.setdefault((x, y, z), STONE)
+        if h in STEPS: V.setdefault((x, h-1, z), 'dirt' if h > 5 else STONE); V.setdefault((x, h, z), STONE if 'stairs[' in V.get((x, h+1, z), '') else 'grass_block')      # 階段の下の草は、日が当たらず土に変わる
     south = max(uv(c)[1] for c in H)
     for c in H:                                                        # いちばん下の窓の奥の壁
         if H[c] == 5 and 3 <= south-uv(c)[1] < 4.5:
@@ -179,7 +181,7 @@ def acros(B, g):
     by = {b['id'][5:13]: b for b in B}; S = set(by[ID]['cells']); H, T, G = load(S); rnd = random.Random(1995); free = {}
     taken = {c for b in B for c in b['cells']}; ground = lambda c: g[c[1]*W+c[0]] in (C.LOT, C.PARK) and c not in taken
     shell(H, S, ground); roof(H, free); tube(T, H); mid = gate(G, S); hole(S); passage(T, G, S, mid)
-    garden.stairs(H, free); garden.cascade(H, free); garden.pond(H, free, ground); frontage(H, free, ground, mid)
+    garden.stairs(H, free); garden.cascade(H, free); garden.pond(H, free, ground); frontage(H, G, free, ground, mid)
     n = garden.plants(H, free, rnd, T | G, ground); wing(by[WING])
     for c in S:
         for y in range(1, 63): V.setdefault((c[0], y, c[1]), 'air')
