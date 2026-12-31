@@ -1,13 +1,18 @@
-"""アクロス福岡の中を作る道具。部屋の割り付け(uv)から、壁、口、床、天井、階段を置く。
-階の床の高さは、外の窓と庭の段に合わせた。地下2階-10、地下1階-5、1階0、2階5、3階11、4階から上は4mずつ"""
+"""建物の中を作る道具。部屋の割り付け(uv)から、壁、口、床、天井、階段を置く。
+uvは建物の角から測った距離で、建物ごとに違う。使う前に use() で決める"""
 import math
-from fukuoka.landmarks.acros.shape import at, uv
 from fukuoka.landmarks.common import NB4, SIDE, V, col, fence, sign
 LAMP, BACK = 'ochre_froglight', dict(east='west', west='east', north='south', south='north')
 box = lambda u0, v0, u1, v1: lambda u, v: u0 <= u < u1 and v0 <= v < v1
 side = lambda c, d, n=1: (c[0]+SIDE[d][0]*n, c[1]+SIDE[d][1]*n)
 around = lambda c, r=1: [(c[0]+a, c[1]+b) for a in range(-r, r+1) for b in range(-r, r+1)]
 HOLES, LIGHTS = set(), []                                                  # 階段であけた床と、あとで付ける灯り
+FRAME = {}
+def use(uv, at):
+    """これから作る建物の、uvの測り方を決める"""
+    FRAME.update(uv=uv, at=at); HOLES.clear(); LIGHTS.clear()
+def uv(c): return FRAME['uv'](c)
+def at(u, v): return FRAME['at'](u, v)
 
 class Level:
     """1つの階。roomsは(名前, 範囲, 型, 口の場所か None)の並びで、あとのものが勝つ。型は styles の名前"""

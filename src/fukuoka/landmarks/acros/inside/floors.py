@@ -2,8 +2,9 @@
 店の種類と並び、部屋の細かい寸法、机と椅子の数、階段の場所(エスカレーターを階段で表した)は推定。オフィスの階(8階から上)、駐車場(地下3階と4階)、楽屋は作らない。
 地下鉄と市役所への地下の通路は、シャッターで閉じてある"""
 import math
-from fukuoka.landmarks.acros.inside import furnish as F, hall
-from fukuoka.landmarks.acros.inside.engine import Level, around, box, flight, lights, side
+from fukuoka.landmarks.acros.inside import hall
+from fukuoka.landmarks.inside import furnish as F
+from fukuoka.landmarks.inside.engine import Level, around, box, flight, lights, side, use
 from fukuoka.landmarks.acros.shape import at, uv
 from fukuoka.landmarks.common import NB4, SIDE, V, col, edge
 ARENA = (31, 74, 8)                                                        # 円形ホールの中心と半径
@@ -32,7 +33,7 @@ F7 = [('', box(20, 34, 25, 57), 'carpet', None), ('', box(30, 28, 66, 36), 'carp
 
 def interior(S, H, T, G):
     """Sは建物、Hは庭と屋上の高さ、Tは吹き抜けの筒、Gは公園側の入口の塊。ホールの客席の数を返す"""
-    rim = edge(T); core = T-rim; whole = set(S)
+    use(uv, at); rim = edge(T); core = T-rim; whole = set(S)
     roofed = lambda y: {c for c in whole-T-G if H.get(c, 0) >= y+2}        # 天井を置いても、庭の土に届かない所
     hallcells = {c for c in S if 65 <= uv(c)[0] < 96 and 26 <= uv(c)[1]}; west = whole-hallcells
     # 吹き抜けの穴。1階は西の半分、地下1階はその内側

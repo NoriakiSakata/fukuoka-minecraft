@@ -1,7 +1,7 @@
 """福岡シンフォニーホールとロビー。幅23.5m、舞台の奥行13.2m、床の傾き、2階席と3階席の高さ、シャンデリア10基の場所は、公式の寸法と断面図から。
 座席は図のとおり3つのかたまりに分けたが、1mに1席なので、実際の1,867席より少ない。壁のひだの数、楽器の数、ロビーの階段の場所は推定"""
 import math
-from fukuoka.landmarks.acros.inside.engine import BACK, HOLES, around, flight, side
+from fukuoka.landmarks.inside.engine import BACK, HOLES, around, flight, side
 from fukuoka.landmarks.acros.shape import at, uv
 from fukuoka.landmarks.common import NB4, SIDE, V, col, edge, fence, sign
 U0, U1, BACK_V, FRONT, REAR, TOP = 66, 90, 27, 42, 76, 17                  # 西と東の壁、舞台の奥、舞台の前、客席の後ろ、天井の高さ

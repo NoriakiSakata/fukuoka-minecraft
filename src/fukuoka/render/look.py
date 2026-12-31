@@ -6,7 +6,7 @@ from PIL import Image
 from fukuoka.city import build as BC
 from fukuoka.render.landmark import COL, GR
 from fukuoka.render.shapes import hit, shape
-X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 96; LOW = 4      # 地面より下も4マス描く
+X0, Z0, X1, Z1, YM = 4190, 520, 4800, 1010, 96; LOW = 8      # 地面より下も8マス描く
 WX, WZ = X1-X0, Z1-Z0; SKY = (150, 190, 235)
 CLEAR = {'glass', 'iron_bars', 'light_gray_stained_glass_pane', 'light_gray_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'yellow_stained_glass', 'gray_stained_glass', 'white_stained_glass_pane'}; GLOW = {'sea_lantern', 'ochre_froglight', 'lantern', 'pearlescent_froglight', 'shroomlight'}
 VIEW = {'bank': (4400.5, 2.7, 752.5, 220, 16), 'meiji': (4268.5, 28, 947.5, 358, -27), 'meiji_photo': (4275.5, 19.7, 885.5, 206, -30), 'meiji_steps': (4276.5, 9.7, 888.5, 243, -22), 'meiji_deck': (4267.5, 7.7, 935.5, 0, 4), 'meiji_lawn': (4266.5, 2.7, 924.5, 0, 8),
@@ -32,6 +32,9 @@ ACROS = (2660, 440, 3090, 890)                # アクロス福岡の予想図�
 VIEW |= {'acros_park': (2908.5, 3, 706.5, 341, 14), 'acros_garden': (2925.5, 30, 672.5, 325, 0), 'acros_ne': (2938.5, 14, 492.5, 236, 14), 'acros_nw': (2784.5, 3, 512.5, 122, 24), 'acros_sw': (2812.5, 3, 664.5, 25, 20), 'acros_se': (2962.5, 4, 632.5, 292, 18),
          'acros_gate': (2895.5, 2.7, 640.5, 341, 14), 'acros_climb': (2897.5, 3, 624.5, 40, 8), 'acros_view': (2851.5, 63.7, 545.5, 172, -12), 'acros_atrium': (2873.5, 2.7, 579.5, 335, 24), 'acros_north': (2836.5, 3, 509.5, 160, 6), 'acros_deck': (2851.5, 66, 533.5, 165, -22), 'acros_stairs': (2872.5, 34, 636.5, 318, -4), 'acros_top': (2851.5, 90, 640.5, 5, -38),
          'acros_lawn': (2911.5, 3, 712.5, 345, 10), 'acros_fountain': (2952.5, 3.2, 722.5, 170, 4), 'acros_fountain2': (2976.5, 5, 757.5, 312, 0), 'acros_plaza': (2944.5, 3, 622.5, 245, 2), 'acros_corner': (2833.5, 3, 643.5, 118, 2), 'acros_river': (2952.5, 3, 624.5, 160, 2), 'acros_west': (2846.5, 3, 712.5, 70, 2), 'acros_toilet': (2953.5, 3, 655.5, 115, 2), 'acros_in_stage': (2897.1, 4, 578.6, 344.2, 4), 'acros_in_seats': (2888.1, 3, 546.8, 164.2, 6), 'acros_in_lobby': (2904.8, 5, 606.0, 344.2, 6), 'acros_in_atrium': (2880.6, 2.7, 579.1, 305.6, 22), 'acros_in_comm': (2863.8, 1.7, 585.9, 199.2, 0), 'acros_in_congress': (2836.0, 22, 594.3, 344.2, -8), 'acros_in_southhall': (2880.0, 1.7, 599.0, 344.2, 12), 'acros_hall': (2868.5, 20, 706.5, 285, 12), 'acros_hall2': (2844.5, 3, 640.5, 215, 22), 'acros_hallw': (2718.5, 20, 742.5, 90, 12), 'acros_hosp': (2905.5, 24, 712.5, 175, 12), 'acros_bank': (2952.5, 34, 690.5, 78, -6), 'acros_meiji': (2745.5, 8, 530.5, 78, 0), 'acros_eru': (2868.5, 5, 775.5, 255, 5), 'acros_cross': (2868.5, 22, 806.5, 330, -22), 'acros_turf': (2700.5, 24, 768.5, 60, -10), 'acros_ramp': (2915.5, 9, 768.5, 330, -18)}
+PARCO = (2360, 530, 2660, 790)                # 福岡パルコの予想図で使う範囲。名前は parco_ で始める
+VIEW |= {'parco_cross': (2548.5, 3, 578.5, 226, 18), 'parco_east': (2587.2, 6, 656.6, 279.2, 14), 'parco_new': (2476.5, 3, 579.7, 214.2, 18), 'parco_street': (2490.6, 2.6, 666.5, 342.2, 14), 'parco_low': (2532.6, 2.6, 597.4, 234, 10), 'parco_air': (2549.5, 72, 553.5, 214, -34),
+         'parco_f1': (2500.1, 1.7, 611, 157, 2), 'parco_b1': (2522.7, -3.3, 655.2, 319, 0), 'parco_tunnel': (2490.3, -3.3, 665.6, 342.2, 3), 'parco_void': (2518.1, 9.7, 644.1, 328, 8), 'parco_bridge': (2486, 17.7, 626, 287, 0), 'parco_music': (2518.7, 21.7, 669, 132, 0)}
 A = None
 def region(r):
     global X0, Z0, X1, Z1, WX, WZ; X0, Z0, X1, Z1 = r; WX, WZ = X1-X0, Z1-Z0
@@ -85,8 +88,8 @@ def row(a):
     return b''.join(o)
 if __name__ == '__main__':
     out = sys.argv[1]; names = sys.argv[2:] or list(VIEW); w, h = 960, 600
-    for r, head in (((X0, Z0, X1, Z1), ''), (NAKASU, 'yatai'), (KAWA, 'kawa'), (OHORI, 'ohori'), (AKA, 'aka'), (ACROS, 'acros')):
-        group = [n for n in names if (n.startswith(head) if head else not n.startswith(('yatai', 'kawa', 'ohori', 'aka', 'acros')))]
+    for r, head in (((X0, Z0, X1, Z1), ''), (NAKASU, 'yatai'), (KAWA, 'kawa'), (OHORI, 'ohori'), (AKA, 'aka'), (ACROS, 'acros'), (PARCO, 'parco')):
+        group = [n for n in names if (n.startswith(head) if head else not n.startswith(('yatai', 'kawa', 'ohori', 'aka', 'acros', 'parco')))]
         if not group: continue
         region(r); v, nm = world(); print('色のないブロック', sorted({n.split('[')[0] for n in nm}-{*COL, 'air'}))
         with ProcessPoolExecutor(4, initializer=init, initargs=(v, nm, r)) as ex:
