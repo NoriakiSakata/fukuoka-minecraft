@@ -6,6 +6,7 @@ from fukuoka.city import build as C
 from fukuoka.landmarks.acros import garden
 from fukuoka.landmarks.acros.shape import ID, STEPS, WING, at, load, uv
 from fukuoka.landmarks.common import NB4, SIDE, V, col, edge, fence
+from fukuoka.landmarks.tenjin_central_park.build import central_park
 from fukuoka.source.analyze import W
 STATUS = [dict(name='アクロス福岡', level='photo', ids=(ID, WING))]      # 作り込みの地図(render/progress.py)の記録
 GLASS, DARK, BAND, SLAB = 'light_blue_stained_glass', 'gray_stained_glass', 'gray_concrete', 'light_gray_concrete'
@@ -148,8 +149,8 @@ def hole(S):
                 inside = a <= u < b and y0 <= y <= y1
                 if inside: V[c[0], y, c[1]] = 'air' if v < 5.5 else BAND if (y-BASE) % 4 == 0 or round(u) % 4 == 0 else 'black_stained_glass'
                 elif v >= 1.4: V[c[0], y, c[1]] = BAND
-def frontage(H, G, free, ground, gateu):
-    """庭のいちばん下の壁と、公園との境の石の柱、東西の生け垣"""
+def frontage(H, G, ground):
+    """庭のいちばん下の壁と、東西の生け垣"""
     for (x, z), h in H.items():
         for a, b in NB4:                                               # 段の壁
             n = (x+a, z+b); low = H.get(n, 0)
@@ -164,10 +165,6 @@ def frontage(H, G, free, ground, gateu):
     for c in H:                                                        # いちばん下の窓の奥の壁
         if H[c] == 5 and 3 <= south-uv(c)[1] < 4.5:
             for y in range(1, 4): V.setdefault((c[0], y, c[1]), SLAB)
-    for i in range(16):
-        u = 6+i*6; c = at(u, south+7)
-        if abs(u-gateu) < 3 or not ground(c) or any((c[0]+a, c[1]+b) in free for a in (-1, 0, 1) for b in (-1, 0, 1)): continue
-        col(c, 1, 4, 'polished_diorite'); V[c[0], 5, c[1]] = 'polished_diorite_slab[type=bottom]'
     for c in {(x+a*k, z) for x, z in H for a in (-1, 1) for k in (3, 4)}-H.keys():
         u, v = uv(c)
         if 24 < v < 96 and ground(c) and round(v) % 24 > 4 and all(ground((c[0]+a, c[1])) for a in (-1, 1)):
@@ -181,9 +178,9 @@ def acros(B, g):
     by = {b['id'][5:13]: b for b in B}; S = set(by[ID]['cells']); H, T, G = load(S); rnd = random.Random(1995); free = {}
     taken = {c for b in B for c in b['cells']}; ground = lambda c: g[c[1]*W+c[0]] in (C.LOT, C.PARK) and c not in taken
     shell(H, S, ground); roof(H, free); tube(T, H); mid = gate(G, S); hole(S); passage(T, G, S, mid)
-    garden.stairs(H, free); garden.cascade(H, free); garden.pond(H, free, ground); frontage(H, G, free, ground, mid)
+    garden.stairs(H, free); garden.cascade(H, free); garden.pond(H, free, ground); frontage(H, G, ground)
     n = garden.plants(H, free, rnd, T | G, ground); wing(by[WING])
     for c in S:
         for y in range(1, 63): V.setdefault((c[0], y, c[1]), 'air')
-    print('アクロス福岡の木', n)
-    return {'acros': (2895, 1, 690, 167, -14), 'acros_deck': (2851, 63, 540, 0, 20)}
+    print('アクロス福岡の木', n); view = central_park(B, g)                 # 目の前の広場。池や生け垣と重ならないように、続けて作る
+    return view | {'acros': (2895, 1, 690, 167, -14), 'acros_deck': (2851, 63, 540, 0, 20)}
