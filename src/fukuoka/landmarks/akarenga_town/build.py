@@ -10,7 +10,7 @@ from fukuoka.paths import D
 from fukuoka.source.analyze import W, conv
 from fukuoka.streets.common import area
 CENTER, REACH = (2818, 384), 260              # 文化館と、整える範囲
-SKIP = ('bldg_f375a460', 'bldg_63fd62e1')     # 文化館と便所
+SKIP = ('bldg_f375a460', 'bldg_63fd62e1', 'bldg_02d292a5')     # 文化館と便所と、別に作るアクロス福岡(landmarks/acros)
 GLASS, LAMP, ROOF = 'gray_stained_glass', 'ochre_froglight', 'smooth_stone'
 # 型: 壁, 帯や枠, 窓, 並べ方, 柱の間隔。grid=窓が格子 ribbon=横長の窓の帯 balcony=手すりの並ぶ集合住宅 blank=窓のない壁 deck=立体駐車場 frame=枠とガラス
 STYLE = dict(

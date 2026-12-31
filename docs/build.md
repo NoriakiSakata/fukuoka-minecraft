@@ -19,7 +19,7 @@
    - `fukuoka_city.zip`(街。必須)
    - `fukuoka_subway.zip`(地下鉄)
    - `fukuoka_street.zip`(博多駅前と天神の道路、春吉橋、中洲の屋台街)
-   - `fukuoka_landmark.zip`(博多駅、KITTE博多、キャナルシティ、ワンビル、大濠公園)
+   - `fukuoka_landmark.zip`(博多駅、KITTE博多、キャナルシティ、ワンビル、大濠公園、赤煉瓦文化館、アクロス福岡)
 4. ワールドに入り、次の順に実行します。前のものが完成してから、次に進んでください。地層が違うワールドでは始まらず、何も変更しません。
 
    ```mcfunction
