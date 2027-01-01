@@ -18,8 +18,8 @@ def b(p):
     x, y, z = p
     if y == 0: return {C.WATER: 'water', C.PARK: 'grass_block'}.get(g[z*W+x], 'stone')
     return 'stone' if y < 0 or y <= city.get((x, z), 0) else 'air'
-soft = lambda p: b(p) in SOFT; FENCE = {'mangrove_fence', 'spruce_fence', 'dark_oak_fence', 'bamboo_fence', 'stone_brick_wall', 'andesite_wall', 'polished_blackstone_wall', 'iron_bars'}; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
-def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in FENCE
+soft = lambda p: b(p) in SOFT or b(p).endswith('_carpet'); FENCE = {'mangrove_fence', 'spruce_fence', 'dark_oak_fence', 'bamboo_fence', 'stone_brick_wall', 'andesite_wall', 'polished_blackstone_wall', 'iron_bars'}; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
+def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and not d.endswith('_carpet') and d != 'water' and d not in FENCE
 for p, v in V.items():
     if v.startswith('rail') and soft((p[0], p[1]-1, p[2])): err.append((p, '線路が浮いている'))
     if v.split('[')[0] in SOFT-{'air', 'light', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in (('farmland',) if v.split('[')[0] in ('wheat', 'carrots', 'potatoes', 'beetroots') else ('grass_block', 'dirt')): err.append((p, v, '草花の足元'))

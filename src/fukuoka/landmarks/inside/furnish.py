@@ -21,6 +21,7 @@ for n, f, w, h in (('select', lambda u, v: ('oak_planks', 'oak_planks', 'birch_p
     ('elegant', flat('calcite'), 'smooth_quartz', 'smooth_sandstone'), ('gal', flat('gray_concrete'), 'black_concrete', 'black_concrete'), ('rock', flat('oak_planks'), 'light_gray_concrete', 'gray_concrete'), ('vintage', flat('spruce_planks'), 'stripped_spruce_wood', 'dark_oak_planks'), ('ruby', flat('polished_diorite'), 'red_terracotta', 'red_terracotta'),
     ('tailor', flat('dark_oak_planks'), 'gray_terracotta', 'dark_oak_planks'), ('linen', flat('smooth_sandstone'), 'white_terracotta', 'stripped_oak_wood'), ('kimono', flat('bamboo_planks'), 'red_terracotta', 'gold_block')):
     STYLES[n] = dict(floor=f, wall=w, walled=True, shop=True, head=h)
+STYLES['anime'] = dict(floor=flat('light_gray_concrete'), wall=WHITE, walled=True, shop=True, head='blue_concrete')
 tile = lambda u, v: 'polished_diorite' if math.floor(u) % 6 == 0 or math.floor(v) % 6 == 0 else 'smooth_quartz'
 STYLES['character']['floor'] = lambda u, v: ('light_blue_concrete', 'white_concrete', 'orange_concrete', 'white_concrete')[(math.floor(u)+math.floor(v)*3) % 4]      # 市松模様
 STYLES |= dict(parco=dict(floor=tile, wall=WHITE, walled=False, rail='glass'), parco_b1=dict(floor=lambda u, v: 'polished_granite' if math.floor(u) % 4 == 0 else 'terracotta', wall='smooth_sandstone', walled=False, rail='glass'),

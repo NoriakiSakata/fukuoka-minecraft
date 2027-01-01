@@ -31,5 +31,5 @@ def main():
     for k in [k for k in NBT if not (V.get(k, '').startswith('oak_wall_sign') or '_shelf[' in V.get(k, ''))]: del NBT[k]
     X = {f'view/{k}': [f'tp @s {x} {y} {z} {r} {p}'] for k, (x, y, z, r, p) in view.items()}
     info = write(V, NBT, 'landmark', 'land', '博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコと福岡市役所の周り', '福岡市 博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコ (非公式 / PLATEAU 福岡市2024年度を加工)', X, '博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコと福岡市役所の周りが完成しました。/function fukuoka:landmark/view/front や view/ohori や view/one や view/canal や view/akarenga や view/acros や view/parco や view/city_hall で見に行けます', tall=True, entities=ENT)
-    json.dump(dict(blocks=[[*k, v] for k, v in V.items()], view=view, entities=[list(k) for k in ENT]), open(f'{D}/landmark_expect.json', 'w')); print(info)
+    json.dump(dict(blocks=[[*k, v] for k, v in V.items()], view=view, entities=[[*k, c[1].split()[1]] for k, c in ENT.items()]), open(f'{D}/landmark_expect.json', 'w')); print(info)
 if __name__ == '__main__': main()

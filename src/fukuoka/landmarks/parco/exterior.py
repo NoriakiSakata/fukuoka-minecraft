@@ -80,7 +80,7 @@ def banner(M):
     """東の壁の縦長の幕。色だけ"""
     for c in edge(M):
         s, t = side(c)
-        if s == 'E' and 46.5 < t < 50.5: col(c, 13, 32, 'red_concrete' if t < 48.6 else 'light_blue_concrete')
+        if s == 'E' and 47.3 < t < 49.3: col(c, 15, 31, 'red_concrete' if t < 48.3 else 'light_blue_wool')
 def dots(M, N):
     """板の目地に点々と付いた、夜に光る灯り。壁から出した細い棒で表す"""
     out = dict(W=('west', -1, 0), E=('east', 1, 0), N=('north', 0, -1))
@@ -90,7 +90,7 @@ def dots(M, N):
             if s not in ('E', 'N') or round(t) % 6 != 3 or S is M and s == 'E' and uv(c)[1] > WING: continue
             d, a, b = out[s]; o = c[0]+a, c[1]+b
             for y in range(12, top, 4):
-                if o not in M and o not in N and V.get((c[0], y, c[1])) in (WHITE, JOINT): V[o[0], y, o[1]] = f'end_rod[facing={d}]'
+                if o not in M and o not in N and V.get((c[0], y, c[1])) in (WHITE, JOINT): V[o[0], y, o[1]] = f'end_rod[facing={"north" if s == "E" else "east"}]'      # 壁にそって寝かせる。写真では、横向きの短い線に光る
 SHAPES = (('##', '##', '##', '#.', '#.'), ('.#.', '.#.', '.#.', '###', '###'), ('##', '##', '##', '##', '##'), ('.#', '#.', '#.', '#.', '.#'), ('.#.', '#.#', '#.#', '#.#', '.#.'))
 def emblem(M, N):
     """壁の右上の小さな飾り。本物の看板がある場所に、旗、三角、四角、三日月、輪を浮かせる。白く光り、三角だけ赤い(写真)。ロゴや文字ではない"""
@@ -118,7 +118,7 @@ def bridges(M, N, ground):
     for c in out:
         u = uv(c)[0]
         for f in (16, 24):
-            V[c[0], f-1, c[1]] = GREY; V[c[0], f, c[1]] = MINT if c in rail else 'polished_diorite'; V[c[0], f+4, c[1]] = GREY if c in rail or round(u) % 4 else 'ochre_froglight'
+            V[c[0], f-1, c[1]] = WHITE; V[c[0], f, c[1]] = MINT if c in rail else 'polished_diorite'; V[c[0], f+4, c[1]] = WHITE if c in rail or round(u) % 2 else 'ochre_froglight'
             for y in (f+1, f+2, f+3): V[c[0], y, c[1]] = ('air' if c not in rail else MINT if y == f+3 else PANE)
         if c in rail:
             k = round(u+11) % 4; V[c[0], 21, c[1]] = V[c[0], 22, c[1]] = 'air'

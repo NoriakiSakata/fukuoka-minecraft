@@ -29,7 +29,8 @@ def plan(y, new=False):
             lo, hi = (42.2-(q-803)/8.48 for q in maps.GAPS[y][::-1]); solid.append(lambda u, v: 66.9 <= v < 68.7 and not lo <= u < hi)
     return A, solid, names
 ROD = 'end_rod[facing=down]'
-SHOW = dict(music=dict(floor=lambda u, v: ('oak_planks', 'light_gray_concrete')[(math.floor(u)+math.floor(v)) // 2 % 2], wall='black_concrete', head='yellow_concrete'), crafts=dict(floor=lambda u, v: 'light_gray_concrete', wall='white_concrete', head='gray_concrete'))      # 写真から: レコード店は黄色い帯と黒い壁、家具と雑貨の店は灰色の床
+SHOW = dict(ramen=dict(floor=lambda u, v: 'smooth_stone', wall='stripped_birch_wood'), set_meal=dict(floor=lambda u, v: 'smooth_stone', wall='stripped_oak_wood'), character=dict(floor=lambda u, v: ('light_blue_concrete', 'white_concrete', 'yellow_concrete', 'white_concrete', 'orange_concrete', 'lime_concrete')[(math.floor(u)+math.floor(v)*2) % 6], wall=lambda u, v, t: 'light_blue_concrete' if math.floor(u+v) // 5 % 2 else 'yellow_concrete', head='light_blue_concrete'),
+    music=dict(floor=lambda u, v: ('oak_planks', 'light_gray_concrete')[(math.floor(u)+math.floor(v)) // 2 % 2], wall='black_concrete', head='yellow_concrete'), crafts=dict(floor=lambda u, v: 'light_gray_concrete', wall='white_concrete', head='gray_concrete'))      # 写真から: レコード店は黄色い帯と黒い壁、家具と雑貨の店は灰色の床
 STYLES = {k: s if k in ('ramen', 'sushi', 'set_meal', 'cafe') else s | {'lamp': ROD} for k, s in F.STYLES.items()}; STYLES |= {k: STYLES[k] | q for k, q in SHOW.items()}; STYLES |= {k+'_k': s | {'walled': False, 'shop': False, 'lamp': ROD} for k, s in STYLES.items()}      # 館内は白い灯り。食べ物の店だけランタン
 def interior(MA, N, ground):
     use(uv, at); e = edge(MA); en = edge(N); cut = {}
@@ -83,30 +84,32 @@ def concourse(MA):
     """1階の南の広場。駅へ抜ける通り道で、上に広がる白い柱と、ふちの光る天井がある(写真)"""
     A = court(MA-edge(MA)); rim = edge(A)
     for c in A:
-        u, v = uv(c); x, z = c; V[x, 7, z] = 'sea_lantern' if c not in rim and (abs(v-59.5) < .6 or abs(v-65.7) < .6) else 'white_concrete'
+        u, v = uv(c); x, z = c; cove = c not in rim and (abs(v-59.5) < .6 or abs(v-65.7) < .6); V[x, 7, z] = 'sea_lantern' if cove else 'white_concrete'
         inside_ = c not in rim or uv(c)[0] < 1.8 or uv(c)[0] > 40.4
         for y in range(1 if inside_ else 4, 7): V[x, y, z] = 'air' if inside_ else 'white_concrete' if y > 3 else V[x, y, z]
-        V[x, 0, z] = 'polished_diorite' if (math.floor(u)//2+math.floor(v)) % 2 else 'polished_andesite'
+        V[x, 0, z] = 'polished_andesite'
+        if cove: V[x, 6, z] = 'white_stained_glass'                        # 灯りの下にすりガラス。天井のふちが、やわらかく光って見える
     for c in MA:                                                           # 通りに面した口は、5mの高さにする
         u, v = uv(c)
         if 58.5 <= v < SPLIT-1 and (u < 2.6 or u > 39.6):
             for y in range(1, 6): V[c[0], y, c[1]] = 'air'
-    for u in (5.5, 12, 30.5, 37):                                          # 上に広がる柱
+    for u in (5.5, 12, 30.5, 37):                                          # 上で四方へ広がる柱。さかさの階段ブロックで、ななめの支えにする
         x, z = at(u, 62.6)
-        for y, r in ((1, 0), (2, 0), (3, 0), (4, 1), (5, 1.5), (6, 2.3)):
-            for a in range(-2, 3):
-                for b in range(-2, 3):
-                    if math.hypot(a, b) <= r: V[x+a, y, z+b] = 'white_concrete' if y > 1 else 'smooth_quartz'
+        for y in range(1, 7): V[x, y, z] = 'smooth_quartz'
+        for a, b, face in ((1, 0, 'west'), (-1, 0, 'east'), (0, 1, 'north'), (0, -1, 'south')):
+            for d in (1, 2, 3):
+                c = (x+a*d, z+b*d); V[c[0], 3+d, c[1]] = f'smooth_quartz_stairs[facing={face},half=top,shape=straight,waterlogged=false]'
+                for y in range(4+d, 7): V[c[0], y, c[1]] = 'smooth_quartz'
+        for a in (-1, 1):
+            for b in (-1, 1): V[x+a, 6, z+b] = 'smooth_quartz'; V[x+a, 5, z+b] = 'smooth_quartz_slab[type=top,waterlogged=false]'
 def chandelier(hole, L):
-    """吹き抜けにつり下がる小さな灯りと、ふちの薄緑の光る板(写真)"""
-    for i, c in enumerate(sorted(hole, key=lambda c: uv(c)[1])):
-        for top, n in ((4, 6), (16, 9), (32, 13)):
-            if i % 3 == 0:
-                k = 2+(i*7+top) % n; k = min(k, dict([(4, 6), (16, 9), (32, 13)])[top])
-                for y in range(top-k, top): V[c[0], y, c[1]] = 'iron_chain[axis=y]'
-                V[c[0], top-k-1, c[1]] = 'lantern[hanging=true]'
+    """吹き抜けに浮かぶ、たくさんの小さな白い灯り。手すりはすりガラス、床のふちは薄緑の光る板(館内の写真)"""
+    for i, c in enumerate(sorted(hole, key=lambda c: (uv(c)[1], c))):
+        for lo, hi in ((-4, 2), (5, 14), (17, 30)):                        # 1つの吹き抜けごとに、高さをずらして散らす
+            for y in range(lo+1, hi+1):
+                if (i*5+y*3+i//4) % 7 == 0: V[c[0], y, c[1]] = ROD
     for y in (0, 8, 12, 20, 24, 28):
-        for c in L[y].rail: V[c[0], y, c[1]] = 'sea_lantern'
+        for c in L[y].rail: V[c[0], y, c[1]] = 'verdant_froglight'; V[c[0], y+1, c[1]] = 'white_stained_glass'
 ESCALATORS = ((FLOORS, 26.6, 33, 8), (NEW_FLOORS[1:], -29.6, 14, 10), (NEW_FLOORS[:2], -27.8, 27, 10))          # 階の床、北西の角(u, v)、南の乗り場までのマス。tests/check_landmark.py でも使う
 ANNEX_ESC = ((12, 16, 20, 24), 18, 71, 8)                                  # 増築部の4階から7階。東西の向き
 def escalator(x0, z0, n, y, west, up, name, first, last, under, turn=False):
@@ -198,12 +201,12 @@ def downlights(D):
             _, c, up, over = best; V[c[0], y+1, c[1]] = WARM.get(kind.get((x, y, z)), 'sea_lantern'); used.add((c[0], y+1, c[1]))
             if over == 'air': V[c[0], y+2, c[1]] = RUG.get(up, 'white')+'_carpet'
 def ceiling(D):
-    """上の階の色つきの床が天井に見える所は、白っぽい板(落とし戸)でおおう"""
-    at_ = {t[:3] for t in LIGHTS}
+    """天井を、白いハーフブロックで平らにする。灯りは半分だけ奥に引っこんで見える。上の階の床の色や目地も隠れる"""
+    lamp = ('sea_lantern', 'ochre_froglight', 'pearlescent_froglight', 'air')
     for l in D:
         for c in l.R:
             p = (c[0], l.y+l.h, c[1]); up = V.get((c[0], l.y+l.h+1, c[1]), 'air')
-            if c not in l.wall and c not in HOLES and p not in at_ and V.get(p) == 'air' and up not in PALE and '[' not in up: V[p] = 'pale_oak_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]'
+            if c not in l.wall and c not in HOLES and V.get(p) == 'air' and up not in lamp and '[' not in up: V[p] = 'smooth_quartz_slab[type=top,waterlogged=false]'
 BRACES = ((31.2, 41.5, 0), (39.5, 49.5, 0), (39.5, 24, 0), (39.5, 47, 4))      # まん中の(u, v)と床の高さ
 def braces(S):
     """1階と2階に見える、耐震補強の斜めの柱(Aの形)。階段ブロックと、さかさの階段ブロックを重ねて、45度のまっすぐな線にする。
