@@ -4,7 +4,7 @@
 import json, random
 from fukuoka.landmarks.akarenga_town import build as town
 from fukuoka.landmarks.akarenga_town.build import GLASS, HOME, OFFICE, axis, rooftop, skin
-from fukuoka.landmarks.common import V
+from fukuoka.landmarks.common import V, edge
 from fukuoka.landmarks.parco.shape import MAIN, NEW, at, uv
 from fukuoka.paths import D
 from fukuoka.source.analyze import conv
@@ -20,6 +20,20 @@ def targets(B):
         S = b['cells']; i = b['id'][5:13]; x, z = sum(c[0] for c in S)/len(S), sum(c[1] for c in S)/len(S)
         if b['id'] in done or b['id'][:13] in town.SKIP or i in SKIP or not (x0 <= x < x1 and z0 <= z < z1) or len(S) < 40 or b['h'] < 7: continue
         yield b, KNOWN.get(i)
+def shelters(B):
+    """歩道に立つ小さな建物(地下街の入口やバス停の屋根)。箱のままだと壁に見えるので、ガラス張りの屋根つきにする。中の様子は推定"""
+    n = 0
+    for b in B:
+        S = b['cells']; x, z = sum(c[0] for c in S)/len(S), sum(c[1] for c in S)/len(S)
+        if not (2500 <= x < 2625 and 555 <= z < 785) or b['h'] > 5 or len(S) > 90: continue
+        e = edge(S); n += 1; posts = {k(e, key=f) for k in (min, max) for f in (lambda c: (c[0]+c[1], c), lambda c: (c[0]-c[1], c))}      # 4すみの柱
+        for c in S:
+            for y in range(1, b['h']+2): V[c[0], y, c[1]] = 'air'
+            if c in e:
+                for y in (1, 2, 3): V[c[0], y, c[1]] = 'polished_blackstone' if c in posts else 'glass'
+            elif (c[0]+c[1]) % 3 == 0: V[c[0], 1, c[1]] = 'birch_slab[type=bottom]'
+            V[c[0], 4, c[1]] = 'sea_lantern' if c not in e and (c[0]+c[1]) % 4 == 0 else 'polished_deepslate'
+    return n
 def parco_town(B, g):
     foot = {b['id']: conv(b['foot'][0])[0] for b in json.load(open(f'{D}/bldg.json')) if b['foot']}; n = 0; by = {b['id'][5:13]: b for b in B}
     for b, st in targets(B):
@@ -31,5 +45,5 @@ def parco_town(B, g):
         for c in A:
             v = uv(c)[1]; rim = v < v0+1 or v > v1-1.2
             for y in range(8, 13): V[c[0], y, c[1]] = 'light_gray_concrete' if y in (8, 12) else ('white_stained_glass' if y < 11 else 'smooth_quartz') if rim else 'air'
-    print('パルコの周りのビル', n)
+    print('パルコの周りのビル', n, '歩道の小さな屋根', shelters(B))
     return {}
