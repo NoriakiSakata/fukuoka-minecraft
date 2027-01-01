@@ -204,20 +204,21 @@ def ceiling(D):
         for c in l.R:
             p = (c[0], l.y+l.h, c[1]); up = V.get((c[0], l.y+l.h+1, c[1]), 'air')
             if c not in l.wall and c not in HOLES and p not in at_ and V.get(p) == 'air' and up not in PALE and '[' not in up: V[p] = 'pale_oak_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]'
-BRACES = ((31.2, 41.5), (39.5, 49.5))                                       # まん中の(u, v)
+BRACES = ((31.2, 41.5, 0), (39.5, 49.5, 0), (39.5, 24, 0), (39.5, 47, 4))      # まん中の(u, v)と床の高さ
 def braces(S):
-    """1階に見える、耐震補強の斜めの柱(Aの形)。階段ブロックと、さかさの階段ブロックを重ねて、45度のまっすぐな線にする。
-    場所は写真に写った物から決めた: 1本はエスカレーターの東の通路(うしろの店の並びがフロアマップと合う)、1本は東の窓ぎわ(外に地下鉄の入口、手前に地下への階段が写る)。数mのずれはありうる"""
+    """1階と2階に見える、耐震補強の斜めの柱(Aの形)。階段ブロックと、さかさの階段ブロックを重ねて、45度のまっすぐな線にする。
+    場所は写真に写った物から決めた: 1本はエスカレーターの東の通路(うしろの店の並びがフロアマップと合う)、1本は東の窓ぎわ(外に地下鉄の入口、手前に地下への階段が写る)。
+    東の窓の北の1本と、2階の南の1本は、2010年の外の写真の窓に写っている。数mのずれはありうる"""
     stair = lambda f, h: f'smooth_quartz_stairs[facing={f},half={h},shape=straight,waterlogged=false]'; ring = edge(S)
-    for u, v in BRACES:
+    for u, v, f in BRACES:
         x, z0 = at(u, v)
         if u > 35: x = min(x, min(max(c[0] for c in S-ring if c[1] == z0+k) for k in range(-3, 4)))      # 窓は斜めなので、いちばん内側の列にそろえる
         for a in range(-3, 1) if u > 35 else (0,):                          # 前に置いた家具をどけて、見えるようにする
             for k in range(-4, 5):
                 if (x+a, z0+k) in S-ring and (abs(k) < 4 or a): 
-                    for y in (1, 2, 3):
+                    for y in (f+1, f+2, f+3):
                         if V.get((x+a, y, z0+k), 'air') not in ('glass',) or abs(k) < 4: V[x+a, y, z0+k] = 'air'; NBT.pop((x+a, y, z0+k), None); ENT.pop((x+a, y, z0+k), None)
         for k in range(-3, 4):
             a = abs(k); up, out = ('south', 'north') if k < 0 else ('north', 'south')
-            V[x, 4-max(a, 1), z0+k] = stair(up, 'bottom') if a else 'smooth_quartz_slab[type=top,waterlogged=false]'
-            if a in (1, 2): V[x, 3-a, z0+k] = stair(out, 'top')
+            V[x, f+4-max(a, 1), z0+k] = stair(up, 'bottom') if a else 'smooth_quartz_slab[type=top,waterlogged=false]'
+            if a in (1, 2): V[x, f+3-a, z0+k] = stair(out, 'top')
