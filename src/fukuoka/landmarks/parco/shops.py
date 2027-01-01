@@ -85,6 +85,9 @@ def greens(L, r, y, kind):
     n = 0
     for c in sorted(L.cells(r)):
         if n < 3 and L.clear(c, 1) and sum(t in L.wall for t in around(c, 2)) >= 7 and (c[0]*3+c[1]) % 5 == 0: V[c[0], y+1, c[1]] = 'decorated_pot[cracked=false,facing=north,waterlogged=false]' if kind in ('dress', 'elegant', 'tailor') else 'smooth_quartz'; V[c[0], y+2, c[1]] = 'potted_azalea_bush' if kind not in ('dress', 'elegant', 'tailor') else 'air'; n += 1
+def poster(x, y, z, face, art):
+    """縦2ブロックの絵を、壁や柱にかける。faceは絵の向き"""
+    ENT[x, y, z] = [f'kill @e[type=painting,tag=fukuoka_poster,x={x},y={y},z={z},dx=0,dy=1,dz=0]', f'summon painting {x} {y} {z} {{Pos:[{x}d,{y}d,{z}d],block_pos:[I;{x},{y},{z}],facing:{dict(south=0, west=1, north=2, east=3)[face]}b,variant:"minecraft:{art}",Tags:["fukuoka_poster"]}}']
 def anime(L, r, y):
     """アニメやマンガが好きな人の専門店。棚は品物でぎっしり、ガラスケースに色とりどりの衣装の人形、壁に絵。実在の作品やキャラクターは作らない"""
     n = 0
@@ -101,9 +104,7 @@ def anime(L, r, y):
         for d in SIDE:
             w = side(c, d)
             if w in L.wall and all(V.get((w[0], y+t, w[1]), 'air') == 'white_concrete' for t in (1, 2)) and all(V.get((c[0], y+t, c[1])) == 'air' for t in (1, 2)) and (c[0], y+1, c[1]) not in ENT:
-                v = ('wanderer', 'graham', 'prairie_ride')[n % 3]; n += 1
-                ENT[c[0], y+1, c[1]] = [f'kill @e[type=painting,tag=fukuoka_poster,x={c[0]},y={y+1},z={c[1]},dx=0,dy=1,dz=0]', f'summon painting {c[0]} {y+1} {c[1]} {{block_pos:[I;{c[0]},{y+1},{c[1]}],facing:{dict(south=0, west=1, north=2, east=3)[BACK[d]]}b,variant:"minecraft:{v}",Tags:["fukuoka_poster"]}}']
-                break
+                poster(c[0], y+1, c[1], BACK[d], ('wanderer', 'graham', 'prairie_ride')[n % 3]); n += 1; break
 def window(L, r, y, kind):
     """通路に面したガラスの内側に、外を向いたマネキンを3体まで"""
     n = 0; last = None

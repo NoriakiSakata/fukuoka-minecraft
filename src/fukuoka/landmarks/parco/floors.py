@@ -7,7 +7,7 @@ from fukuoka.landmarks.inside.engine import HOLES, LIGHTS, Level, around, box, l
 from fukuoka.landmarks.parco import maps, shops
 from fukuoka.landmarks.parco.exterior import new_side, skin
 from fukuoka.landmarks.parco.shape import ANNEX, BRIDGE, FLOORS, NEW_E, NEW_FLOORS, SPLIT, at, uv
-# 増築部の1階から3階は、フロアマップにない(推定)
+# 増築部の1階と3階は、フロアマップにない(推定)
 ANNEX_LOW = [(maps.G, box(0, 72, 17, 81)), (maps.SHOE, box(0, 81, 17, 87)), (maps.G, box(25, 67.7, 43, 81)), (maps.SEL, box(25, 81, 43, 95))]
 ALL = box(-99, -99, 99, 199)
 HINT = {(True, 16, maps.CAFE): [(-19.3, 10)], (True, 20, maps.CAFE): [(-20.5, 9)], (True, 11, maps.BAG): [(-23.5, 30)], (False, -5, maps.M): [(26, 20)]}      # 口の場所の指定
@@ -23,7 +23,7 @@ def plan(y, new=False):
         A.append(('' if island else k[0], near(bs), k[1], d))
     if new: A += [('', box(-22.8, -9, -14.5, 7.5), base, None), ('', box(-24.5, -9, -19.5, 12), base, None)] if y > -10 else []      # エレベーターの前
     else:
-        if 0 <= y <= 8: A += [(k[0], r, k[1], None) for k, r in ANNEX_LOW]
+        if y in (0, 8): A += [(k[0], r, k[1], None) for k, r in ANNEX_LOW]      # 2階はフロアマップになく、1階の高い通路で本館と分かれるので、店を置かない。入れない部屋
         A.append(('', box(5.5, 41, 10.5, 52.5), base, None))
         if y not in (0, 4, 28):                                            # 本館と増築部のあいだの壁
             lo, hi = (42.2-(q-803)/8.48 for q in maps.GAPS[y][::-1]); solid.append(lambda u, v: 66.9 <= v < 68.7 and not lo <= u < hi)
@@ -79,29 +79,33 @@ def interior(MA, N, ground):
     for l in (*L.values(), *K.values()): shops.furnish(l, names[l])
     braces(MA-e); downlights((*L.values(), *K.values())); ceiling((*L.values(), *K.values())); lights()
     return L, K
-def court(S): return {c for c in S if 57.5 <= uv(c)[1] < SPLIT and not 17 <= uv(c)[0] < 25}
+def court(S): return {c for c in S if 57.5 <= uv(c)[1] < SPLIT}
+POSTS = [(4.2+5.7*i, v) for i in range(7) for v in (59.8, 65.4)]            # 通路の白い柱。東の渡辺通りから西の新天町の側まで、2列で続く
+POSTER = ('wanderer', 'graham', 'prairie_ride')
 def concourse(MA):
-    """1階の南の広場。駅へ抜ける通り道で、上に広がる白い柱と、ふちの光る天井がある(写真)"""
-    A = court(MA-edge(MA)); rim = edge(A)
+    """1階の南の通路。東の渡辺通りから、西の新天町の側までまっすぐ抜ける。北がパルコの店、南が駅の側。
+    上で四方へ広がる白い柱が並び、柱をつなぐ梁が天井を四角く区切って、そのふちが光る(写真)。柱の間隔は約6m(本館の柱と同じ)。本数は写真に全部は写らないので推定"""
+    A = court(MA-edge(MA)); rim = edge(A); near_ = lambda a, q: any(abs(a-b) < .7 for b in q); beam = {c for c in A if near_(uv(c)[0], {p[0] for p in POSTS}) or near_(uv(c)[1], {p[1] for p in POSTS})}
     for c in A:
-        u, v = uv(c); x, z = c; cove = c not in rim and (abs(v-59.5) < .6 or abs(v-65.7) < .6); V[x, 7, z] = 'sea_lantern' if cove else 'white_concrete'
+        u, v = uv(c); x, z = c; cove = c not in beam and c not in rim and any((x+a, z+b) in beam for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))); V[x, 7, z] = 'sea_lantern' if cove else 'white_concrete'
         inside_ = c not in rim or uv(c)[0] < 1.8 or uv(c)[0] > 40.4
-        for y in range(1 if inside_ else 4, 7): V[x, y, z] = 'air' if inside_ else 'white_concrete' if y > 3 else V[x, y, z]
+        for y in range(1 if inside_ else 4, 7): V[x, y, z] = 'air' if inside_ else 'white_concrete'
         V[x, 0, z] = 'polished_andesite'
-        if cove: V[x, 6, z] = 'white_stained_glass'                        # 灯りの下にすりガラス。天井のふちが、やわらかく光って見える
+        if c in beam: V[x, 6, z] = 'smooth_quartz'
+        elif cove: V[x, 6, z] = 'white_stained_glass'                      # 灯りの下にすりガラス。天井のふちが、やわらかく光って見える
     for c in MA:                                                           # 通りに面した口は、5mの高さにする
         u, v = uv(c)
         if 58.5 <= v < SPLIT-1 and (u < 2.6 or u > 39.6):
             for y in range(1, 6): V[c[0], y, c[1]] = 'air'
-    for u in (5.5, 12, 30.5, 37):                                          # 上で四方へ広がる柱。さかさの階段ブロックで、ななめの支えにする
-        x, z = at(u, 62.6)
+    for i, (u, v) in enumerate(POSTS):                                     # 上で四方へ広がる柱。さかさの階段ブロックで、ななめの支えにする
+        x, z = at(u, v)
         for y in range(1, 7): V[x, y, z] = 'smooth_quartz'
         for a, b, face in ((1, 0, 'west'), (-1, 0, 'east'), (0, 1, 'north'), (0, -1, 'south')):
-            for d in (1, 2, 3):
-                c = (x+a*d, z+b*d); V[c[0], 3+d, c[1]] = f'smooth_quartz_stairs[facing={face},half=top,shape=straight,waterlogged=false]'
-                for y in range(4+d, 7): V[c[0], y, c[1]] = 'smooth_quartz'
-        for a in (-1, 1):
-            for b in (-1, 1): V[x+a, 6, z+b] = 'smooth_quartz'; V[x+a, 5, z+b] = 'smooth_quartz_slab[type=top,waterlogged=false]'
+            for d in (1, 2):
+                if (x+a*d, z+b*d) not in A: continue
+                V[x+a*d, 3+d, z+b*d] = f'smooth_quartz_stairs[facing={face},half=top,shape=straight,waterlogged=false]'
+                for y in range(4+d, 7): V[x+a*d, y, z+b*d] = 'smooth_quartz'
+        for a, f in ((1, 'east'), (-1, 'west')): shops.poster(x+a, 2, z, f, POSTER[i % 3])      # 柱の絵
 def chandelier(hole, L):
     """吹き抜けに浮かぶ、たくさんの小さな白い灯り。手すりはすりガラス、床のふちは、うすい青緑に光る板(館内の写真)"""
     for i, c in enumerate(sorted(hole, key=lambda c: (uv(c)[1], c))):
@@ -193,7 +197,9 @@ def downlights(D):
     for x, y, z, _ in rods:
         best = None
         for a, b in sorted(((a, b) for a in range(-1, 2) for b in range(-1, 2)), key=lambda t: abs(t[0])+abs(t[1])):
-            c = (x+a, z+b); up = V.get((c[0], y+1, c[1]), 'air'); over = V.get((c[0], y+2, c[1]), 'air')
+            c = (x+a, z+b)
+            if y == 3 and -1 < uv(c)[0] and 57 <= uv(c)[1] < SPLIT+.6: continue      # 1階の高い通路の壁には付けない
+            up = V.get((c[0], y+1, c[1]), 'air'); over = V.get((c[0], y+2, c[1]), 'air')
             if c in HOLES or V.get((c[0], y, c[1])) != 'air' or up == 'air' or '[' in up or (c[0], y+1, c[1]) in used: continue
             n = abs(a)+abs(b)+(0 if over != 'air' and '[' not in over else 1.5 if up in PALE else 3)
             if best is None or n < best[0]: best = n, c, up, over
