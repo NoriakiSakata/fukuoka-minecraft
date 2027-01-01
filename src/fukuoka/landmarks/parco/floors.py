@@ -1,9 +1,9 @@
 """福岡パルコの中。階の数、階ごとの店の種類、つながる階は公開資料、柱の間隔(5.9m)と細長い吹き抜け(11m×1.5m、下から2階分、3階分、4階分)は受賞の選考評から。
-通路と店の割り付け、店の数、階段(エスカレーターを階段で表した)と吹き抜けの位置は推定。店の名前は出さず、種類の札だけを付ける"""
+通路と店の割り付け、店の数、エスカレーターと吹き抜けの位置は推定。店の名前は出さず、種類の札だけを付ける"""
 import math
-from fukuoka.landmarks.common import SIDE, V, col, edge
+from fukuoka.landmarks.common import V, col, edge, sign
 from fukuoka.landmarks.inside import furnish as F
-from fukuoka.landmarks.inside.engine import Level, around, box, flight, lights, side, use
+from fukuoka.landmarks.inside.engine import HOLES, LIGHTS, Level, around, box, lights, side, use
 from fukuoka.landmarks.parco import shops
 from fukuoka.landmarks.parco.exterior import skin
 from fukuoka.landmarks.parco.shape import ANNEX, BRIDGE, FLOORS, NEW_E, NEW_FLOORS, SPLIT, at, uv
@@ -73,11 +73,11 @@ def interior(MA, N, ground):
                 col(c, 1, 3, 'air'); l.wall.discard(c); l.door.add(c)
                 for n in around(c, 1):
                     if n in e or n in en: col(n, 1, 3, 'air')
+    for c in MA:                                                           # 1階の通路の南の端。ソラリアステージへ続く(parco_town の through)
+        if uv(c)[1] > 92 and 17.5 <= uv(c)[0] < 24.5: col(c, 1, 3, 'air'); V[c[0], 0, c[1]] = 'polished_diorite'; L[0].wall.discard(c); L[0].door.add(c)
     tunnel(MA, N, L, K, ground)
-    for i, y in enumerate(FLOORS[:-1]):                                    # 上りの階段を、階ごとに向きを変えて並べる
-        n = FLOORS[i+1]-y; a = (17, 29.5, 'south') if i % 2 == 0 else (20.5, 38, 'north'); glass_rail(*flight(*a, n, y, 2, wall='white_concrete'), a[2], n, y)
-    for i, y in enumerate(NEW_FLOORS[:-1]):
-        n = NEW_FLOORS[i+1]-y; a = (-31.5, 23, 'south') if i % 2 == 0 else (-26.5, 33, 'north'); glass_rail(*flight(*a, n, y, 2, wall='moss_block' if y < 0 else 'white_concrete'), a[2], n, y)      # 新館の地下は、横が緑の壁
+    for F_, u, v in ((FLOORS, 17.5, 29.5), (NEW_FLOORS, -27.8, 23)):          # エスカレーター。どの階も同じ場所に重ねる
+        for i, y in enumerate(F_[:-1]): escalator(u, v, F_[i+1]-y, y, i == 0, i == len(F_)-2, 'moss_block' if F_ is NEW_FLOORS and y < 0 else None)      # 新館の地下は、横が緑の壁
     pillars(L, K); concourse(MA); chandelier(hole, L)
     for c in N:                                                            # 新館の5階の吹き抜け
         if -29.5 <= uv(c)[0] < -24.5 and 14.5 <= uv(c)[1] < 20: V[c[0], 20, c[1]] = 'air'
@@ -113,13 +113,28 @@ def chandelier(hole, L):
                 V[c[0], top-k-1, c[1]] = 'lantern[hanging=true]'
     for y in (0, 8, 12, 20, 24, 28):
         for c in L[y].rail: V[c[0], y, c[1]] = 'sea_lantern'
-def glass_rail(low, high, d, n, y):
-    """階段の両わきのガラスの手すり"""
-    s = 1 if d == 'south' else -1; xs = [c[0] for c in low]; z0 = low[0][1]+s
-    for i in range(n):
-        for x in (min(xs)-1, max(xs)+1):
-            for t in (y+1+i, y+2+i):
-                if V.get((x, t, z0+s*i)) == 'air': V[x, t, z0+s*i] = 'glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]'
+def escalator(u, v, n, y, first, last, under):
+    """階の床yの(u, v)から南へのぼるエスカレーターを2台並べる。東がのぼり、西がくだり。1台は人の乗る幅1m(本物と同じくらい)で、両わきがガラス。
+    ハーフブロックで2mごとに1m上がるので、かたむきは約27度(本物は30度が多い)。幅5mの中に ガラス、くだり、ガラス、のぼり、ガラス。場所と向きは推定"""
+    x0, z0 = at(u, v); L = 2*n; slab = lambda t: f'smooth_stone_slab[type={t},waterlogged=false]'; pane = 'glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]'
+    for i in range(L):
+        t, z = y+1+i//2, z0+i
+        for k in range(5):
+            x = x0+k; lane = k in (1, 3)
+            if i == L-1 and lane: V[x, t, z] = 'polished_andesite'; continue      # 上の階に着く板
+            if i and 0 < k < 4: V[x, y+n, z] = 'air'                      # 上の階の床の穴
+            V[x, t, z] = ('smooth_stone' if i % 2 else slab('bottom')) if lane else 'white_concrete'
+            if i % 2 == 0 and i and (t-1 > y or not first): V[x, t-1, z] = slab('top') if lane or not under else 'white_concrete'
+            if not lane: V[x, t+1, z] = pane
+            if k in (0, 4):
+                if under:
+                    for q in range(y+1, t): V[x, q, z] = under
+                if i and V.get((x, y+n+1, z)) == 'air': V[x, y+n+1, z] = pane      # 穴のまわりのガラス
+            elif last and i == 0: V[x, y+n+1, z] = 'glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]'
+    for z, q, f in ((z0-1, y+1, 'north'), (z0+L, y+n+1, 'south')):           # 乗り口の台と札
+        for k in (0, 2, 4): V[x0+k, q, z] = 'white_concrete'
+        for k, w in ((0, 'くだり'), (4, 'のぼり')): sign(x0+k, q, z+(-1 if f == 'north' else 1), f'oak_wall_sign[facing={f}]', [w, 'エスカレーター'])
+    foot = {(x0+k, z0+i) for k in range(5) for i in range(-3, L+3)}; HOLES.update(foot); LIGHTS[:] = [l for l in LIGHTS if (l[0], l[2]) not in foot]
 def tunnel(MA, N, L, K, ground):
     """通りの下の地下通路。白い床と、光る天井の太い梁(写真)。本館と新館の地下1階をつなぐ"""
     T = {c for c in ground if NEW_E-.4 < uv(c)[0] < .4 and 6 <= uv(c)[1] < 58}-MA-N; rim = {c for c in edge(T) if uv(c)[1] < 7.5 or uv(c)[1] > 56.5 or any(n in MA or n in N for n in around(c))}
@@ -139,12 +154,13 @@ def pillars(L, K):
                     c = at(u, v); r = l.R.get(c)
                     if r is not None and l.info[r][1].startswith('parco') and l.clear(c, 1): col(c, y+1, y+l.h, 'polished_diorite')
 def braces(S):
-    """1階の窓ぎわに見える、耐震補強の斜めの柱(Aの形)"""
-    ring = edge(S); behind = edge(S-ring); E = {c for c in behind if uv(c)[0] > 38}
+    """1階の窓ぎわに見える、耐震補強の斜めの柱(Aの形)。階段ブロックと、さかさの階段ブロックを重ねて、45度のまっすぐな線にする(写真)"""
+    ring = edge(S); stair = lambda f, h: f'smooth_quartz_stairs[facing={f},half={h},shape=straight,waterlogged=false]'
     for v in (23, 51):
         for c in S-ring:                                                   # 前に置いた家具をどけて、見えるようにする
             if uv(c)[0] > 34.5 and abs(uv(c)[1]-v) < 4.6 and V.get((c[0], 0, c[1])) not in (None, 'air'): col(c, 1, 3, 'air')
-        for k, ys in ((-3, (1,)), (-2, (1, 2)), (-1, (2, 3)), (0, (3,)), (1, (2, 3)), (2, (1, 2)), (3, (1,))):
-            z = at(40, v)[1]+k
-            for c in [c for c in E if c[1] == z][:1]:
-                for y in ys: V[c[0], y, c[1]] = 'white_concrete'
+        z0 = at(40, v)[1]; x = min(max(c[0] for c in S-ring if c[1] == z0+k) for k in range(-3, 4))      # 窓は斜めなので、いちばん内側の列にそろえる
+        for k in range(-3, 4):
+            a = abs(k); up, out = ('south', 'north') if k < 0 else ('north', 'south')
+            V[x, 4-max(a, 1), z0+k] = stair(up, 'bottom') if a else 'smooth_quartz_slab[type=top,waterlogged=false]'
+            if a in (1, 2): V[x, 3-a, z0+k] = stair(out, 'top')

@@ -34,6 +34,19 @@ def shelters(B):
             elif (c[0]+c[1]) % 3 == 0: V[c[0], 1, c[1]] = 'birch_slab[type=bottom]'
             V[c[0], 4, c[1]] = 'sea_lantern' if c not in e and (c[0]+c[1]) % 4 == 0 else 'polished_deepslate'
     return n
+def through(S, M):
+    """パルコの1階の通路の続き。南の突き当たりからソラリアステージに入り、東の渡辺通りと西の福岡駅通りへ出られる。
+    つながることは確かだが、幅と出口の位置は推定。ソラリアステージの中は、この通路だけを作る"""
+    A = {at(u/2, v/2) for u in range(35, 50) for v in range(186, 198)}; H = {at(u/2, v/2) for u in range(-4, 92) for v in range(196, 210)}      # 南へ進む幅7mの通路と、東西にぬける幅7mの通路
+    T = (A | H) & S; out = {c for c in H-S-M if -1.5 < uv(c)[0] < 45}; rim = {c for c in edge(T) if any((c[0]+a, c[1]+b) not in T | out | M for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    for c in T:
+        x, z = c; u, v = uv(c)
+        V[x, 0, z] = 'polished_diorite' if (int(u+90)//2+int(v)) % 2 else 'polished_andesite'
+        for y in range(1, 5): V[x, y, z] = 'smooth_quartz' if c in rim else 'air'
+        V[x, 5, z] = 'sea_lantern' if c not in rim and round(u if v > 98 else v) % 4 == 0 else 'white_concrete'
+    for c in out:                                                          # 出口の前の歩道
+        if V.get((c[0], 0, c[1])) is None: V[c[0], 0, c[1]] = 'polished_andesite'
+        for y in (1, 2, 3, 4): V[c[0], y, c[1]] = 'air'
 def parco_town(B, g):
     foot = {b['id']: conv(b['foot'][0])[0] for b in json.load(open(f'{D}/bldg.json')) if b['foot']}; n = 0; by = {b['id'][5:13]: b for b in B}
     for b, st in targets(B):
@@ -45,5 +58,6 @@ def parco_town(B, g):
         for c in A:
             v = uv(c)[1]; rim = v < v0+1 or v > v1-1.2
             for y in range(8, 13): V[c[0], y, c[1]] = 'light_gray_concrete' if y in (8, 12) else ('white_stained_glass' if y < 11 else 'smooth_quartz') if rim else 'air'
+    through(by[STAGE]['cells'], by[MAIN]['cells'])
     print('パルコの周りのビル', n, '歩道の小さな屋根', shelters(B))
     return {}
