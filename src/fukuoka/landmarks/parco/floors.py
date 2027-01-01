@@ -103,13 +103,13 @@ def concourse(MA):
         for a in (-1, 1):
             for b in (-1, 1): V[x+a, 6, z+b] = 'smooth_quartz'; V[x+a, 5, z+b] = 'smooth_quartz_slab[type=top,waterlogged=false]'
 def chandelier(hole, L):
-    """吹き抜けに浮かぶ、たくさんの小さな白い灯り。手すりはすりガラス、床のふちは薄緑の光る板(館内の写真)"""
+    """吹き抜けに浮かぶ、たくさんの小さな白い灯り。手すりはすりガラス、床のふちは、うすい青緑に光る板(館内の写真)"""
     for i, c in enumerate(sorted(hole, key=lambda c: (uv(c)[1], c))):
         for lo, hi in ((-4, 2), (5, 14), (17, 30)):                        # 1つの吹き抜けごとに、高さをずらして散らす
             for y in range(lo+1, hi+1):
                 if (i*5+y*3+i//4) % 7 == 0: V[c[0], y, c[1]] = ROD
     for y in (0, 8, 12, 20, 24, 28):
-        for c in L[y].rail: V[c[0], y, c[1]] = 'verdant_froglight'; V[c[0], y+1, c[1]] = 'white_stained_glass'
+        for c in L[y].rail: V[c[0], y, c[1]] = 'sea_lantern'; V[c[0], y+1, c[1]] = 'white_stained_glass'
 ESCALATORS = ((FLOORS, 26.6, 33, 8), (NEW_FLOORS[1:], -29.6, 14, 10), (NEW_FLOORS[:2], -27.8, 27, 10))          # 階の床、北西の角(u, v)、南の乗り場までのマス。tests/check_landmark.py でも使う
 ANNEX_ESC = ((12, 16, 20, 24), 18, 71, 8)                                  # 増築部の4階から7階。東西の向き
 def escalator(x0, z0, n, y, west, up, name, first, last, under, turn=False):
