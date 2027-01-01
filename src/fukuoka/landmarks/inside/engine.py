@@ -34,7 +34,7 @@ class Level:
             for t in range(y+1, y+h+1): V[x, t, z] = (paint(u, v, t-y) if callable(paint) else paint) if wall else 'air'
             if cap: V[x, y+h+1, z] = k.get('roof', 'smooth_quartz')
             if c in s.rail: V[x, y+1, z] = k.get('rail', 'smooth_quartz')
-            elif not wall and round(u) % 5 == 2 and round(v) % 5 == 2: LIGHTS.append((x, y+h, z, k.get('hang', h == 3)))
+            elif not wall and round(u) % 5 == 2 and round(v) % 5 == 2: LIGHTS.append((x, y+h, z, k.get('lamp') or k.get('hang', h == 3)))
         for r, (n, k, d) in s.info.items():
             if s.walled[r]: s.gate(r, n, k, d)
     def gate(s, r, name, kind, hint):
@@ -88,5 +88,6 @@ def lights():
     for x, y, z, hang in LIGHTS:
         roof = V.get((x, y+1, z), 'air')
         if roof == 'air' or '[' in roof or V.get((x, y, z)) != 'air': continue
-        if hang: V[x, y, z] = 'lantern[hanging=true]'
+        if isinstance(hang, str): V[x, y, z] = hang
+        elif hang: V[x, y, z] = 'lantern[hanging=true]'
         else: V[x, y+1, z] = LAMP

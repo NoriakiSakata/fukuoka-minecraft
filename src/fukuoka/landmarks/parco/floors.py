@@ -48,6 +48,8 @@ def new_plan(y):
     rooms = N+E+[box(w, 9, -33, 21), box(w, 28, -33, 37), None, box(w, 37, -27, 48), box(-27, 37, e+1, 48)]
     return A+[(n[0], b, n[1], None) for n, b in zip(s, rooms) if n and b]
 
+ROD = 'end_rod[facing=down]'
+STYLES = {k: s if k in ('ramen', 'sushi', 'set_meal', 'cafe') else s | {'lamp': ROD} for k, s in F.STYLES.items()}      # 館内は白い灯り。食べ物の店だけランタン
 def interior(MA, N, ground):
     use(uv, at); e = edge(MA); en = edge(N); cut = {}
     slot = lambda v0, v1: {c for c in MA if 24 <= uv(c)[0] < 26 and v0 <= uv(c)[1] < v1}; hole = slot(28.5, 39.5)      # 細長い吹き抜け
@@ -55,13 +57,13 @@ def interior(MA, N, ground):
     for y in FLOORS:
         use_ = MA if y >= 8 else MA-e; use_ = {c for c in use_ if uv(c)[1] < SPLIT} if y >= 28 else use_
         if y == 4: use_ = use_-court(use_)                                 # 1階の広場は、2階の高さまで空ける
-        L[y] = Level(y, 3, plan(y), F.STYLES, use_, hole if y in (0, 8, 12, 20, 24, 28) else set())
+        L[y] = Level(y, 3, plan(y), STYLES, use_, hole if y in (0, 8, 12, 20, 24, 28) else set())
     for c in hole:                                                         # 下から2階分、3階分、4階分に分ける
         for y0, y1 in ((-4, 3), (5, 15), (17, 31)): col(c, y0, y1, 'air')
     for i, y in enumerate(NEW_FLOORS):
         h = (NEW_FLOORS+(29,))[i+1]-y-1; use_ = N if y >= 11 else N-en
         if y == -10: use_ = {c for c in use_ if c[1] > 632 and uv(c)[1] > 20}      # 北側は地下鉄の駅の上なので、作らない
-        K[y] = Level(y, h, new_plan(y), F.STYLES, use_, {c for c in N if -29.5 <= uv(c)[0] < -24.5 and 14.5 <= uv(c)[1] < 20} if y == 20 else set())      # 新館の4階と5階のあいだは吹き抜け
+        K[y] = Level(y, h, new_plan(y), STYLES, use_, {c for c in N if -29.5 <= uv(c)[0] < -24.5 and 14.5 <= uv(c)[1] < 20} if y == 20 else set())      # 新館の4階と5階のあいだは吹き抜け
     skin(MA, N)
     for S, l, ring in ((MA, L[0], edge(MA-e)), (N, K[0], edge(N-en))):       # 1階の入口。通りに面した通路の端をあける
         for c in ring:
@@ -138,7 +140,11 @@ def pillars(L, K):
                     if r is not None and l.info[r][1].startswith('parco') and l.clear(c, 1): col(c, y+1, y+l.h, 'polished_diorite')
 def braces(S):
     """1階の窓ぎわに見える、耐震補強の斜めの柱(Aの形)"""
-    ring = edge(S); behind = edge(S-ring)
-    for v in (24, 42, 51):
-        for k, y in ((-3, 1), (-2, 2), (-1, 3), (1, 3), (2, 2), (3, 1)):
-            c = min((c for c in behind if uv(c)[0] > 38), key=lambda c: abs(uv(c)[1]-v-k)); V[c[0], y, c[1]] = 'smooth_quartz'
+    ring = edge(S); behind = edge(S-ring); E = {c for c in behind if uv(c)[0] > 38}
+    for v in (23, 51):
+        for c in S-ring:                                                   # 前に置いた家具をどけて、見えるようにする
+            if uv(c)[0] > 34.5 and abs(uv(c)[1]-v) < 4.6 and V.get((c[0], 0, c[1])) not in (None, 'air'): col(c, 1, 3, 'air')
+        for k, ys in ((-3, (1,)), (-2, (1, 2)), (-1, (2, 3)), (0, (3,)), (1, (2, 3)), (2, (1, 2)), (3, (1,))):
+            z = at(40, v)[1]+k
+            for c in [c for c in E if c[1] == z][:1]:
+                for y in ys: V[c[0], y, c[1]] = 'white_concrete'

@@ -8,5 +8,5 @@ STATUS = [dict(name='福岡パルコ', level='partial', ids=(MAIN, NEW))]      #
 def parco(B, g):
     M, N, over = split(B); box = {(x, z) for x in range(2430, 2560) for z in range(595, 712)}
     taken = {c for b in B if b['id'][5:13] not in (MAIN, NEW) for c in b['cells']}; ground = box-taken
-    X.base(M, N, over); L, K = interior(M, N, ground); X.roofs(M, N); X.banner(M); X.bridges(M, N, ground)
+    X.base(M, N, over); L, K = interior(M, N, ground); X.roofs(M, N); X.dots(M, N); X.banner(M); X.emblem(M, N); X.glow(M, N); X.bridges(M, N, ground)
     return dict(parco=(2553, 1, 590, 62, -18), parco_in=(2506, 1, 611, 0, 0), parco_new=(2476, 1, 606, 110, -20), parco_bridge=(2482, 1, 652, 160, -20))

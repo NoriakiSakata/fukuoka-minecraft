@@ -11,7 +11,7 @@ ITEMS = dict(clothes=tuple(x for p in zip(wear('chestplate'), wear('leggings')) 
     music=tuple(f'music_disc_{n}' for n in ('cat', 'blocks', 'chirp', 'far', 'mall', 'mellohi', 'stal', 'strad', 'ward', 'wait', '13', '11')), instrument=('goat_horn', 'note_block', 'bell', 'goat_horn', 'stick', 'jukebox'), sports=('bow', 'snowball', 'fishing_rod', 'saddle', 'shield', 'slime_ball'),
     outdoor=('campfire', 'lantern', 'fishing_rod', 'compass', 'iron_axe', 'cooked_beef'), travel=('map', 'compass', 'paper', 'spyglass', 'map', 'clock'), crafts=('painting', 'item_frame', 'lantern', 'flower_pot', 'white_candle', 'clock'),
     sweets=('cookie', 'cake', 'pumpkin_pie', 'sweet_berries', 'honey_bottle', 'apple', 'melon_slice', 'dried_kelp'), bakery=('bread', 'cookie', 'bread', 'pumpkin_pie', 'cake', 'bread'))
-WOOD = dict(clothes='spruce', shoes='spruce', goods='birch', books='oak', beauty='pale_oak', character='birch', music='dark_oak', instrument='oak', sports='birch', outdoor='spruce', travel='birch', crafts='oak', sweets='cherry', bakery='oak')
+WOOD = dict(clothes='birch', shoes='birch', goods='birch', books='oak', beauty='pale_oak', character='birch', music='pale_oak', instrument='oak', sports='birch', outdoor='spruce', travel='birch', crafts='oak', sweets='cherry', bakery='oak')
 TIERS = dict(music=(1, 2, 3), books=(1, 2, 3), character=(2, 3), sweets=(2, 3), goods=(2, 3))      # 棚を付ける高さ。ほかは2だけ
 WOOL = ('white', 'blue', 'gray', 'red', 'black', 'yellow', 'light_gray', 'green')
 

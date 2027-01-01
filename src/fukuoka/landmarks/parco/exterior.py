@@ -4,10 +4,9 @@ import math
 from fukuoka.landmarks.common import NB4, V, col, edge
 from fukuoka.landmarks.parco.shape import ANNEX, BRIDGE, LEN, MAIN, NEW, NEW_E, NEW_S, NEW_W, ROOF, SPLIT, TOP, WID, tops, uv
 from fukuoka.streets.fukuokaeki_dori.build import paving
-WHITE, JOINT, MINT, PANE, DARK, GREY = 'white_concrete', 'smooth_quartz', 'sea_lantern', 'glass', 'gray_stained_glass', 'light_gray_concrete'
+WHITE, JOINT, MINT, PANE, DARK, GREY = 'white_concrete', 'smooth_quartz', 'snow_block', 'glass', 'gray_stained_glass', 'light_gray_concrete'
 WING, LOW = 56, 21                            # 東の壁の南の端で低くなる所と、その高さ
-NIGHT = 'pearlescent_froglight[axis=y]'          # 板の目地に点々と付いた灯り。昼は白い板に見える
-panel = lambda t, y: NIGHT if y % 8 == 4 and round(t) % 6 == 3 and y > 8 else WHITE if y % 4 == 0 or round(t) % 6 == 0 else JOINT
+panel = lambda t, y: WHITE if y % 4 == 0 or round(t) % 6 == 0 else JOINT
 
 def side(c):
     """本館のどの面か。Cは交差点の丸い塔"""
@@ -15,7 +14,7 @@ def side(c):
     if u > 30.6 and v < 14.3: return 'C', math.degrees(math.atan2(14.3-v, u-30.6))
     d = {'W': u, 'E': WID-u, 'N': v, 'S': LEN-v}; s = min(d, key=d.get); return s, v if s in 'WE' else u
 def shop_front(t, y, top):
-    """下2階のガラス。1階と2階のあいだと柱の所が、光る薄緑の板"""
+    """下2階のガラス。1階と2階のあいだと柱の所が、薄緑のすりガラス(雪ブロックで表す)"""
     n = round(t) % 6
     return MINT if y in (3, 4, top) or n == 0 else 'light_gray_stained_glass' if n == 3 and y < 3 else PANE
 def main_wall(c, y):
@@ -81,6 +80,36 @@ def banner(M):
     for c in edge(M):
         s, t = side(c)
         if s == 'E' and 46.5 < t < 50.5: col(c, 13, 32, 'red_concrete' if t < 48.6 else 'light_blue_concrete')
+def dots(M, N):
+    """板の目地に点々と付いた、夜に光る灯り。壁から出した細い棒で表す"""
+    out = dict(W=('west', -1, 0), E=('east', 1, 0), N=('north', 0, -1))
+    for S, f, top in ((M, side, ROOF), (N, new_side, TOP)):
+        for c in edge(S):
+            s, t = f(c)
+            if s not in ('E', 'N') or round(t) % 6 != 3 or S is M and s == 'E' and uv(c)[1] > WING: continue
+            d, a, b = out[s]; o = c[0]+a, c[1]+b
+            for y in range(12, top, 4):
+                if o not in M and o not in N and V.get((c[0], y, c[1])) in (WHITE, JOINT): V[o[0], y, o[1]] = f'end_rod[facing={d}]'
+SHAPES = (('##', '##', '##', '#.', '#.'), ('.#.', '.#.', '.#.', '###', '###'), ('##', '##', '##', '##', '##'), ('.#', '#.', '#.', '#.', '.#'), ('.#.', '#.#', '#.#', '#.#', '.#.'))
+def emblem(M, N):
+    """壁の右上の小さな飾り。本物の看板がある場所に、旗、三角、四角、三日月、輪を浮かせる。白く光り、三角だけ赤い(写真)。ロゴや文字ではない"""
+    out = dict(E=(1, 0), N=(0, -1)); row = ['.'.join(s[k] for s in SHAPES) for k in range(5)]; red = (3, 6)      # 三角の列
+    tiny = ['#####', '#####']                                              # 増築部の端は、幅5m、高さ2mほどの小さなもの(持ち主の写真)
+    for S, f, s0, t0, y0 in ((M, side, 'E', 31, 26), (M, side, 'N', 17, 26), (M, side, 'E', 92.5, 24), (N, new_side, 'N', NEW_E-7, 22)):      # 面、左の端、下の高さ
+        a, b = out[s0]; k = 1 if s0 == 'E' else 0; W_ = [c for c in edge(S) if f(c)[0] == s0]; at0 = min(W_, key=lambda c: abs(f(c)[1]-t0))[k]
+        R, lo, hi = (tiny, 1, 2) if t0 == 92.5 else (row, *red)
+        for c in W_:
+            i = at0-c[k]; o = c[0]+a, c[1]+b                               # 左の端から数えた列。斜めの壁でも欠けない
+            if not 0 <= i < len(R[0]) or o in S: continue
+            for y in range(len(R)):
+                if R[-1-y][i] == '#': V[o[0], y0+y, o[1]] = 'redstone_block' if lo <= i < hi else 'sea_lantern'
+def glow(M, N):
+    """丸い塔とガラスの柱の、窓の天井ぎわの灯り。夜に、窓のまわりが明るく見える"""
+    for S, ok, ys in ((M, lambda c: side(c)[0] == 'C', range(3, 32, 4)), (N, lambda c: uv(c)[0] > NEW_E-5 and uv(c)[1] < 6, (15, 19, 23, 28))):
+        for c in edge(S-edge(S)):
+            if ok(c):
+                for y in ys:
+                    if y > 10 and V.get((c[0], y, c[1])) == 'air': V[c[0], y, c[1]] = 'sea_lantern'
 def bridges(M, N, ground):
     """通りの上の空中通路。本館5階と新館4階、本館7階と新館6階をつなぐ。あいだに斜めの骨組み"""
     A = {c for c in ground if NEW_E-1.2 < uv(c)[0] < .6 and BRIDGE[0] <= uv(c)[1] < BRIDGE[1]}; out = A-M-N
