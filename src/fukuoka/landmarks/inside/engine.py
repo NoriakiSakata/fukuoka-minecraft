@@ -1,17 +1,22 @@
-"""アクロス福岡の中を作る道具。部屋の割り付け(uv)から、壁、口、床、天井、階段を置く。
-階の床の高さは、外の窓と庭の段に合わせた。地下2階-10、地下1階-5、1階0、2階5、3階11、4階から上は4mずつ"""
+"""建物の中を作る道具。部屋の割り付け(uv)から、壁、口、床、天井、階段を置く。
+uvは建物の角から測った距離で、建物ごとに違う。使う前に use() で決める"""
 import math
-from fukuoka.landmarks.acros.shape import at, uv
 from fukuoka.landmarks.common import NB4, SIDE, V, col, fence, sign
 LAMP, BACK = 'ochre_froglight', dict(east='west', west='east', north='south', south='north')
 box = lambda u0, v0, u1, v1: lambda u, v: u0 <= u < u1 and v0 <= v < v1
 side = lambda c, d, n=1: (c[0]+SIDE[d][0]*n, c[1]+SIDE[d][1]*n)
 around = lambda c, r=1: [(c[0]+a, c[1]+b) for a in range(-r, r+1) for b in range(-r, r+1)]
 HOLES, LIGHTS = set(), []                                                  # 階段であけた床と、あとで付ける灯り
+FRAME = {}
+def use(uv, at):
+    """これから作る建物の、uvの測り方を決める"""
+    FRAME.update(uv=uv, at=at); HOLES.clear(); LIGHTS.clear()
+def uv(c): return FRAME['uv'](c)
+def at(u, v): return FRAME['at'](u, v)
 
 class Level:
     """1つの階。roomsは(名前, 範囲, 型, 口の場所か None)の並びで、あとのものが勝つ。型は styles の名前"""
-    def __init__(s, y, h, rooms, styles, usable, void=frozenset(), cap=True):
+    def __init__(s, y, h, rooms, styles, usable, void=frozenset(), cap=True, hall=False):
         s.y, s.h, s.styles, s.void, s.R, s.info = y, h, styles, void, {}, {}
         for i, (n, a, k, d) in enumerate(rooms):
             s.info[i] = (n, k, d)
@@ -22,14 +27,14 @@ class Level:
             q = [(c[0]+a, c[1]+b) for a, b in NB4]
             if any(n not in s.R and n not in void for n in q) or any(n in s.R and s.R[n] != r and s.walled[r] and (not s.walled[s.R[n]] or s.R[n] > r) for n in q): s.wall.add(c)
             elif any(n in void for n in q): s.rail.add(c)
-        s.door, s.ways = set(), {}
+        s.door, s.ways, s.hall = set(), {}, hall                            # hallのとき、店の口はとなりの店でなく通路に向ける
         for c, r in s.R.items():
             x, z = c; k = styles[s.info[r][1]]; u, v = uv(c); V[x, y, z] = k['floor'](u, v)
             wall = c in s.wall; paint = k['wall'] if s.walled[r] or not callable(k['wall']) else k['wall']
             for t in range(y+1, y+h+1): V[x, t, z] = (paint(u, v, t-y) if callable(paint) else paint) if wall else 'air'
             if cap: V[x, y+h+1, z] = k.get('roof', 'smooth_quartz')
             if c in s.rail: V[x, y+1, z] = k.get('rail', 'smooth_quartz')
-            elif not wall and round(u) % 5 == 2 and round(v) % 5 == 2: LIGHTS.append((x, y+h, z, k.get('hang', h == 3)))
+            elif not wall and round(u) % 5 == 2 and round(v) % 5 == 2: LIGHTS.append((x, y+h, z, k.get('lamp') or k.get('hang', h == 3)))
         for r, (n, k, d) in s.info.items():
             if s.walled[r]: s.gate(r, n, k, d)
     def gate(s, r, name, kind, hint):
@@ -39,11 +44,12 @@ class Level:
             for d in SIDE:
                 a, b = side(c, d), side(c, BACK[d])
                 if s.R.get(c) == r and s.R.get(b) == r and b not in s.wall and a in s.R and a not in s.wall and s.R[a] != r and a not in s.rail: cand.append((c, d))
+        if s.hall: cand = [(c, d) for c, d in cand if not s.walled[s.R[side(c, d)]]] or cand
         if not cand: print('口のない部屋', s.y, name); return
         front = {c for c, _ in cand}; m = [uv(c) for c in front]; mu, mv = sorted(p[0] for p in m)[len(m)//2], sorted(p[1] for p in m)[len(m)//2]
         if s.styles[kind].get('shop'):
             for x, z in front:
-                for t in range(1, s.h+1): V[x, s.y+t, z] = 'glass' if t < s.h else 'smooth_quartz'
+                for t in range(1, s.h+1): V[x, s.y+t, z] = 'glass' if t < s.h else s.styles[kind].get('head', 'smooth_quartz')
         for hu, hv in (hint or [(mu, mv)]):
             c, d = min(cand, key=lambda q: (math.dist(uv(q[0]), (hu, hv)), q)); w = 1.5 if s.styles[kind].get('shop') or s.styles[kind].get('wide') else 1.1
             for n in around(c, 2):
@@ -83,5 +89,6 @@ def lights():
     for x, y, z, hang in LIGHTS:
         roof = V.get((x, y+1, z), 'air')
         if roof == 'air' or '[' in roof or V.get((x, y, z)) != 'air': continue
-        if hang: V[x, y, z] = 'lantern[hanging=true]'
+        if isinstance(hang, str): V[x, y, z] = hang
+        elif hang: V[x, y, z] = 'lantern[hanging=true]'
         else: V[x, y+1, z] = LAMP

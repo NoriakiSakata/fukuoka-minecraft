@@ -18,8 +18,8 @@ def b(p):
     x, y, z = p
     if y == 0: return {C.WATER: 'water', C.PARK: 'grass_block'}.get(g[z*W+x], 'stone')
     return 'stone' if y < 0 or y <= city.get((x, z), 0) else 'air'
-soft = lambda p: b(p) in SOFT; FENCE = {'mangrove_fence', 'spruce_fence', 'dark_oak_fence', 'bamboo_fence', 'stone_brick_wall', 'andesite_wall', 'polished_blackstone_wall', 'iron_bars'}; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
-def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and d != 'water' and d not in FENCE
+soft = lambda p: b(p) in SOFT or b(p).endswith('_carpet'); FENCE = {'mangrove_fence', 'spruce_fence', 'dark_oak_fence', 'bamboo_fence', 'stone_brick_wall', 'andesite_wall', 'polished_blackstone_wall', 'iron_bars'}; TALL = {'glass', 'mangrove_fence', 'stone_brick_wall', 'andesite_wall'}
+def stand(x, y, z): d = b((x, y-1, z)); return soft((x, y, z)) and soft((x, y+1, z)) and d not in SOFT and not d.endswith('_carpet') and d != 'water' and d not in FENCE
 for p, v in V.items():
     if v.startswith('rail') and soft((p[0], p[1]-1, p[2])): err.append((p, '線路が浮いている'))
     if v.split('[')[0] in SOFT-{'air', 'light', 'rail', 'oak_wall_sign'} and b((p[0], p[1]-1, p[2])) not in (('farmland',) if v.split('[')[0] in ('wheat', 'carrots', 'potatoes', 'beetroots') else ('grass_block', 'dirt')): err.append((p, v, '草花の足元'))
@@ -60,10 +60,45 @@ i = reach((2836, 1, 371), (2792, 366, 2850, 412)); shy = reach((2836, 1, 371), (
 rooms = {'赤煉瓦文化館の玄関': (2822, 3, 387), '赤煉瓦文化館の階段室': (2817, 3, 389), '赤煉瓦文化館の事務室': (2824, 3, 394), '赤煉瓦文化館のカフェ': (2812, 3, 384), '赤煉瓦文化館の談話室': (2818, 3, 385), '赤煉瓦文化館の裏玄関': (2816, 3, 394), '赤煉瓦文化館の支店長室': (2818, 3, 398),
          '赤煉瓦文化館の2階の階段室': (2817, 9, 388), '赤煉瓦文化館の医員室': (2811, 9, 384), '赤煉瓦文化館の診査室': (2818, 9, 385), '赤煉瓦文化館の会議室': (2823, 9, 393), '赤煉瓦文化館の屋根裏': (2814, 14, 388), '赤煉瓦文化館の塔屋': (2818, 15, 385),
          '赤煉瓦文化館の地下の事務室の下': (2824, -1, 395), '赤煉瓦文化館の地下の応接室の下': (2812, -1, 384)}
-for t, s in ((T, r), (u, q), (w, m), (one, o), (aka, a), (rooms, i), (top, f), (acros, n)):
+from fukuoka.landmarks.parco.shape import at as pa, uv as pu
+p_ = reach((*pa(50, 34)[:1], 1, pa(50, 34)[1]), (2380, 560, 2580, 790)); spot = lambda u, v, y: (pa(u, v)[0], y+1, pa(u, v)[1])
+parco = {f'福岡パルコ本館の{n}': spot(9, 47, y) for n, y in (('地下1階', -5), ('1階', 0), ('2階', 4), ('3階', 8), ('4階', 12), ('5階', 16), ('6階', 20), ('7階', 24), ('8階', 28))} | {f'福岡パルコ増築部の{n}': spot(*((21, 88) if y <= 8 and y >= 0 else (15, 90)), y) for n, y in (('地下1階', -5), ('1階', 0), ('3階', 8), ('4階', 12), ('5階', 16), ('6階', 20), ('7階', 24))} \
+    | {f'福岡パルコ新館の{n}': spot(*((-24, 26) if y == -10 else (-21.3, 3.5)), y) for n, y in (('地下2階', -10), ('地下1階', -5), ('1階', 0), ('2階', 5), ('3階', 11), ('4階', 16), ('5階', 20), ('6階', 24))} \
+    | {f'福岡パルコの1階の白い柱の通路の{n}': spot(u, 62.6, 0) for n, u in (('東の端', 40.5), ('まん中', 21), ('西の端', 1.5))} \
+    | {'パルコの南の通路': spot(21, 94.5, 0), 'ソラリアステージの通路の西の出口': spot(1.5, 101, 0), 'ソラリアステージの通路の東の出口': spot(41.5, 101, 0), '福岡パルコ新館の西の出入口': spot(-43, 27, 0), '福岡パルコ本館の東の出入口': spot(41.5, 20.2, 0), '福岡パルコの5階の空中通路': spot(-5, 15, 16), '福岡パルコの7階の空中通路': spot(-5, 15, 24), '福岡パルコの前の地下通路': spot(-5, 45, -5), '福岡パルコの交差点の入口': spot(36, 9, 0), '福岡駅通り': spot(-5, 30, 0), '福岡パルコのレコード店': spot(35, 88, 20), '福岡パルコの8階の楽器店': spot(31, 56, 28), '福岡パルコ新館のヨガ': spot(-17, 26, 24)}
+for t, s in ((T, r), (parco, p_), (u, q), (w, m), (one, o), (aka, a), (rooms, i), (top, f), (acros, n)):
     for k, p in t.items():
         hit = any((p[0]+a, p[1], p[2]+c) in s for a in (-1, 0, 1) for c in (-1, 0, 1)); print(k, '歩ける' if hit else '行けない')
         if not hit: err.append((k, p, '行けない'))
+def parco_inside():
+    from fukuoka.landmarks.parco.floors import ESCALATORS
+    n_ = 0
+    for F_, u, v, m_ in ESCALATORS:                                            # エスカレーターは、ほかの道を使わずに、1台ずつ下から上まで歩けるか
+        x0, z0 = pa(u, v)
+        for y, y2 in zip(F_, F_[1:]):
+            for x, z, d in ((x0+1, z0-1, 1), (x0+3, z0+m_, -1)):
+                e = z+d*((y2-y)*2+1); s_ = reach((x, y+1, z), (x, min(z, e), x+1, max(z, e)+1)); n_ += 1
+                if (x, y2+1, e) not in s_: err.append(((x, y, z), 'エスカレーターを上がれない', y2, max(p[1] for p in s_)))
+    print('福岡パルコのエスカレーター', n_)
+    from fukuoka.landmarks.parco import floors as pf
+    F_, u, v, m_ = pf.ANNEX_ESC; x0, z0 = pa(u, v)
+    for y, y2 in zip(F_, F_[1:]):
+        for x, z, d in ((x0-1, z0+1, 1), (x0+m_, z0+3, -1)):
+            e = x+d*((y2-y)*2+1); s_ = reach((x, y+1, z), (min(x, e), z, max(x, e)+1, z+1)); n_ += 1
+            if (e, y2+1, z) not in s_: err.append(((x, y, z), '増築部のエスカレーターを上がれない', y2))
+    far, n_ = [], 0                                                            # フロアマップのすべての店に、歩いて入れるか
+    inside = {(p[0], p[1], p[2], pu(( p[0], p[2]))) for p in p_}
+    for new, fl in ((False, pf.FLOORS), (True, pf.NEW_FLOORS)):
+        for y in fl:
+            q = [p[3] for p in inside if p[1] == y+1 and (p[3][0] < -10) == new]
+            for k, bs in pf.maps.rooms(y, new):
+                if k is None or new and y == -10 and all(b[3] < 21.5 for b in bs): continue
+                n_ += 1
+                i_ = 0 if k[1].endswith('_k') else 1.2
+                if sum(any(b[0]+i_ <= a < b[2]-i_ and b[1]+i_ <= c < b[3]-i_ for b in bs) for a, c in q) < (1 if k[1].endswith('_k') else 3): far.append((y, '新館' if new else '本館', k[0], [round(t) for t in bs[0]]))
+    print('福岡パルコの店と部屋', n_, '入れない', far)
+    if far: err.append(('入れない店', len(far)))
+parco_inside()
 leak = [k for k, p in rooms.items() if any((p[0]+a, p[1], p[2]+c) in shy for a in (-1, 0, 1) for c in (-1, 0, 1))]; print('赤煉瓦文化館で、扉を使わずに入れる部屋', leak)
 if leak: err.append(('扉を使わずに入れる', leak))
 # エレベーターの2階と屋上の扉は、床から3マス空いていて、外に立てる

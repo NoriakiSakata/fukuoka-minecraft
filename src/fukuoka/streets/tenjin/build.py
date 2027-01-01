@@ -8,7 +8,8 @@ from fukuoka.landmarks.common import NB4, V, car, edge
 from fukuoka.landmarks.one_fukuoka_bldg.build import plot, uv
 from fukuoka.landmarks.one_fukuoka_bldg.trees import street_tree
 from fukuoka.source.analyze import W
-from fukuoka.streets.common import area, curve, lamp, signal, stroke, table
+from fukuoka.streets.common import area, curve, lamp, stroke, table
+from fukuoka.streets.tenjin import decor
 WHITE, CURB, GUIDE, TILE, BAND = 'white_concrete', 'smooth_stone', 'yellow_terracotta', 'white_terracotta', 'andesite'
 # --- 渡辺通り(南北)。Zごとの、西の縁石と東の縁石のX。中央分離帯はその真ん中
 KERB_W = table({540: 2512, 564: 2519.5, 607: 2533, 647: 2546, 655: 2549.5, 666: 2553, 690: 2559.5, 715: 2567})
@@ -104,7 +105,7 @@ def tenjin(B, g):
         cs = {c for c in cs if c in cells}; e = edge(cs) if curb else set()
         for x, z in cs:
             V[x, 0, z] = CURB if (x, z) in e else 'grass_block'
-            if (x, z) not in e: V[x, 1, z] = rnd.choice(('azalea_leaves[persistent=true]',)*3+('flowering_azalea_leaves[persistent=true]',))
+            if (x, z) not in e: V[x, 1, z] = rnd.choice(('azalea_leaves[persistent=true]',)*2+('flowering_azalea_leaves[persistent=true]',)*2)
     for z0, z1 in ((619, 646), (669, 711)): hedge({(math.floor(MID(z))+a, z) for z in range(z0, z1) for a in (-1, 0, 1)} & plain)
     def plant(x, z, h, r):
         x, z = math.floor(x), math.floor(z)
@@ -124,9 +125,10 @@ def tenjin(B, g):
     near = lambda x, z: min((c for c in walk if free(*c)), key=lambda c: (math.dist(c, (x, z)), c))
     for x, z, dx in ((KERB_W(630)-1, 630, 1), (KERB_W(676)-1, 676, 1), (KERB_E(628)+1, 628, -1), (KERB_E(684)+1, 684, -1)): lamp(*near(x, z), dx, 0)
     for x, dz in ((2598, 1), (2623, 1), (2610, -1)): lamp(*near(x, KERB_N(x)-1 if dz > 0 else KERB_S(x)+1), 0, dz)
-    for x, z, dx, dz in ((2549, 557, -1, 0), (2565, 603, -1, 0), (2531, 604, 1, 0), (2517, 571, 1, 0), (2566, 585, 0, -1), (2580, 646, -1, 0), (2545, 655, 1, 0), (2583, 660, -1, 0), (2547, 667, 1, 0), (2640, 568, 0, -1), (2660, 564, 0, -1), (2675, 676, 1, 0), (2700, 687, -1, 0)): signal(*near(x, z), dx, dz)
+    decor.signals(near, free, walk)
     for x, z in sorted(rim):                                      # 写真の、茶色の柱が並ぶ柵。渡る所とバス停の前は空ける
         if V[x, 0, z] == CURB and (x, z) in big and z % 3 == 0 and (abs(x-KERB_E(z)) < 3 and z > 608 and not 622 < z < 642) and free(x, z): V[x, 1, z] = 'dark_oak_fence'
+    decor.decorate(lane, walk, guide, zebra, built, KERB_W, KERB_E, random.Random(77))
     # --- バス停のバスと、停止線で待つ車
     colors = ('white_concrete', 'black_concrete', 'light_gray_concrete', 'yellow_concrete', 'red_concrete', 'blue_concrete'); pick = lambda: rnd.choices(colors, (45, 20, 18, 8, 5, 4))[0]
     ok = lambda cs: all(c in plain and (c[0], 1, c[1]) not in V for c in cs)

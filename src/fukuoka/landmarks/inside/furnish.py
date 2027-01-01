@@ -1,7 +1,6 @@
 """部屋の型ごとの色と、家具や売り場。店の名前とマークは出さない。種類(服、本、雑貨、食べ物)がわかる物を置く"""
 import math
-from fukuoka.landmarks.acros.inside.engine import BACK, side
-from fukuoka.landmarks.acros.shape import uv
+from fukuoka.landmarks.inside.engine import BACK, side, uv
 from fukuoka.landmarks.common import SIDE, V, col
 stripe = lambda u, v: 'polished_granite' if math.floor(v) % 4 < 2 else 'smooth_quartz'      # 吹き抜けの写真の、灰色がかった桃色と白の帯
 flat = lambda b: lambda u, v: b
@@ -14,11 +13,23 @@ STYLES = dict(mall=dict(floor=stripe, wall=WHITE, walled=False), plain=dict(floo
     practice=dict(floor=wood('birch_planks', 'oak_planks'), wall=WHITE, walled=True), info=dict(floor=flat('cyan_terracotta'), wall=panel('spruce_planks', CREAM), walled=True, wide=True), office=dict(floor=flat('light_gray_concrete'), wall=WHITE, walled=True, wide=True),
     lift=dict(floor=flat('smooth_stone'), wall='light_gray_concrete', walled=True), wc=dict(floor=flat('polished_diorite'), wall='calcite', walled=True), crafts=dict(floor=flat('dark_oak_planks'), wall=CREAM, walled=True, shop=True), event=dict(floor=wood('oak_planks', 'birch_planks'), wall=lambda u, v, t: 'stripped_oak_wood' if t < 4 else WHITE, walled=True, wide=True, roof='black_concrete'),
     foyer=dict(floor=flat('polished_granite'), wall=CREAM, walled=True, wide=True))
-for n, f, w in (('clothes', 'birch_planks', WHITE), ('goods', 'smooth_quartz', CREAM), ('books', 'spruce_planks', CREAM), ('sweets', 'smooth_quartz', 'white_terracotta'), ('ramen', 'dark_oak_planks', 'red_terracotta'), ('sushi', 'spruce_planks', 'stripped_oak_wood'), ('set_meal', 'oak_planks', 'white_terracotta'), ('cafe', 'dark_oak_planks', 'brown_terracotta'), ('bakery', 'oak_planks', 'smooth_sandstone'), ('beauty', 'polished_diorite', WHITE)):
+for n, f, w in (('clothes', 'birch_planks', WHITE), ('goods', 'smooth_quartz', CREAM), ('books', 'spruce_planks', CREAM), ('sweets', 'smooth_quartz', 'white_terracotta'), ('ramen', 'dark_oak_planks', 'red_terracotta'), ('sushi', 'spruce_planks', 'stripped_oak_wood'), ('set_meal', 'oak_planks', 'white_terracotta'), ('cafe', 'dark_oak_planks', 'brown_terracotta'), ('bakery', 'oak_planks', 'smooth_sandstone'), ('beauty', 'polished_diorite', WHITE), ('character', 'birch_planks', 'yellow_terracotta'), ('music', 'gray_concrete', 'yellow_terracotta'), ('sports', 'light_gray_concrete', WHITE), ('outdoor', 'spruce_planks', 'green_terracotta'), ('travel', 'light_gray_concrete', WHITE), ('instrument', 'oak_planks', 'brown_terracotta')):
     STYLES[n] = dict(floor=flat(f), wall=w, walled=True, shop=True)
+# 服の店の型。(床, 壁, 正面の上の帯)。実際の店の写真を見て決めた(福岡パルコのビームス、タワーレコード、Ruby's、スナイデルなど。ほかは同じブランドの別の店)
+for n, f, w, h in (('select', lambda u, v: ('oak_planks', 'oak_planks', 'birch_planks')[math.floor(u) % 3], 'oak_planks', 'white_concrete'), ('dress', lambda u, v: 'light_gray_concrete' if math.floor(u) % 3 == 0 or math.floor(v) % 3 == 0 else 'calcite', WHITE, 'white_concrete'), ('mode', flat('smooth_stone'), 'gray_concrete', 'black_concrete'),
+    ('natural', flat('birch_planks'), WHITE, WHITE), ('street', flat('light_gray_concrete'), WHITE, 'red_concrete'), ('girly', flat('birch_planks'), 'white_terracotta', 'white_terracotta'), ('pink', lambda u, v: ('pink_concrete', 'white_concrete')[(math.floor(u)+math.floor(v)) % 2], 'pink_terracotta', 'pink_concrete'),
+    ('elegant', flat('calcite'), 'smooth_quartz', 'smooth_sandstone'), ('gal', flat('gray_concrete'), 'black_concrete', 'black_concrete'), ('rock', flat('oak_planks'), 'light_gray_concrete', 'gray_concrete'), ('vintage', flat('spruce_planks'), 'stripped_spruce_wood', 'dark_oak_planks'), ('ruby', flat('polished_diorite'), 'red_terracotta', 'red_terracotta'),
+    ('tailor', flat('dark_oak_planks'), 'gray_terracotta', 'dark_oak_planks'), ('linen', flat('smooth_sandstone'), 'white_terracotta', 'stripped_oak_wood'), ('kimono', flat('bamboo_planks'), 'red_terracotta', 'gold_block')):
+    STYLES[n] = dict(floor=f, wall=w, walled=True, shop=True, head=h)
+STYLES['anime'] = dict(floor=flat('light_gray_concrete'), wall=WHITE, walled=True, shop=True, head='blue_concrete')
+tile = lambda u, v: 'polished_diorite' if math.floor(u) % 6 == 0 or math.floor(v) % 6 == 0 else 'smooth_quartz'
+STYLES['character']['floor'] = lambda u, v: ('light_blue_concrete', 'white_concrete', 'orange_concrete', 'white_concrete')[(math.floor(u)+math.floor(v)*3) % 4]      # 市松模様
+STYLES |= dict(parco=dict(floor=tile, wall=WHITE, walled=False, rail='glass'), parco_b1=dict(floor=lambda u, v: 'polished_granite' if math.floor(u) % 4 == 0 else 'terracotta', wall='smooth_sandstone', walled=False, rail='glass'),
+    cowork=dict(floor=flat('oak_planks'), wall=WHITE, walled=True, shop=True), yoga=dict(floor=flat('birch_planks'), wall=panel('birch_planks', WHITE), walled=True))
 chair = lambda w, d: f'{w}_stairs[facing={d}]'      # 背もたれのある側がd
 FOOD = dict(ramen=('dark_oak', 'red_concrete'), sushi=('birch', 'stripped_oak_wood'), set_meal=('oak', 'spruce_planks'), cafe=('dark_oak', 'bricks'))
-RACK = dict(clothes=('white_wool', 'blue_wool', 'red_wool', 'gray_wool', 'yellow_wool'), goods=('potted_fern', 'flower_pot', 'candle', 'lantern'), books=('bookshelf',), sweets=('honeycomb_block', 'pink_wool', 'white_wool'), bakery=('honeycomb_block', 'smooth_sandstone'), beauty=('potted_azalea_bush', 'pink_wool', 'candle'), crafts=('flower_pot', 'potted_fern', 'candle', 'blue_wool'))
+RACK = dict(clothes=('white_wool', 'blue_wool', 'red_wool', 'gray_wool', 'yellow_wool'), goods=('potted_fern', 'flower_pot', 'candle', 'lantern'), books=('bookshelf',), sweets=('honeycomb_block', 'pink_wool', 'white_wool'), bakery=('honeycomb_block', 'smooth_sandstone'), beauty=('potted_azalea_bush', 'pink_wool', 'candle'), crafts=('flower_pot', 'potted_fern', 'candle', 'blue_wool'),
+    character=('pink_wool', 'yellow_wool', 'light_blue_wool', 'lime_wool', 'white_wool'), music=('jukebox', 'note_block', 'black_wool', 'jukebox'), sports=('orange_wool', 'white_wool', 'black_wool', 'lime_wool'), outdoor=('green_wool', 'lantern', 'orange_wool', 'composter'), travel=('blue_wool', 'potted_fern', 'white_wool'), instrument=('note_block', 'black_wool', 'jukebox', 'note_block'))
 
 def grid(L, r):
     S = L.cells(r); us, vs = [uv(c)[0] for c in S], [uv(c)[1] for c in S]
@@ -99,7 +110,11 @@ def desks(L, r):
         if not L.clear(c, 2) or u0+1.5 > u: continue
         if i == 4: V[c[0], L.y+1, c[1]] = 'birch_planks' if u < u1-2 else 'air'
         elif i > 6 and i % 3 == 0 and math.floor(u-u0) % 6 < 4: V[c[0], L.y+1, c[1]] = 'warped_slab[type=bottom]'
-DO = dict(gallery=exhibit, practice=piano, wc=restroom, info=library, office=desks, seminar=classroom, meeting=classroom) | {k: (lambda L, r, k=k: shop(L, r, k)) for k in RACK} | {k: (lambda L, r, k=k: eat(L, r, k)) for k in FOOD}
+def yoga(L, r):
+    """床に並べたマット"""
+    for c in sorted(L.cells(r)):
+        if L.clear(c, 1) and c[0] % 3 == 0 and c[1] % 4 < 2: V[c[0], L.y+1, c[1]] = ('lime_carpet', 'light_blue_carpet', 'pink_carpet')[c[0]//3 % 3]
+DO = dict(yoga=yoga, cowork=lambda L, r: classroom(L, r, desk='oak_slab[type=top]'), gallery=exhibit, practice=piano, wc=restroom, info=library, office=desks, seminar=classroom, meeting=classroom) | {k: (lambda L, r, k=k: shop(L, r, k)) for k in RACK} | {k: (lambda L, r, k=k: eat(L, r, k)) for k in FOOD}
 def furnish(L):
     for r, (n, k, d) in L.info.items():
         if k in DO and L.cells(r): DO[k](L, r)

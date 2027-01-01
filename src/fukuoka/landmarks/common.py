@@ -3,6 +3,7 @@ import collections, json, math
 from fukuoka.city import build as C
 from fukuoka.source.analyze import W
 V, NBT = {}, {}
+ENT = {}                                      # ブロックではない物(服を着せた防具立て)。{場所: コマンドの並び}
 NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 def put(x0, y0, z0, x1, y1, z1, b):
     for x in range(min(x0, x1), max(x0, x1)+1):

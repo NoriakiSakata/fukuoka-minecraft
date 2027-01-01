@@ -9,6 +9,8 @@ def shape(b):
     if n.endswith('_stairs') and 'facing' in s:
         a, c, d, e = SIDES[s['facing']]; top = s.get('half') == 'top'
         return ((0, .5 if top else 0, 0, 1, 1 if top else .5, 1), (a, 0 if top else .5, c, d, .5 if top else 1, e))
+    if n.endswith('_shelf') and 'facing' in s: return ({'north': (0, 0, .69, 1, 1, 1), 'south': (0, 0, 0, 1, 1, .31), 'east': (0, 0, 0, .31, 1, 1), 'west': (.69, 0, 0, 1, 1, 1)}[s['facing']],)
+    if n in ('cake', 'candle_cake'): return ((.06, 0, .06, .94, .5, .94),)
     if n.endswith('_carpet'): return ((0, 0, 0, 1, .07, 1),)
     if n.endswith('_trapdoor'):
         if s.get('open') == 'true': return ({'north': (0, 0, .82, 1, 1, 1), 'south': (0, 0, 0, 1, 1, .18), 'east': (0, 0, 0, .18, 1, 1), 'west': (.82, 0, 0, 1, 1, 1)}[s['facing']],)
