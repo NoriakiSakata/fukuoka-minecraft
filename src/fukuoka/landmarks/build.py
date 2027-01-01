@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from fukuoka.paths import D
 from fukuoka.city import build as C
-from fukuoka.landmarks.common import NBT, V
+from fukuoka.landmarks.common import ENT, NBT, V
 from fukuoka.landmarks.acros import build as acros
 from fukuoka.landmarks.akarenga import build as akarenga
 from fukuoka.landmarks.akarenga_town import build as akarenga_town
@@ -20,16 +20,16 @@ from fukuoka.world.datapack import write
 PARTS = {'kitte': kitte_hakata.kitte, 'park': ohori_park.park, 'station': hakata_station.station, 'one': one_fukuoka_bldg.one_fukuoka, 'canal': canal_city.canal, 'akarenga': akarenga.akarenga, 'town': akarenga_town.town, 'acros': acros.acros, 'cityhall': city_hall_town.city_hall_town, 'parco': parco.parco, 'parcotown': parco_town.parco_town}      # 新しい場所を足すときは、ここに加える
 
 def part(name):
-    V.clear(); NBT.clear()                    # 同じプロセスで続けて作ることがある
-    g, _ = C.ground_raster(); B = C.load_buildings(g); w = PARTS[name](B, g); return V, NBT, w
+    V.clear(); NBT.clear(); ENT.clear()                    # 同じプロセスで続けて作ることがある
+    g, _ = C.ground_raster(); B = C.load_buildings(g); w = PARTS[name](B, g); return V, NBT, w, ENT
 def main():
     with ProcessPoolExecutor(4) as ex: R = list(ex.map(part, PARTS))     # 場所どうしは離れているので別々に作る
     view = {}
     kitte, station = (R[list(PARTS).index(n)][0] for n in ('kitte', 'station'))
     for p in kitte.keys() & station.keys(): del kitte[p]      # 駅前の広場と2階デッキに重なる所は、駅にゆずる
-    for v, n, w in R: assert not V.keys() & v.keys(); V.update(v); NBT.update(n); view |= w
+    for v, n, w, e in R: assert not V.keys() & v.keys(); V.update(v); NBT.update(n); ENT.update(e); view |= w
     for k in [k for k in NBT if not (V.get(k, '').startswith('oak_wall_sign') or '_shelf[' in V.get(k, ''))]: del NBT[k]
     X = {f'view/{k}': [f'tp @s {x} {y} {z} {r} {p}'] for k, (x, y, z, r, p) in view.items()}
-    info = write(V, NBT, 'landmark', 'land', '博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコと福岡市役所の周り', '福岡市 博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコ (非公式 / PLATEAU 福岡市2024年度を加工)', X, '博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコと福岡市役所の周りが完成しました。/function fukuoka:landmark/view/front や view/ohori や view/one や view/canal や view/akarenga や view/acros や view/parco や view/city_hall で見に行けます', tall=True)
-    json.dump(dict(blocks=[[*k, v] for k, v in V.items()], view=view), open(f'{D}/landmark_expect.json', 'w')); print(info)
+    info = write(V, NBT, 'landmark', 'land', '博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコと福岡市役所の周り', '福岡市 博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコ (非公式 / PLATEAU 福岡市2024年度を加工)', X, '博多駅と大濠公園とワンビルとキャナルシティと赤煉瓦文化館とアクロス福岡と福岡パルコと福岡市役所の周りが完成しました。/function fukuoka:landmark/view/front や view/ohori や view/one や view/canal や view/akarenga や view/acros や view/parco や view/city_hall で見に行けます', tall=True, entities=ENT)
+    json.dump(dict(blocks=[[*k, v] for k, v in V.items()], view=view, entities=[list(k) for k in ENT]), open(f'{D}/landmark_expect.json', 'w')); print(info)
 if __name__ == '__main__': main()

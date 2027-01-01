@@ -64,7 +64,8 @@ def skin(M, N):
 def roofs(M, N):
     for S, i, f in ((M, MAIN, lambda c: ROOF if uv(c)[1] < SPLIT else ANNEX), (N, NEW, lambda c: TOP)):
         e = edge(S)
-        for c in S-e: V[c[0], f(c), c[1]] = 'smooth_stone'
+        for c in S-e:
+            if V.get((c[0], f(c), c[1])) not in ('sea_lantern', 'ochre_froglight', 'pearlescent_froglight'): V[c[0], f(c), c[1]] = 'smooth_stone'      # いちばん上の階の、天井の灯りは残す
         H = tops(S-e-edge(S-e), i, 26.6 if S is M else 29.5); H = {c: h for c, h in H.items() if h > f(c)}
         for c, h in H.items():
             rim = any(H.get((c[0]+a, c[1]+b), 0) < h for a, b in NB4)

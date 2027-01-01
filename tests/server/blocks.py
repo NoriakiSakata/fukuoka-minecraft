@@ -29,6 +29,8 @@ try:
     full_ = [b for b in A if '_shelf[' in b[3]][:400]                      # 棚に、品物が3つとも並んでいるか
     if full_: d = tests(s, [f'data block {x} {y} {z} Items[2].id' for x, y, z, b in full_]); print('棚', len(full_), '品物あり', sum(d)); shelves = len(d) == len(full_) and all(d)
     else: shelves = True
+    M = [e for e in json.load(open(f'{D}/landmark_expect.json'))['entities']] if kind == 'parco' else []      # 服を着せた防具立て
+    if M: d = tests(s, [f'data entity @e[type=armor_stand,tag=fukuoka_mannequin,x={x},y={y},z={z},dx=0,dy=1,dz=0,limit=1] equipment.chest.id' for x, y, z in M]); print('マネキン', len(M), '服あり', sum(d)); shelves = shelves and len(d) == len(M) and all(d)
     r = tests(s, [f'block {x} {y} {z} minecraft:{b}' for x, y, z, b in q]); drop = s.cmd('execute if entity @e[type=item]', 'Test ')
     print('調べた所', len(r), '予定', len(q), '一致', sum(r), [p for p, k in zip(q, r) if not k][:6], '落ちた物', drop); ok = shelves and len(r) == len(q) and all(r) and 'failed' in drop
 finally: code = finish(s, kind, ok)

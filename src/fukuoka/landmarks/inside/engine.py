@@ -16,7 +16,7 @@ def at(u, v): return FRAME['at'](u, v)
 
 class Level:
     """1つの階。roomsは(名前, 範囲, 型, 口の場所か None)の並びで、あとのものが勝つ。型は styles の名前"""
-    def __init__(s, y, h, rooms, styles, usable, void=frozenset(), cap=True):
+    def __init__(s, y, h, rooms, styles, usable, void=frozenset(), cap=True, hall=False):
         s.y, s.h, s.styles, s.void, s.R, s.info = y, h, styles, void, {}, {}
         for i, (n, a, k, d) in enumerate(rooms):
             s.info[i] = (n, k, d)
@@ -27,7 +27,7 @@ class Level:
             q = [(c[0]+a, c[1]+b) for a, b in NB4]
             if any(n not in s.R and n not in void for n in q) or any(n in s.R and s.R[n] != r and s.walled[r] and (not s.walled[s.R[n]] or s.R[n] > r) for n in q): s.wall.add(c)
             elif any(n in void for n in q): s.rail.add(c)
-        s.door, s.ways = set(), {}
+        s.door, s.ways, s.hall = set(), {}, hall                            # hallのとき、店の口はとなりの店でなく通路に向ける
         for c, r in s.R.items():
             x, z = c; k = styles[s.info[r][1]]; u, v = uv(c); V[x, y, z] = k['floor'](u, v)
             wall = c in s.wall; paint = k['wall'] if s.walled[r] or not callable(k['wall']) else k['wall']
@@ -44,11 +44,12 @@ class Level:
             for d in SIDE:
                 a, b = side(c, d), side(c, BACK[d])
                 if s.R.get(c) == r and s.R.get(b) == r and b not in s.wall and a in s.R and a not in s.wall and s.R[a] != r and a not in s.rail: cand.append((c, d))
+        if s.hall: cand = [(c, d) for c, d in cand if not s.walled[s.R[side(c, d)]]] or cand
         if not cand: print('口のない部屋', s.y, name); return
         front = {c for c, _ in cand}; m = [uv(c) for c in front]; mu, mv = sorted(p[0] for p in m)[len(m)//2], sorted(p[1] for p in m)[len(m)//2]
         if s.styles[kind].get('shop'):
             for x, z in front:
-                for t in range(1, s.h+1): V[x, s.y+t, z] = 'glass' if t < s.h else 'smooth_quartz'
+                for t in range(1, s.h+1): V[x, s.y+t, z] = 'glass' if t < s.h else s.styles[kind].get('head', 'smooth_quartz')
         for hu, hv in (hint or [(mu, mv)]):
             c, d = min(cand, key=lambda q: (math.dist(uv(q[0]), (hu, hv)), q)); w = 1.5 if s.styles[kind].get('shop') or s.styles[kind].get('wide') else 1.1
             for n in around(c, 2):
