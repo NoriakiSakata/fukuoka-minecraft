@@ -143,6 +143,15 @@ def glow(L, opened):
         u, v = uv(c); x, z = c; d = next((d for d in ('north', 'south') if side(c, d) in L.R and L.info[L.R[side(c, d)]][1].startswith('shin')), None)
         if L.info[L.R[c]][1] != 'arcade' or not d or PLAZA[0]-1 < u < PLAZA[1]+1 or any(V.get((x, y, z)) != 'air' for y in (4, 5, 6)) or any(abs(u-a) < 3.5 and abs(v-b) < 2 for a, b in done): continue
         n = L.R[side(c, d)]; done.append((u, v)); V[x, 5, z] = 'ochre_froglight' if n in warm else 'sea_lantern'; V[x, 6, z] = store(L, n)['band']
+def stall(L):
+    """間口が3mの鯛焼き屋。通りから見える奥に、火の入ったかまどと、品物の棚を置く(並べ方は想像)"""
+    for n, (_, k, _) in L.info.items():
+        if not k.startswith('shin') or store(L, n)['kind'] != 'fish': continue
+        C = {c for c in L.R if L.R[c] == n}; free = {c for c in C if V.get((c[0], 1, c[1])) == 'air' and V.get((c[0], 2, c[1])) == 'air'}; front = max(c[1] for c in free)
+        for i, (x, z) in enumerate(sorted(c for c in free if c[1] > front-4 and side(c, 'north') in C-free)):
+            V[x, 1, z-1] = 'smoker[facing=south,lit=true]'
+            for y in (2, 3): shops.shelf(x, y, z-1, 'south', k, i+y)
+            V[x, 4, z+1] = 'ochre_froglight'
 def furnish(L):
     hold = shops.noren; shops.noren = lambda L, r: None                    # のれんは wagons で、店ごとの色にする
     shops.furnish(L); shops.noren = hold; lights()

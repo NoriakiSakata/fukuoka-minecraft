@@ -40,7 +40,7 @@ EAT = dict(burger=('dark_oak', 'red_terracotta'), miso=('oak', 'birch_planks'), 
 SEAT = dict(burger='cafe', miso='set_meal', udon='set_meal', coffee='cafe', old='set_meal', diner='set_meal', kama='set_meal', bar='cafe', retro='cafe', sushi='sushi', don='ramen', gyoza='ramen')
 S = lambda label, kind, floor, wall, band, upper, awning=None, out=None, cloth=None: dict(label=label, kind=kind, floor=floor, wall=wall, band=band, upper=upper, awning=awning, out=out, cloth=cloth)      # awning=通りに出たひさし out=店の前の台 cloth=のれん
 ROWS = [      # (東西の範囲, 南北の範囲, 東からの店の並び)
-    ((84.5, 121.5), (-21, -7.5), (                                          # 北通り① 北側
+    ((84.5, 117.4), (-21, -7.5), (                                          # 北通り① 北側
         S('鯛焼き', 'fish', dark, 'dark_oak_planks', 'black_concrete', 'black_concrete', out='barrel'), S('金と/宝石', 'gold', tile, 'white_concrete', 'white_concrete', 'smooth_quartz'), S('服', 'mare', white, 'white_concrete', 'black_concrete', 'black_concrete', out='rack'), S('地図の/雑貨', 'map', wood, 'white_concrete', 'light_gray_concrete', 'light_gray_concrete'),
         S('みそ汁', 'miso', wood, 'birch_planks', 'brown_concrete', 'spruce_planks', cloth='white'), S('服', 'dark', grey, 'gray_concrete', 'gray_concrete', 'polished_deepslate'), S('絹の服', 'silk', white, 'smooth_quartz', 'purple_concrete', 'white_terracotta', out='rack'))),
     ((84.5, 121.5), (.1, 10.5), (                                           # 北通り① 南側
