@@ -59,9 +59,6 @@ def fronts(L, by):
         if not k: continue
         V[c[0], 4, c[1]] = k['band']
         for y in range(5, CEIL): V[c[0], y, c[1]] = DARK if y == 6 and m in (1, 2, 3) else k['upper']
-def tube(x, y, z, n, along='z'):
-    """蛍光灯。エンドロッドを横に並べる"""
-    for k in range(n): V[(x, y, z+k) if along == 'z' else (x+k, y, z)] = f'end_rod[facing={"south" if along == "z" else "east"}]'
 def hang(x, y, z, n):
     for k in range(n): V[x, y-k, z] = 'iron_chain[axis=y,waterlogged=false]'
 def street(L, opened):
@@ -70,7 +67,7 @@ def street(L, opened):
         k = L.info[L.R[c]][1]; u, v = uv(c); x, z = c
         if k != 'arcade': continue
         s = next((v-sum(q)/2 for q in (KITA, MINAMI) if q[0] <= v < q[1]), None); top = CEIL
-        V[x, 0, z] = 'polished_diorite' if s is None or abs(s) >= 3.3 else 'gray_terracotta' if abs(s) >= 2.6 or (x+z) % 2 and abs(s) < 2 else 'polished_diorite'
+        V[x, 0, z] = 'polished_diorite' if s is None or abs(s) >= 3.3 else 'light_gray_terracotta' if abs(s) >= 2.6 or (x+z) % 2 and abs(s) < 2 else 'polished_diorite'
         if PLAZA[0] <= u < PLAZA[1]: continue
         if s is None and not (CROSS[0] <= u < CROSS[1]): continue
         for y in range(1, top): V[x, y, z] = 'air'
@@ -78,10 +75,12 @@ def street(L, opened):
         if u < PLAZA[1]: V[x, top+1, z] = 'light_gray_concrete' if round(u) % 6 else 'gray_concrete'
     for a, b in (KITA, MINAMI):
         m = (a+b)/2
-        for i in range(30):                                                # 蛍光灯。4mおき
-            u = 2+4*i
+        for i in range(60):                                                # 蛍光灯。2mおき。2023年の写真では、通りをまたぐ白い灯りが、すき間なく続く
+            u = 1+2*i
             if PLAZA[0]-1 < u < PLAZA[1]+1 or u > 119: continue
-            x, z = at(u, m); tube(x, CEIL-1, z-2, 4)
+            x, z = at(u, m)
+            for q in range(-2, 3):
+                if V.get((x, CEIL, z+q)) == 'black_concrete': V[x, CEIL, z+q] = 'sea_lantern'
         for i, u in enumerate((*range(5, 69, 8), 92, 100, 108, 116)):                            # 緑の鉢と、提灯の格子を、かわりばんこにつるす
             x, z = at(u, m); x += 1
             if i % 2:
@@ -133,6 +132,17 @@ def parking(E, h):
                 for a in (0, 1):
                     for b in range(4): V[x+a, h+1, z+b] = k
                     for b in (1, 2): V[x+a, h+2, z+b] = 'black_stained_glass'
+def glow(L, opened):
+    """店の中の天井の灯りと、通りに張り出す、光る袖看板。色だけで、文字は入れない"""
+    warm = {n for n, (_, k, _) in L.info.items() if k.startswith('shin') and (store(L, n)['kind'] in stores.EAT or store(L, n)['floor'] in ('dark_oak_planks', 'oak_planks'))}
+    for c, n in L.R.items():
+        k = L.info[n][1]; u, v = uv(c)
+        if (k.startswith('shin') or k == 'lobby') and c not in L.wall and round(u) % 3 == 1 and round(v) % 3 == 1 and V.get((c[0], 4, c[1])) == 'smooth_quartz': V[c[0], 4, c[1]] = 'ochre_froglight' if n in warm else 'sea_lantern'
+    done = []
+    for c in sorted(opened):
+        u, v = uv(c); x, z = c; d = next((d for d in ('north', 'south') if side(c, d) in L.R and L.info[L.R[side(c, d)]][1].startswith('shin')), None)
+        if L.info[L.R[c]][1] != 'arcade' or not d or PLAZA[0]-1 < u < PLAZA[1]+1 or any(V.get((x, y, z)) != 'air' for y in (4, 5, 6)) or any(abs(u-a) < 3.5 and abs(v-b) < 2 for a, b in done): continue
+        n = L.R[side(c, d)]; done.append((u, v)); V[x, 5, z] = 'ochre_froglight' if n in warm else 'sea_lantern'; V[x, 6, z] = store(L, n)['band']
 def furnish(L):
     hold = shops.noren; shops.noren = lambda L, r: None                    # のれんは wagons で、店ごとの色にする
     shops.furnish(L); shops.noren = hold; lights()

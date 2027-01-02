@@ -19,7 +19,7 @@ def roof(own):
     for c in S:
         u, v = uv(c); x, z = c; y = h[c]; k = round(v)
         for q in range(15, y): V[x, q, z] = 'air'
-        V[x, y, z] = 'white_concrete' if u < 77 or k % 2 or k % 10 == 0 else 'glass'
+        V[x, y, z] = 'white_concrete' if 73 < u < 77 or k % 10 == 0 else 'glass' if k % 2 == 0 else 'white_stained_glass'      # 写真では、白い板のあいだから外の光がたっぷり入る
         low = min(h.get((x+a, z+b), y) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
         for q in range(low+1, y): V[x, q, z] = 'white_concrete'           # 段のすき間をふさぐ
         if 73 < u < 77 and k % 10 not in (0, 1, 9): V[x, y+1, z] = 'blue_carpet'
@@ -81,9 +81,12 @@ def clock(by):
     for k in (-2, 2):                                                      # 12個の鐘
         for y in (8, 9, 10, 11): V[X, y, z0+k] = 'bell[attachment=single_wall,facing=west,powered=false]'
     for k, y in ((-1, 12), (1, 12), (-2, 12), (2, 12)): V[X, y, z0+k] = 'bell[attachment=single_wall,facing=west,powered=false]'
+    for k in [*range(-10, -5), *range(6, 11)]:                            # 塔を照らす灯り。植えこみのあいだと、丸い屋根の下
+        if k % 2: V[plane(k), 8, z0+k] = 'lantern[hanging=false,waterlogged=false]'
+    for k in (-4, 4): V[X, 9, z0+k] = V[X, 12, z0+k] = V[X, 15, z0+k] = 'sea_lantern'
     for a in range(-2, 3):                                                 # 文字盤。幅5m
         for b in range(-2, 3):
-            if abs(a)+abs(b) < 4: V[X, 15+b, z0+a] = 'black_concrete' if abs(a) == 2 or abs(b) == 2 else 'brown_terracotta'
+            if abs(a)+abs(b) < 4: V[X, 15+b, z0+a] = 'black_concrete' if abs(a) == 2 or abs(b) == 2 else 'polished_granite'
     for a, b in ((0, 0), (0, 1), (-1, 1), (1, -1)): V[X, 15+b, z0+a] = 'raw_gold_block' if (a, b) != (0, 0) else 'gold_block'      # 針
     for k, y in ((-5, 15), (-4, 16), (-3, 17), (-2, 18), (-1, 18), (0, 18), (1, 18), (2, 18), (3, 17), (4, 16), (5, 15)):      # 上の丸い屋根
         V[X, y, z0+k] = V[X+1, y, z0+k] = 'brown_terracotta'
