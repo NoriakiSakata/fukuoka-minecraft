@@ -10,13 +10,14 @@ from fukuoka.landmarks.parco import shops
 from fukuoka.landmarks.parco.floors import elevator
 FLOORS = (-10, -5, 0, 8, 13, 18, 24, 33, 38)                                # 地下2階から7階の床
 NAME = {y: f'地下{-y//5}階' if y < 0 else f'{i-1}階' for i, y in enumerate(FLOORS)}
-ROOF, STEEL, MARBLE = 'stripped_spruce_wood', 'polished_deepslate', 'smooth_quartz'
+ROOF, STEEL, PALE, MARBLE = 'stripped_spruce_wood', 'gray_concrete', 'light_gray_concrete', 'smooth_quartz'
 O, DIR = (2580.4, 593.4), (7, 24); _n = math.hypot(*DIR); DX, DZ = DIR[0]/_n, DIR[1]/_n      # build.py と同じ、北西の角と向き
 LEN, WID, CUT = 96, 65, 16                                                # CUTは、北西の角の吹き放ちの大きさ
 def uv(c): a, b = c[0]+.5-O[0], c[1]+.5-O[1]; return a*DX+b*DZ, a*DZ-b*DX
 def at(u, v): return round(O[0]+u*DX+v*DZ-.5), round(O[1]+u*DZ-v*DX-.5)
 VIEW = (*at(44, 20)[:1], 1, at(44, 20)[1], 160, -20)
-tile = lambda u, v: 'polished_andesite' if math.floor(u) % 6 == 0 or math.floor(v) % 6 == 0 else 'smooth_stone'
+tile = lambda u, v: 'smooth_stone' if math.floor(u) % 6 == 0 or math.floor(v) % 6 == 0 else 'polished_diorite'      # ゲーム画面では床が暗く沈むので、写真より1段明るい石にする
+board = lambda u, v: 'stripped_spruce_wood' if math.floor(v*1.5) % 4 == 0 else 'stripped_oak_wood'      # 色のちがう板をならべた木の天井(4階の写真)
 STYLES = {k: s | dict(hang=False, roof=s.get('roof', 'white_concrete')) for k, s in F.STYLES.items()}
 STYLES |= {k: STYLES.get(k, {}) | q for k, q in rooms.LOOKS.items()}
 STYLES |= {k+'_k': s | dict(walled=False, shop=False, roof=ROOF) for k, s in STYLES.items()}
@@ -55,7 +56,7 @@ def build(T, corner):
         l = L[y] = Level(y, h, A, STYLES, use_-fill, void, hall=True); names[y] = nm
         for c in void:                                                     # 吹き抜け。いちばん上の天井は、4階の床の下の木の板
             col(c, y-1, top-1, 'air')
-            if top == 18: V[c[0], 17, c[1]] = 'ochre_froglight' if c[0] % 4 == 0 and c[1] % 4 == 0 else ROOF
+            if top == 18: V[c[0], 17, c[1]] = 'ochre_froglight' if c[0] % 3 == 0 and c[1] % 3 == 0 else board(*uv(c))
         lit(l)
         for c in fill:                                                     # 裏方は、外から見える1列だけ壁を置く
             if any(n not in fill for n in around(c)):
@@ -70,19 +71,21 @@ def build(T, corner):
         u, v = uv(c); V[c[0], 24, c[1]] = 'ochre_froglight' if round(u) % 4 == 2 and round(v) % 4 == 2 else 'stripped_acacia_wood'
     for b in BANKS: escalator(b, L)
     for c in S:                                                            # 6階の西側。7階の床がなく、天井まで高い
-        if uv(c)[1] < 20: V[c[0], 42, c[1]] = 'ochre_froglight' if round(uv(c)[0]) % 6 == 3 and round(uv(c)[1]) % 5 == 2 else ROOF
+        if uv(c)[1] < 20: V[c[0], 42, c[1]] = 'ochre_froglight' if c[0] % 3 == 0 and c[1] % 3 == 0 else board(*uv(c))
     doors(T, L[0]); x, z = at(41.6, 22.5); elevator(x, z, 'east', FLOORS[:7], (1, 0, 1), True); steps(L)
     lift = set(HOLES)
     for y, l in L.items():
-        HOLES.clear(); HOLES.update(KEEP[y] | (lift if y <= 24 else set())); shops.furnish(l, names[y]); rooms.furnish(l); rooms.robots(l); rooms.more(l, names[y]); rooms.personal(l, names[y]); pillars(y, l)
+        HOLES.clear(); HOLES.update(KEEP[y] | (lift if y <= 24 else set())); shops.furnish(l, names[y]); rooms.furnish(l); rooms.robots(l); rooms.railcafe(l); rooms.more(l, names[y]); rooms.personal(l, names[y]); pillars(y, l)
     rooms.rings(at); lights()
     return L
 def lit(l):
-    """天井に埋めた灯り。通路は3mおき、店は4mおき"""
+    """木の板の天井と、埋めた灯り。通路は2mおき、店は3mおき。ゲーム画面で見て、本物の写真の明るさに近づけた。吹き抜けのふちの床も光らせる"""
     LIGHTS[:] = [q for q in LIGHTS if q[1] != l.y+l.h]
     for c, r in l.R.items():
         if c in l.wall: continue
-        n = 3 if not l.walled[r] else 4
+        n = 2 if not l.walled[r] else 3
+        if l.styles[l.info[r][1]]['roof'] == ROOF: V[c[0], l.y+l.h+1, c[1]] = board(*uv(c))
+        if c in l.rail: V[c[0], l.y, c[1]] = 'ochre_froglight'
         if c[0] % n == 0 and c[1] % n == 0: V[c[0], l.y+l.h+1, c[1]] = 'ochre_froglight' if l.info[r][1] not in rooms.COOL else 'sea_lantern'
 def escalator(b, L):
     """斜めに建つ建物に合わせた、のぼりとくだり。ハーフブロックで2mごとに1m上がる(約27度。本物は30度が多い)。人の乗る幅は約1.3m"""
@@ -95,11 +98,11 @@ def escalator(b, L):
         h = y+1+i//2; foot = h if i % 2 else h-.5                          # 立つ面の高さ
         for k in range(h+1, h+4 if h+3 < y2-1 else max(y2, h+3)+1): V[x, k, z] = 'air'      # 頭の上をあける。上の階の床と天井もぬく
         if kind == 'rail':
-            V[x, h, z] = STEEL; V[x, h+1, z] = 'glass' if 0 < i < 2*n-1 else STEEL
+            V[x, h, z] = PALE; V[x, h+1, z] = 'glass' if 0 < i < 2*n-1 else STEEL
             if h+1 < y2+1 and i >= 2*(n-4): V[x, y2+1, z] = 'glass'
         else:
             V[x, h, z] = 'smooth_stone' if i % 2 else 'smooth_stone_slab[type=bottom,waterlogged=false]'
-            if i >= 2: V[x, h-1, z] = STEEL if i % 2 else 'smooth_stone_slab[type=top,waterlogged=false]'
+            if i >= 2: V[x, h-1, z] = PALE if i % 2 else 'smooth_stone_slab[type=top,waterlogged=false]'
     for (p, h, to, up) in ((-1, y+2, y2, True), (2*n, y2+2, y, False)):    # 乗り場の札
         for q, w in ((1.5, 'のぼり' if up else '出口'), (3.7, '出口' if up else 'くだり')):
             if w == '出口': continue

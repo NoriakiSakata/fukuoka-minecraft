@@ -9,8 +9,8 @@ flat = F.flat; WOOD_ = 'stripped_oak_wood'
 def weave(u, v):
     """食堂の床。黒と白の石を、たてよこに編んだ模様(写真)"""
     a, b = math.floor(u) % 6, math.floor(v) % 6; return 'polished_blackstone' if (a < 3) == (b < 3) and (a if a < 3 else b) % 3 != 1 else 'calcite'
-LOOKS = dict(foodhall=dict(floor=lambda u, v: 'oak_planks' if math.floor(u) % 8 < 4 else 'smooth_sandstone', wall=lambda u, v, t: 'bricks' if t < 3 else 'stripped_oak_wood', walled=False, roof='black_concrete', hang=False),
-    fuku=dict(floor=weave, wall=lambda u, v, t: WOOD_ if round(u+v) % 5 else 'light_gray_terracotta', walled=False, roof=WOOD_, hang=False), lounge=dict(floor=lambda u, v: 'spruce_planks' if math.floor(u) % 4 else 'stripped_spruce_wood', wall='smooth_quartz', walled=False, roof='stripped_spruce_wood', hang=False),
+LOOKS = dict(foodhall=dict(floor=lambda u, v: 'oak_planks' if math.floor(u) % 8 < 4 else 'smooth_sandstone', wall=lambda u, v, t: 'bricks' if t < 3 else 'stripped_oak_wood', walled=False, roof='gray_concrete', hang=False),
+    fuku=dict(floor=weave, wall=lambda u, v, t: WOOD_ if round(u+v) % 5 else 'light_gray_terracotta', walled=False, roof=WOOD_, hang=False), lounge=dict(floor=lambda u, v: 'oak_planks' if math.floor(u) % 4 else 'stripped_oak_wood', wall='smooth_quartz', walled=False, roof='stripped_spruce_wood', hang=False),
     flower=dict(floor=flat('mossy_cobblestone'), wall='green_terracotta', walled=True, shop=True, hang=False, roof='white_concrete', head='stripped_oak_wood'), cowork=dict(floor=flat('gray_wool'), wall='smooth_quartz', walled=True, shop=True, hang=False, roof='stripped_spruce_wood', head='polished_deepslate'),
     congress=dict(floor=flat('gray_wool'), wall=lambda u, v, t: 'light_gray_concrete' if round(u+v) % 5 else 'gray_concrete', walled=True, wide=True, hang=False, roof='black_concrete'), event=dict(floor=flat('brown_wool'), wall=lambda u, v, t: 'stripped_dark_oak_wood' if t < 3 else 'smooth_sandstone', walled=True, wide=True, hang=False, roof='smooth_sandstone'))
 LOOKS |= {k: dict(roof=r) for k, r in dict(ramen='stripped_oak_wood', sushi='stripped_birch_wood', set_meal='stripped_oak_wood', cafe='dark_oak_planks', outdoor='spruce_planks', books='stripped_spruce_wood', kimono='bamboo_planks', rock='gray_concrete', mode='gray_concrete', street='gray_concrete', sports='light_gray_concrete', crafts='stripped_oak_wood', select='oak_planks').items()}
@@ -137,6 +137,16 @@ def personal(L, names):
             for t in (1, 2, 3):
                 p = (x, L.y+t, z)
                 if '_shelf[' in V.get(p, ''): NBT[p] = items(G, x+z*2+t)
+RAILS = ('rail', 'powered_rail', 'iron_chain', 'stone_button', 'detector_rail', 'minecart', 'lever')
+def railcafe(L):
+    """地下2階の、電車の部品を使ったカフェ。壁の棚に線路と部品、天井から鎖とつり革。数と並びは想像"""
+    for r, (n, k, d) in L.info.items():
+        if not n.startswith('電車'): continue
+        y = L.y; i = 0
+        for c in sorted(L.cells(r)):
+            x, z = c; w = next((d_ for d_ in SIDE if side(c, d_) in L.wall and V.get((side(c, d_)[0], y+2, side(c, d_)[1]), 'glass') not in ('glass', 'air')), None)
+            if w and L.clear(c, 1) and V[x, y+1, z] == 'air': V[x, y+1, z] = 'gray_concrete'; shops.shelf(x, y+2, z, BACK[w], 'goods', i, 'dark_oak'); NBT[x, y+2, z] = items(RAILS, i); i += 1
+            elif not w and x % 2 == 0 and z % 4 == 1 and V.get((x, y+3, z), 'air') == 'air' and V.get((x, y+4, z), 'air') not in ('air', 'ochre_froglight'): V[x, y+3, z] = 'iron_chain[axis=y,waterlogged=false]'      # つり革の列
 def robots(L):
     """家族のロボットの店。目のある、丸い小さなロボットのような置き物を、台にならべる(実在の製品の形ではない)"""
     for r, (n, k, d) in L.info.items():
