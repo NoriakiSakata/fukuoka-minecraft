@@ -35,6 +35,8 @@ VIEW |= {'acros_park': (2908.5, 3, 706.5, 341, 14), 'acros_garden': (2925.5, 30,
 PARCO = (2360, 530, 2660, 790)                # 福岡パルコの予想図で使う範囲。名前は parco_ で始める
 VIEW |= {'parco_cross': (2548.5, 3, 578.5, 226, 18), 'parco_east': (2587.2, 6, 656.6, 279.2, 14), 'parco_new': (2476.5, 3, 579.7, 214.2, 18), 'parco_street': (2490.6, 2.6, 666.5, 342.2, 14), 'parco_low': (2532.6, 2.6, 597.4, 234, 10), 'parco_air': (2549.5, 72, 553.5, 214, -34),
          'parco_f1': (2500.1, 1.7, 611, 157, 2), 'parco_b1': (2522.7, -3.3, 655.2, 319, 0), 'parco_tunnel': (2490.3, -3.3, 665.6, 342.2, 3), 'parco_void': (2518.1, 9.7, 644.1, 328, 8), 'parco_bridge': (2486, 17.7, 626, 287, 0), 'parco_court': (2524.4, 2.2, 667.2, 55.6, 8), 'parco_chara': (2519.2, 29.7, 631.1, 109.1, -3), 'parco_ramen': (2513.5, -3.3, 626.6, 330.9, 2), 'parco_music': (2518.7, 21.7, 669, 132, 0)}
+SHIN = (2356, 640, 2530, 790)                 # 新天町の予想図で使う範囲。名前は shin_ で始める
+VIEW |= {'shin_clock': (2461.0, 2.6, 715.0, 318.7, 24), 'shin_clock_near': (2457.4, 1.8, 700.0, 255.3, 38), 'shin_kita': (2437.5, 2.6, 690.5, 255.3, 6), 'shin_minami': (2383.8, 2.6, 734.2, 75.3, 6), 'shin_dome': (2460.7, 2.6, 731.6, 345.3, 14), 'shin_sazan': (2419.4, 3, 747.6, 284.4, 10), 'shin_air': (2498.8, 70, 750.6, 308.4, -42), 'shin_canteen': (2410.8, 9.2, 738.5, 266.6, -6)}
 A = None
 def region(r):
     global X0, Z0, X1, Z1, WX, WZ; X0, Z0, X1, Z1 = r; WX, WZ = X1-X0, Z1-Z0
@@ -88,8 +90,8 @@ def row(a):
     return b''.join(o)
 if __name__ == '__main__':
     out = sys.argv[1]; names = sys.argv[2:] or list(VIEW); w, h = 960, 600
-    for r, head in (((X0, Z0, X1, Z1), ''), (NAKASU, 'yatai'), (KAWA, 'kawa'), (OHORI, 'ohori'), (AKA, 'aka'), (ACROS, 'acros'), (PARCO, 'parco')):
-        group = [n for n in names if (n.startswith(head) if head else not n.startswith(('yatai', 'kawa', 'ohori', 'aka', 'acros', 'parco')))]
+    for r, head in (((X0, Z0, X1, Z1), ''), (NAKASU, 'yatai'), (KAWA, 'kawa'), (OHORI, 'ohori'), (AKA, 'aka'), (ACROS, 'acros'), (PARCO, 'parco'), (SHIN, 'shin')):
+        group = [n for n in names if (n.startswith(head) if head else not n.startswith(('yatai', 'kawa', 'ohori', 'aka', 'acros', 'parco', 'shin')))]
         if not group: continue
         region(r); v, nm = world(); print('色のないブロック', sorted({n.split('[')[0] for n in nm}-{*COL, 'air'}))
         with ProcessPoolExecutor(4, initializer=init, initargs=(v, nm, r)) as ex:
