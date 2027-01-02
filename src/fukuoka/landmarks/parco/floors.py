@@ -142,10 +142,11 @@ def escalator(x0, z0, n, y, west, up, name, first, last, under, turn=False):
         if w: sign(*W(out, q, z+e), f'oak_wall_sign[facing={face["south" if e > 0 else "north"]}]', w)
     foot = {W(x0+k, 0, z0+d*i)[::2] for k in range(5) for i in range(-3, L+3)}; HOLES.update(foot); LIGHTS[:] = [l for l in LIGHTS if (l[0], l[2]) not in foot]
 LIFTS = ((*at(8, 42.6), 'east', FLOORS, (1, 0, 1)), (*at(13, 87), 'east', (-5, 12, 16, 20, 24), (1, 0)), (*at(-18.6, .6), 'west', NEW_FLOORS[1:], (1, 0)))      # 本館の3台、増築部、新館。場所はフロアマップから
-def elevator(X, Z, face, stops, cars):
+def elevator(X, Z, face, stops, cars, turn=False):
     """水の流れで動くエレベーター。carsが1の箱は上り(ソウルサンド)、0は下り(マグマブロック)の泡の柱。止まる階で乗り降りできる。口の札が水を止める。
-    (X, Z)は扉の列の北の端で、そこから南へ、1台につき3マス。奥へ4マス。増築部と新館は本物は1台だが、上りと下りに分けるので2台にする"""
-    k_ = -1 if face == 'east' else 1; cell = lambda a, b: (X+k_*b, Z+a); y0, y1 = stops[0], stops[-1]; n = len(cars)*3+1
+    (X, Z)は扉の列の北の端で、そこから南へ、1台につき3マス。奥へ4マス。増築部と新館は本物は1台だが、上りと下りに分けるので2台にする。
+    turn のときは、扉を東西にならべる(Xが西の端。faceの東は南、西は北と読みかえる)"""
+    k_ = -1 if face == 'east' else 1; cell = (lambda a, b: (X+a, Z+k_*b)) if turn else (lambda a, b: (X+k_*b, Z+a)); ways = ('east', 'west') if turn else ('south', 'north'); face = dict(east='south', west='north')[face] if turn else face; y0, y1 = stops[0], stops[-1]; n = len(cars)*3+1
     for a in range(n):
         for b in range(4):
             x, z = cell(a, b); shaft = a % 3 and b in (1, 2); up = cars[min(a//3, len(cars)-1)]
@@ -161,7 +162,7 @@ def elevator(X, Z, face, stops, cars):
         for i, up in enumerate(cars):
             w = '上り' if up else '下り'; a = i*3+1
             for q in range(1, 3 if y == y0 else 4):                          # 流れに乗った体は床より高い所にいるので、上の階の口は3マスの高さにする
-                for k, f in ((a, 'south'), (a+1, 'north')): x, z = cell(k, 0); sign(x, y+q, z, f'oak_wall_sign[facing={f}]', [w])
+                for k, f in ((a, ways[0]), (a+1, ways[1])): x, z = cell(k, 0); sign(x, y+q, z, f'oak_wall_sign[facing={f}]', [w])
             x, z = cell(a-1, -1); sign(x, y+2, z, f'oak_wall_sign[facing={face}]', [w, 'エレベーター'])
     foot = {cell(a, b) for a in range(-1, n+1) for b in range(-3, 5)}; HOLES.update(foot); LIGHTS[:] = [l for l in LIGHTS if (l[0], l[2]) not in {cell(a, b) for a in range(n) for b in range(4)}]
 def tunnel(MA, N, L, K, ground):

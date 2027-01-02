@@ -1,4 +1,4 @@
-"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori|canal|akarenga|town|acros|cityhall|parco|shintencho> <ポート>"""
+"""駅の中、周り、通り、大濠公園で、置いたブロックが計画どおりか5,000か所ずつ調べる。使い方: blocks.py <inner|around|street|ohori|canal|akarenga|town|acros|cityhall|parco|shintencho|one> <ポート>"""
 import json, random, sys, time
 from common import finish, start, tests
 from fukuoka.paths import D
@@ -14,6 +14,7 @@ elif kind == 'town': A = [b for b in E if 2550 <= b[0] <= 3090 and 110 <= b[2] <
 elif kind == 'acros': A = [b for b in E if 2800 <= b[0] <= 3005 and 505 <= b[2] <= 795 and -12 <= b[1] <= 66]; areas = ['2800 496 2911 655', '2912 496 3023 655', '2800 656 2911 799', '2912 656 3023 799']      # 目の前の天神中央公園も
 elif kind == 'cityhall': A = [b for b in E if 2640 <= b[0] <= 3095 and 440 <= b[2] <= 885 and -5 <= b[1] <= 92 and not (2790 <= b[0] <= 3005 and 505 <= b[2] <= 770 and b[:3] not in R)]; areas = [f'{x} {z} {min(x+127, 3103)} {min(z+111, 895)}' for x in range(2640, 3104, 128) for z in range(432, 896, 112)]      # アクロス福岡と公園を囲む道路とビル
 elif kind == 'shintencho': A = [b for b in E if 2366 <= b[0] <= 2500 and 660 <= b[2] <= 755 and 0 <= b[1] <= 30]; areas = ['2352 640 2479 767', '2480 640 2511 767']
+elif kind == 'one': A = [b for b in E if 2572 <= b[0] <= 2680 and 575 <= b[2] <= 695 and -12 <= b[1] <= 99]; areas = ['2560 560 2687 703']      # ワンビル。地下2階から屋上まで
 elif kind == 'parco': A = [b for b in E if 2362 <= b[0] <= 2590 and 500 <= b[2] <= 800 and -12 <= b[1] <= 66]; areas = ['2352 496 2479 655', '2480 496 2607 655', '2352 656 2479 815', '2480 656 2607 815']
 elif kind == 'street':
     wall = lambda x, z: abs(x-board.X) <= 1 and board.Z0-1 <= z <= board.Z0+board.COLS      # 案内板の足元は、あとから変わる
@@ -30,7 +31,7 @@ try:
     full_ = [b for b in A if '_shelf[' in b[3]][:400]                      # 棚に、品物が3つとも並んでいるか
     if full_: d = tests(s, [f'data block {x} {y} {z} Items[2].id' for x, y, z, b in full_]); print('棚', len(full_), '品物あり', sum(d)); shelves = len(d) == len(full_) and all(d)
     else: shelves = True
-    M = json.load(open(f'{D}/landmark_expect.json'))['entities'] if kind in ('parco', 'shintencho') else []      # 服を着せた防具立てと、壁の絵
+    M = json.load(open(f'{D}/landmark_expect.json'))['entities'] if kind in ('parco', 'shintencho', 'one') else []; M = [e for e in M if kind != 'one' or 2572 <= e[0] <= 2680 and 575 <= e[2] <= 695]      # 服を着せた防具立てと、壁の絵
     for t, tag, name, what in (('armor_stand', 'fukuoka_mannequin', 'マネキン', 'equipment.chest.id'), ('painting', 'fukuoka_poster', '絵', 'variant')):
         m = [e[:3] for e in M if e[3] == t]
         if m: d = tests(s, [f'data entity @e[type={t},tag={tag},x={x},y={y},z={z},dx=0,dy=1,dz=0,limit=1] {what}' for x, y, z in m]); print(name, len(m), 'あり', sum(d)); shelves = shelves and len(d) == len(m) and all(d)

@@ -171,7 +171,7 @@ def noren(L, r):
     """食べ物の店の前。腰の高さの板と、入口の上に下がる布"""
     y = L.y; k = L.info[r][1]; a, b = dict(ramen=('orange', 'blue'), sushi=('white', 'red'), set_meal=('green', 'white'), cafe=('brown', 'brown'))[k]
     for x, z in sorted(L.wall):
-        if L.R.get((x, z)) == r and V.get((x, y+1, z)) == 'glass' and V.get((x, y+2, z)) == 'glass' and any(L.info.get(L.R.get(side((x, z), d)), ('', ''))[1].startswith('parco') for d in SIDE):
+        if L.R.get((x, z)) == r and V.get((x, y+1, z)) == 'glass' and V.get((x, y+2, z)) == 'glass' and any(L.info.get(L.R.get(side((x, z), d)), ('', ''))[1].startswith(('parco', 'one')) for d in SIDE):
             V[x, y+1, z] = dict(ramen='birch_planks', set_meal='oak_planks', sushi='bamboo_planks').get(k, 'dark_oak_planks'); V[x, y+3, z] = f'{a if (x+z) % 2 else b}_wool'
 DO = dict(anime=anime, clothes=clothes, music=music, character=character, instrument=instrument, outdoor=outdoor, beauty=lambda L, r, y: tables(L, r, y, 'pale_oak', ('white_candle', 'potted_pink_tulip', 'pink_candle')), goods=lambda L, r, y: tables(L, r, y, 'birch', ('potted_fern', 'candle', 'flower_pot')), crafts=lambda L, r, y: tables(L, r, y, 'oak', ('potted_azalea_bush', 'lantern', 'potted_fern')),
     sports=clothes, **{k: clothes for k in LOOK if k not in ('clothes', 'sports', 'anime')}, travel=lambda L, r, y: tables(L, r, y, 'birch', ('potted_fern', 'blue_carpet')), books=lambda L, r, y: tables(L, r, y, 'oak', ('red_carpet', 'blue_carpet', 'white_carpet')), sweets=lambda L, r, y: tables(L, r, y, 'cherry', ('cake', 'candle_cake', 'potted_pink_tulip')), bakery=lambda L, r, y: tables(L, r, y, 'oak', ('cake', 'potted_fern')))
