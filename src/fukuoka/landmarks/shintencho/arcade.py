@@ -1,20 +1,18 @@
-"""北通りと南通り。黒い天井、細長い蛍光灯、白と茶の市松の床、つるした緑と提灯の飾り(2024年と2023年の写真)。両わきの店は maps.py の並び"""
+"""北通りと南通り。黒い天井、細長い蛍光灯、白と茶の市松の床、つるした緑と提灯の飾り(2024年と2023年の写真)。両わきの店は stores.py の並び"""
 import math, random
 from fukuoka.landmarks.akarenga_town.build import GLASS as DARK, rooftop, skin
-from fukuoka.landmarks.common import V, col, edge
+from fukuoka.landmarks.common import V, col, edge, fence
 from fukuoka.landmarks.inside.engine import Level, around, box, lights, side, use
 from fukuoka.landmarks.parco import shops
 from fukuoka.landmarks.parco.floors import STYLES as PARCO
-from fukuoka.landmarks.shintencho import maps
+from fukuoka.landmarks.shintencho import stores
 from fukuoka.landmarks.shintencho.shape import AXIS, CROSS, EAST, KITA, MID, MINAMI, NORTH, PLAZA, SOUTH, at, cells, uv
 OPEN = ('arcade', 'plaza', 'lobby')
-STYLES = PARCO | dict(arcade=dict(floor=lambda u, v: 'polished_diorite', wall='white_concrete', walled=False), plaza=dict(floor=lambda u, v: 'polished_granite', wall='white_concrete', walled=False),
+STYLES = dict(PARCO) | dict(arcade=dict(floor=lambda u, v: 'polished_diorite', wall='white_concrete', walled=False), plaza=dict(floor=lambda u, v: 'polished_granite', wall='white_concrete', walled=False),
     lobby=dict(floor=lambda u, v: 'polished_andesite', wall='smooth_quartz', walled=False))
 CREAM, BRICK, PALE = ('smooth_sandstone', 'smooth_quartz', DARK, 'grid', 6), ('bricks', 'smooth_quartz', DARK, 'grid', 5), ('white_terracotta', 'light_gray_concrete', DARK, 'grid', 5)
 LOUVER = ('light_gray_concrete', 'polished_andesite', DARK, 'blank', 6)      # 東館。写真の、灰色の細い横板の壁
-CEIL, LOW = 8, 5                                                           # 天井の高さ。東館の中だけ低い
-FRONT = ('bricks', 'smooth_quartz', 'mud_bricks', 'white_terracotta', 'bricks', 'stripped_dark_oak_wood', 'light_gray_terracotta')      # 通りに面した2階の壁
-BAND = ('black_concrete', 'green_concrete', 'brown_concrete', 'red_concrete', 'blue_concrete', 'black_concrete', 'white_concrete')     # 店の上の帯。文字やマークは付けない
+CEIL = 8                                                                   # 天井の高さ
 
 def blocks(by):
     """建物の外側。通りの側は、あとで店の壁にする"""
@@ -24,13 +22,19 @@ def blocks(by):
             for c in b['cells']: col(c, 1, b['h'], 'air')                  # 元の箱の建物を空にする
             skin(b['cells'], b['h'], fl, st, AXIS, r)
             if i not in EAST: rooftop(b['cells'], b['h'], r, st)
+LOBBY = ((5.5, 29.3, 8.5, 41), (-.5, 34.6, 10, 41))                     # 社員食堂への入口と階段の部屋
 def rooms():
-    A = [('', box(-9, KITA[0], 130, KITA[1]), 'arcade', None), ('', box(-9, MINAMI[0], 130, MINAMI[1]), 'arcade', None), ('', box(CROSS[0], 0, CROSS[1], 41), 'arcade', None), ('', box(PLAZA[0], -22, PLAZA[1], 41), 'plaza', None), ('', box(8, 29.3, 19.2, 41), 'lobby', None)]
-    for (u0, u1), (v0, v1), K in maps.ROWS:
-        w = (u1-u0)/len(K); A += [(n, box(u1-w*(i+1), v0, u1-w*i, v1), k, None) for i, (n, k) in enumerate(K)]
+    A = [('', box(-9, KITA[0], 130, KITA[1]), 'arcade', None), ('', box(-9, MINAMI[0], 130, MINAMI[1]), 'arcade', None), ('', box(CROSS[0], 0, CROSS[1], 41), 'arcade', None), ('', box(PLAZA[0], -22, PLAZA[1], 41), 'plaza', None), ('', lambda u, v: any(a <= u < c and b <= v < d for a, b, c, d in LOBBY), 'lobby', None)]
+    n = 0
+    for (u0, u1), (v0, v1), K in stores.ROWS:
+        w = (u1-u0)/len(K)
+        for i, k in enumerate(K): A.append((k['label'], box(u1-w*(i+1), v0, u1-w*i, v1), stores.key(n), None)); n += 1
     return A
+def store(L, r):
+    """その部屋の店の設定。店でなければNone"""
+    k = L.info[r][1]; return stores.TABLE[int(k[4:])] if k.startswith('shin') else None
 def ground(by):
-    use(uv, at); S = set().union(*(by[i]['cells'] for i in NORTH+MID+SOUTH+EAST)) | cells(-.5, KITA[0], 84.5, KITA[1]) | cells(-.5, MINAMI[0], 84.5, MINAMI[1]) | cells(PLAZA[0], -20, PLAZA[1], 37.4)
+    use(uv, at); stores.register(STYLES); S = set().union(*(by[i]['cells'] for i in NORTH+MID+SOUTH+EAST)) | cells(-.5, KITA[0], 84.5, KITA[1]) | cells(-.5, MINAMI[0], 84.5, MINAMI[1]) | cells(PLAZA[0], -20, PLAZA[1], 37.4)
     keep = {c: [V.get((c[0], y, c[1])) for y in range(1, 5)] for c in edge(S)}
     L = Level(0, 3, rooms(), STYLES, S, set(), hall=True); opened = {c for c, r in L.R.items() if L.info[r][1] in OPEN}
     for c in opened & L.wall: L.wall.discard(c); L.door.add(c); col(c, 1, 3, 'air')
@@ -48,13 +52,13 @@ def doors(L):
             for c in q[len(q)//2:len(q)//2+2]: col(c, 1, 2, 'air'); L.wall.discard(c); L.door.add(c)
 def fronts(L, by):
     """通りに面した2階の壁と、店の上の帯"""
-    wall = set().union(*(edge(by[i]['cells']) for i in NORTH+MID+SOUTH))
-    for c in wall:
-        u, v = uv(c); r = L.R.get(c); near = [s for s in (KITA, MINAMI) if s[0]-1.6 <= v < s[1]+1.6]
-        if not near and not CROSS[0]-1.5 < u < CROSS[1]+1.5 or r is None or c[0] == 0: continue
-        if not any(n in L.R and L.info[L.R[n]][1] == 'arcade' for n in around(c, 1)) or L.info[r][1] in OPEN: continue
-        V[c[0], 4, c[1]] = BAND[r % len(BAND)]; m = round(u) % 5
-        for y in range(5, CEIL): V[c[0], y, c[1]] = DARK if y == 6 and m in (1, 2, 3) else FRONT[r*3 % len(FRONT)]
+    for c in L.wall | L.door:
+        u, v = uv(c); r = L.R[c]
+        if not any(side(c, d) in L.R and L.info[L.R[side(c, d)]][1] == 'arcade' for d in ('north', 'south', 'east', 'west')): continue
+        k = store(L, r); m = round(u) % 5
+        if not k: continue
+        V[c[0], 4, c[1]] = k['band']
+        for y in range(5, CEIL): V[c[0], y, c[1]] = DARK if y == 6 and m in (1, 2, 3) else k['upper']
 def tube(x, y, z, n, along='z'):
     """蛍光灯。エンドロッドを横に並べる"""
     for k in range(n): V[(x, y, z+k) if along == 'z' else (x+k, y, z)] = f'end_rod[facing={"south" if along == "z" else "east"}]'
@@ -65,20 +69,20 @@ def street(L, opened):
     for c in opened:
         k = L.info[L.R[c]][1]; u, v = uv(c); x, z = c
         if k != 'arcade': continue
-        s = next((v-sum(q)/2 for q in (KITA, MINAMI) if q[0] <= v < q[1]), None); top = LOW if u > PLAZA[1]-.5 else CEIL
+        s = next((v-sum(q)/2 for q in (KITA, MINAMI) if q[0] <= v < q[1]), None); top = CEIL
         V[x, 0, z] = 'polished_diorite' if s is None or abs(s) >= 3.3 else 'gray_terracotta' if abs(s) >= 2.6 or (x+z) % 2 and abs(s) < 2 else 'polished_diorite'
         if PLAZA[0] <= u < PLAZA[1]: continue
         if s is None and not (CROSS[0] <= u < CROSS[1]): continue
         for y in range(1, top): V[x, y, z] = 'air'
         V[x, top, z] = 'black_concrete'
-        if top == CEIL: V[x, top+1, z] = 'light_gray_concrete' if round(u) % 6 else 'gray_concrete'
+        if u < PLAZA[1]: V[x, top+1, z] = 'light_gray_concrete' if round(u) % 6 else 'gray_concrete'
     for a, b in (KITA, MINAMI):
         m = (a+b)/2
         for i in range(30):                                                # 蛍光灯。4mおき
             u = 2+4*i
             if PLAZA[0]-1 < u < PLAZA[1]+1 or u > 119: continue
-            x, z = at(u, m); tube(x, (LOW if u > PLAZA[1] else CEIL)-1, z-2, 4)
-        for i, u in enumerate(range(5, 69, 8)):                            # 緑の鉢と、提灯の格子を、かわりばんこにつるす
+            x, z = at(u, m); tube(x, CEIL-1, z-2, 4)
+        for i, u in enumerate((*range(5, 69, 8), 92, 100, 108, 116)):                            # 緑の鉢と、提灯の格子を、かわりばんこにつるす
             x, z = at(u, m); x += 1
             if i % 2:
                 for p in range(-1, 2):
@@ -100,16 +104,24 @@ def canopy(L):
         for d in (1, 2): V[x, 4, z+d] = ('black_stained_glass' if gate else 'oxidized_cut_copper') if d == 1 else 'black_stained_glass' if gate else 'oxidized_cut_copper_slab[type=bottom,waterlogged=false]'
         if gate:
             for y in range(5, 12): V[x, y, z] = 'white_concrete'
+OUT = dict(box=('barrel[facing=up]', ('brown_carpet', 'white_carpet', 'red_carpet', 'potted_fern')), book=('chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]', ('light_blue_carpet', 'yellow_carpet', 'red_carpet')), fruit=('barrel[facing=up]', ('melon', 'pumpkin', 'hay_block[axis=y]')),
+    tea=('spruce_planks', ('green_carpet', 'flower_pot', 'potted_bamboo')), shoe=('white_concrete', ('gray_carpet', 'brown_carpet', 'black_carpet')), umbrella=('barrel[facing=up]', ('potted_red_mushroom', 'potted_warped_fungus', 'potted_crimson_fungus')), barrel=('barrel[facing=up]', ('lantern[hanging=false,waterlogged=false]', 'brown_carpet')))
+RACK = ('black', 'red', 'white', 'blue', 'light_gray', 'green', 'purple')
 def wagons(L, opened):
-    """店の前に出した、品物の台。通り道はふさがない"""
+    """店の前に出した、品物の台、服のラック、ひさし、のれん。通り道はふさがない"""
     n = 0
     for c in sorted(opened):
-        u, v = uv(c); s = next((v-sum(q)/2 for q in (KITA, MINAMI) if q[0] <= v < q[1]), None)
-        if s is None or PLAZA[0]-1.5 < u < PLAZA[1]+1.5 or u < 1.5 or u > 119 or CROSS[0]-1 < u < CROSS[1]+1: continue
-        d = next((d for d in ('north', 'south') if side(c, d) in L.wall), None)
-        if not d or any(t in L.door for t in around(c, 2)) or V.get((c[0], 1, c[1])) != 'air' or 'sign' in V.get((c[0], 2, c[1]), ''): continue
+        u, v = uv(c); x, z = c; s = next((v-sum(q)/2 for q in (KITA, MINAMI) if q[0] <= v < q[1]), None)
+        if s is None or u < 1.5 or u > 119: continue
+        d = next((d for d in ('north', 'south') if side(c, d) in L.R and L.info[L.R[side(c, d)]][1].startswith('shin')), None)
+        if not d: continue
+        k = store(L, L.R[side(c, d)]); w = side(c, d)
+        if k['awning']: V[x, 4, z] = ('red_wool' if (x+z) % 2 else 'white_wool') if k['awning'] == 'stripe' else k['awning']+'_wool'
+        if k['cloth'] and V.get((w[0], 3, w[1])) in ('glass', 'air', 'smooth_quartz') : V[w[0], 3, w[1]] = k['cloth']+'_wool'      # のれん。入口の上に下がる布
+        if not k['out'] or PLAZA[0]-1.5 < u < PLAZA[1]+1.5 or CROSS[0]-1 < u < CROSS[1]+1 or any(t in L.door for t in around(c, 1)) or V.get((x, 1, z)) != 'air' or 'sign' in V.get((x, 2, z), ''): continue
         n += 1
-        if n % 3: V[c[0], 1, c[1]] = 'barrel[facing=up]'; V[c[0], 2, c[1]] = ('potted_fern', 'red_carpet', 'candle', 'yellow_carpet', 'potted_azalea_bush', 'light_blue_carpet')[n % 6]
+        if k['out'] == 'rack': V[x, 1, z] = fence('spruce_fence', set()); V[x, 2, z] = RACK[n % 7]+'_wool'
+        elif n % 4: b, t = OUT[k['out']]; V[x, 1, z] = b; V[x, 2, z] = t[n % len(t)]
 def parking(E, h):
     """東館の屋上の駐車場(公式の概要)。車の数と色は想像"""
     r = random.Random(1972); S = E-edge(E); S = S-edge(S)
@@ -121,4 +133,6 @@ def parking(E, h):
                 for a in (0, 1):
                     for b in range(4): V[x+a, h+1, z+b] = k
                     for b in (1, 2): V[x+a, h+2, z+b] = 'black_stained_glass'
-def furnish(L): shops.furnish(L); lights()
+def furnish(L):
+    hold = shops.noren; shops.noren = lambda L, r: None                    # のれんは wagons で、店ごとの色にする
+    shops.furnish(L); shops.noren = hold; lights()

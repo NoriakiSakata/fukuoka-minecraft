@@ -100,15 +100,15 @@ def parco_inside():
     if far: err.append(('入れない店', len(far)))
 parco_inside()
 def shintencho_inside():
-    from fukuoka.landmarks.shintencho import canteen as sc, maps as sm
+    from fukuoka.landmarks.shintencho import canteen as sc, stores as sm
     from fukuoka.landmarks.shintencho.shape import at as sa, uv as su
     s_ = reach((*sa(77, -10)[:1], 1, sa(77, -10)[1]), (2355, 640, 2515, 770)); q = [(su((p[0], p[2])), p[1]) for p in s_]; n_, far = 0, []      # 大屋根の下から歩いて、すべての店に入れるか
     for (u0, u1), (v0, v1), K in sm.ROWS:
         w = (u1-u0)/len(K)
-        for i, (n, k) in enumerate(K):
-            n_ += 1
-            if sum(u1-w*(i+1)+1.2 <= a < u1-w*i-1.2 and v0+1.2 <= c < v1-1.2 for (a, c), y in q if y == 1) < 3: far.append((n, round(u1-w*(i+.5)), round(v0)))
-    for k, (u, v, y) in {'北通りの西の口': (.5, -3.7, 1), '北通りの東の口': (120, -3.7, 1), '南通りの西の口': (.8, 25, 1), '南通りの東の口': (120, 25, 1), '抜け道の南の口': (20.7, 38, 1), '社員食堂の入口': (17.5, 37.4, sc.Y+1), '社員食堂の奥': (27, 35, sc.Y+1)}.items():
+        for i, k in enumerate(K):
+            n_ += 1; n = k['label']
+            if sum(u1-w*(i+1)+.8 <= a < u1-w*i-.8 and v0+1 <= c < v1-1 for (a, c), y in q if y == 1) < 3: far.append((n, round(u1-w*(i+.5)), round(v0)))
+    for k, (u, v, y) in {'北通りの西の口': (.5, -3.7, 1), '北通りの東の口': (120, -3.7, 1), '南通りの西の口': (.8, 25, 1), '南通りの東の口': (120, 25, 1), '抜け道の南の口': (20.7, 38, 1), '社員食堂の入口': (9.3, 37.4, sc.Y+1), '社員食堂の奥': (27, 35, sc.Y+1)}.items():
         ok = any(h == y and abs(a-u) < 1.6 and abs(c-v) < 1.6 for (a, c), h in q); print('新天町の'+k, '歩ける' if ok else '行けない')
         if not ok: err.append(('新天町の'+k, '行けない'))
     print('新天町の店', n_, '入れない', far)

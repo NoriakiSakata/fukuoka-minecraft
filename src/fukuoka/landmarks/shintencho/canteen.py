@@ -14,17 +14,17 @@ def canteen(by):
     for c, q in out.items():
         for y, b in zip(range(Y, Y+6), q):
             if b: V[c[0], y, c[1]] = b
-    lo, hi = flight(9.5, 34.9, 'east', 7, 0); stair = {(c[0]+1+i, c[1]) for c in lo for i in range(8)}
+    lo, hi = flight(1.6, 35.3, 'east', 7, 0); stair = {(c[0]+1+i, c[1]) for c in lo for i in range(8)}
     for c in {n for s in stair for n in around(s)}-stair:                  # 2階を通りぬける所の壁
         if c in S:
             for y in (4, 5, 6): V[c[0], y, c[1]] = 'smooth_quartz'
-    x, z = at(8.6, 30); V[x, 1, z] = V[x, 2, z] = 'smooth_quartz'; sign(x+1, 2, z, 'oak_wall_sign[facing=east]', ['3階', '社員食堂', '一般の方も', 'どうぞ'])
+    x, z = at(6.4, 34.2); V[x, 1, z] = V[x, 2, z] = 'smooth_quartz'; sign(x, 2, z-1, 'oak_wall_sign[facing=north]', ['3階', '社員食堂', '一般の方も', 'どうぞ'])
     C = {c for c in S if c not in L.wall}; busy = {n for s in stair | set(hi) for n in around(s)}; n = 0
     for c in sorted(C):                                                    # 西の壁: 料理の見本の棚と、注文の台
         u, v = uv(c); x, z = c
-        if side(c, 'west') in L.wall and 30.5 < v < 38.5:
+        if side(c, 'west') in L.wall and 30 < v < 34:
             V[x, Y+1, z] = 'smooth_quartz'; shops.shelf(x, Y+2, z, 'east', 'canteen', n); n += 1
-        elif 3.4 <= u < 4.4 and 31.5 < v < 37.5 and V[x, Y+1, z] == 'air': V[x, Y+1, z] = 'smooth_quartz'; V[x, Y+2, z] = ('cake[bites=0]', 'air', 'flower_pot')[n % 3] if (x+z) % 2 else 'air'
+        elif 3.4 <= u < 4.4 and 30.5 < v < 33 and V[x, Y+1, z] == 'air': V[x, Y+1, z] = 'smooth_quartz'; V[x, Y+2, z] = ('cake[bites=0]', 'air', 'flower_pot')[n % 3] if (x+z) % 2 else 'air'
     for c in sorted(C):                                                    # 長机といす
         u, v = uv(c); x, z = c
         if u < 6.8 or c in busy or x % 7 == 0 or V[x, Y+1, z] != 'air': continue
